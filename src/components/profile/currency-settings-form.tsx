@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useRefreshData } from "@/hooks/use-refresh-data";
+import { useRefreshData, useResetSession } from "@/hooks/use-refresh-data";
 import { Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,7 @@ import {
   type ManualRates,
   type RateProviderId,
 } from "@/lib/rate-providers";
+import { apiFetch } from "@/lib/api/client";
 
 function options(codes: readonly string[]) {
   return [
@@ -66,6 +67,7 @@ export function CurrencySettingsForm({
 }) {
   const router = useRouter();
   const refreshData = useRefreshData();
+  const resetSession = useResetSession();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -137,7 +139,7 @@ export function CurrencySettingsForm({
     }
 
     startTransition(async () => {
-      const res = await fetch("/api/profile/currencies", {
+      const res = await apiFetch("/api/profile/currencies", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -159,8 +161,10 @@ export function CurrencySettingsForm({
         return;
       }
       if (mode === "welcome") {
+        // /api/me cambió (ya pasó la bienvenida): sin esto, el marco de la app
+        // leería el dato viejo y lo regresaría aquí
+        resetSession();
         router.push("/");
-        refreshData();
         return;
       }
       setSecondary(data.secondaryCurrencies);
@@ -178,7 +182,7 @@ export function CurrencySettingsForm({
   async function removeToken() {
     setError(null);
     startTransition(async () => {
-      const res = await fetch("/api/profile/currencies", {
+      const res = await apiFetch("/api/profile/currencies", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         // Sin token Banxico ya no sirve: se vuelve al BCE

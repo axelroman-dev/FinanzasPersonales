@@ -14,6 +14,7 @@ import type { DashboardDTO } from "@/lib/queries/dashboard";
 import type { ReportDTO } from "@/lib/queries/reports";
 import type { getCurrencyFormProps } from "@/lib/onboarding";
 import type { AdminSettingsDTO, AdminStatsDTO, AdminUsersDTO } from "@/lib/queries/admin";
+import type { UpdateInfo } from "@/lib/update-check";
 import type { ConverterSnapshot } from "@/lib/converter";
 import type { TransactionFormOptions } from "@/components/transactions/transaction-actions";
 
@@ -35,6 +36,7 @@ export const queryKeys = {
   adminStats: ["admin", "stats"] as const,
   adminUsers: ["admin", "users"] as const,
   adminSettings: ["admin", "settings"] as const,
+  adminUpdate: ["admin", "update"] as const,
   report: (from: string, to: string) => ["reports", from, to] as const,
   transactions: (filters: TransactionFilters) => ["transactions", "list", filters] as const,
 };
@@ -147,5 +149,15 @@ export function useAdminSettings() {
   return useQuery({
     queryKey: queryKeys.adminSettings,
     queryFn: () => apiGet<AdminSettingsDTO>("/api/admin/settings"),
+  });
+}
+
+/** Versión nueva del servidor (solo la consulta un admin) */
+export function useAvailableUpdate(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.adminUpdate,
+    queryFn: () => apiGet<UpdateInfo | null>("/api/admin/update"),
+    enabled,
+    staleTime: 60 * 60 * 1000,
   });
 }

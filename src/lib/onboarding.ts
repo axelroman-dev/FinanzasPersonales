@@ -8,7 +8,7 @@ import {
 } from "@/lib/rate-providers";
 
 /** Configuración inicial de una cuenta nueva (monedas y tipo de cambio) */
-export const WELCOME_PATH = "/welcome";
+export { WELCOME_PATH } from "@/lib/routes";
 
 /** El servidor tiene un token de Banxico para todos (BANXICO_TOKEN) */
 export function serverBanxicoToken(): boolean {
