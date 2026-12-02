@@ -28,14 +28,15 @@ services:
       retries: 5
 
   # Buzón de prueba: atrapa los correos que manda la app sin enviarlos de
-  # verdad. Bandeja en http://localhost:8025 (ver SMTP_* en .env.local.example)
+  # verdad. Bandeja en http://localhost:8026 (ver SMTP_* en .env.local.example).
+  # Puertos 1026/8026 para no chocar con un Mailpit global en 1025/8025
   mailpit:
     image: axllent/mailpit:latest
     container_name: finanzas-dev-mailpit
     restart: unless-stopped
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "1026:1025"
+      - "8026:8025"
 
 volumes:
   finanzas_dev_pgdata:

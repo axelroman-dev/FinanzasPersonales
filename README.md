@@ -108,7 +108,7 @@ Sin correo, todo lo demás funciona igual: los usuarios nuevos se crean con cont
 
 Para que no lleguen a spam, el dominio necesita registros **SPF, DKIM y DMARC**. Los enlaces de los correos usan `NEXTAUTH_URL`, así que debe ser la URL pública.
 
-En desarrollo, `npm run db:up` también levanta **Mailpit**, un buzón de prueba: con `SMTP_HOST=localhost` y `SMTP_PORT=1025`, los correos se ven en http://localhost:8025 sin enviarse de verdad.
+En desarrollo, `npm run db:up` también levanta **Mailpit**, un buzón de prueba: con `SMTP_HOST=localhost` y `SMTP_PORT=1026`, los correos se ven en http://localhost:8026 sin enviarse de verdad.
 
 ## Comandos útiles
 
