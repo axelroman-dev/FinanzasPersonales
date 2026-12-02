@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/hooks/use-refresh-data";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -37,7 +37,7 @@ type UserActionsData = {
 };
 
 export function UserActions({ user }: { user: UserActionsData }) {
-  const router = useRouter();
+  const refreshData = useRefreshData();
   const confirm = useConfirm();
   const showAlert = useAlert();
   const [isPending, startTransition] = useTransition();
@@ -50,7 +50,7 @@ export function UserActions({ user }: { user: UserActionsData }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      router.refresh();
+      refreshData();
     });
   }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/hooks/use-refresh-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,7 +19,7 @@ export function ProfileForm({
   role: "USER" | "ADMIN";
   isSystem: boolean;
 }) {
-  const router = useRouter();
+  const refreshData = useRefreshData();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -49,7 +49,7 @@ export function ProfileForm({
       }
 
       setSuccess(true);
-      router.refresh();
+      refreshData();
     });
   }
 

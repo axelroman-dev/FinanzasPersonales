@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { recordBalanceChange } from "@/lib/internal-categories";
 import { allowedCurrencies } from "@/lib/currencies";
+import { withUser } from "@/lib/api-route";
+import { listAccounts } from "@/lib/queries/accounts";
 
 const createSchema = z.object({
   name: z.string().min(1),
@@ -18,16 +20,7 @@ const createSchema = z.object({
 });
 
 export async function GET() {
-  try {
-    const user = await requireUser();
-    const accounts = await prisma.account.findMany({
-      where: { userId: user.id },
-      orderBy: [{ type: "asc" }, { createdAt: "asc" }],
-    });
-    return NextResponse.json(accounts);
-  } catch {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  return withUser((user) => listAccounts(user.id));
 }
 
 export async function POST(req: Request) {

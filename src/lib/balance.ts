@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db";
 import { INTERNAL_CATEGORIES, excludeInternal } from "@/lib/internal-categories";
 import { adjustmentsNet } from "@/lib/transaction-balance";
 import { getPaidSubscriptionIds, summarizeSubscriptions } from "@/lib/subscriptions";
-import type { Converter } from "@/lib/exchange-rates";
+import type { Converter } from "@/lib/converter";
 
 /** Todos los montos van convertidos a la moneda principal del usuario */
 export type BalanceSummary = {

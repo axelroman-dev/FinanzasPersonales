@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/hooks/use-refresh-data";
 import {
   Dialog,
   DialogContent,
@@ -77,7 +77,7 @@ function WishlistFormDialog({
   item?: WishlistFormData;
   onClose: () => void;
 }) {
-  const router = useRouter();
+  const refreshData = useRefreshData();
   const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -121,7 +121,7 @@ function WishlistFormDialog({
           return;
         }
         onClose();
-        router.refresh();
+        refreshData();
       } catch {
         setError("Error al guardar");
       }
@@ -141,7 +141,7 @@ function WishlistFormDialog({
       const res = await fetch(`/api/wishlist/${item.id}`, { method: "DELETE" });
       if (res.ok) {
         onClose();
-        router.refresh();
+        refreshData();
       }
     });
   }

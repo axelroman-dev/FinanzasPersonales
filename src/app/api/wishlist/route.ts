@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { allowedCurrencies } from "@/lib/currencies";
 import { normalizeUrl } from "@/lib/wishlist";
+import { withUser } from "@/lib/api-route";
+import { getWishlist } from "@/lib/queries/wishlist";
 
 const schema = z.object({
   name: z.string().trim().min(1).max(200),
@@ -13,6 +15,10 @@ const schema = z.object({
   currency: z.string().length(3),
   targetPrice: z.number().positive().nullable().optional(),
 });
+
+export async function GET() {
+  return withUser(getWishlist);
+}
 
 export async function POST(req: Request) {
   try {

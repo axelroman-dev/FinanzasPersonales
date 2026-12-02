@@ -12,6 +12,11 @@ import {
   providerLabel,
   type RateProviderId,
 } from "@/lib/rate-providers";
+import { makeConverter, type CachedRate, type Converter } from "@/lib/converter";
+
+// El convertidor es puro y vive en lib/converter para usarse también en el
+// navegador; se reexporta para no cambiar los imports existentes
+export { makeConverter, type CachedRate, type Converter };
 
 /**
  * Tipos de cambio para convertir los totales a la moneda principal. Cada
@@ -27,8 +32,6 @@ export const RATES_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 8000;
 // Tras un fallo no se reintenta en cada request
 const RETRY_AFTER_FAILURE_MS = 10 * 60 * 1000;
-
-export type CachedRate = { quote: string; rate: number; fetchedAt: Date };
 
 /** Configuración de monedas y proveedor de un usuario */
 export type RateSettings = CurrencySettings & {
@@ -165,54 +168,6 @@ export function parseBanxico(json: unknown): Map<string, number> {
     if (code && Number.isFinite(pesos) && pesos > 0) perMxn.set(code, 1 / pesos);
   }
   return perMxn;
-}
-
-export type Converter = {
-  base: string;
-  /** Nombre del proveedor, para la nota bajo los totales */
-  provider: string;
-  /** Fecha de la tasa más antigua que se usó; null si no hubo conversiones */
-  fetchedAt: Date | null;
-  /** Monedas sin tasa: sus montos quedan fuera de los totales */
-  missing: Set<string>;
-  /** Convierte a la moneda principal; 0 (y la anota en missing) si no hay tasa */
-  toBase(amount: number, currency: string): number;
-  /** Cuántas `to` vale 1 `from`; null si falta alguna tasa */
-  rate(from: string, to: string): number | null;
-};
-
-export function makeConverter(
-  base: string,
-  rates: CachedRate[],
-  provider = providerLabel("ECB")
-): Converter {
-  const byQuote = new Map(rates.map((r) => [r.quote, r]));
-  const converter: Converter = {
-    base,
-    provider,
-    fetchedAt: null,
-    missing: new Set(),
-    toBase(amount, currency) {
-      if (currency === base) return amount;
-      const row = byQuote.get(currency);
-      if (!row) {
-        converter.missing.add(currency);
-        return 0;
-      }
-      if (!converter.fetchedAt || row.fetchedAt < converter.fetchedAt) {
-        converter.fetchedAt = row.fetchedAt;
-      }
-      return amount / row.rate;
-    },
-    rate(from, to) {
-      if (from === to) return 1;
-      const perBase = (c: string) => (c === base ? 1 : byQuote.get(c)?.rate ?? null);
-      const f = perBase(from);
-      const t = perBase(to);
-      return f && t ? t / f : null;
-    },
-  };
-  return converter;
 }
 
 /** Tasas manuales (1 X vale N base) como tasas de caché (1 base = rate X) */

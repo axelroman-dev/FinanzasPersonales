@@ -5,7 +5,8 @@ import { requireUser } from "@/lib/auth";
 import { normalizeCurrencySettings } from "@/lib/currencies";
 import { RATE_PROVIDERS, RATE_PROVIDER_IDS } from "@/lib/rate-providers";
 import { testProvider, validateCustomUrl } from "@/lib/exchange-rates";
-import { serverBanxicoToken } from "@/lib/onboarding";
+import { getCurrencyFormProps, serverBanxicoToken } from "@/lib/onboarding";
+import { withUser } from "@/lib/api-route";
 
 const schema = z.object({
   primaryCurrency: z.string().length(3),
@@ -18,6 +19,11 @@ const schema = z.object({
   // Solo MANUAL: 1 unidad de cada secundaria vale N de la principal
   manualRates: z.record(z.string(), z.number().positive()).optional(),
 });
+
+/** Lo que necesita el formulario de monedas (Mi perfil y bienvenida) */
+export async function GET() {
+  return withUser(getCurrencyFormProps);
+}
 
 export async function PATCH(req: Request) {
   try {

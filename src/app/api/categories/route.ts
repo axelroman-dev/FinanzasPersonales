@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withUser } from "@/lib/api-route";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
@@ -15,13 +16,7 @@ const createSchema = z.object({
 });
 
 export async function GET() {
-  try {
-    const user = await requireUser();
-    const tree = await getCategoryTree(user.id);
-    return NextResponse.json(tree);
-  } catch {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  return withUser((user) => getCategoryTree(user.id));
 }
 
 export async function POST(req: Request) {

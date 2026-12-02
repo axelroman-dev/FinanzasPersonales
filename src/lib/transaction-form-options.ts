@@ -5,16 +5,18 @@ import { attachmentsEnabled } from "@/lib/storage/crypto";
 import { getKnownDescriptions } from "@/lib/known-descriptions";
 import { allowedCurrencies } from "@/lib/currencies";
 import { getUserConverter } from "@/lib/exchange-rates";
+import { prisma } from "@/lib/db";
 import type { TransactionFormOptions } from "@/components/transactions/transaction-actions";
 
 /**
  * Lo que necesita el formulario de movimientos, para cualquier página que lo
- * abra (movimientos, cuentas)
+ * abra (movimientos, cuentas). Sin `accounts` las consulta.
  */
 export async function getTransactionFormOptions(
   user: SessionUser,
-  accounts: Account[]
+  accounts?: Account[]
 ) {
+  accounts ??= await prisma.account.findMany({ where: { userId: user.id } });
   const [categories, descriptions, converter] = await Promise.all([
     getCategoryTree(user.id),
     getKnownDescriptions(user.id),

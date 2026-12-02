@@ -2,7 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { defaultCategories } from "../../prisma/default-categories";
 import { excludeInternal } from "@/lib/internal-categories";
-import type { Converter } from "@/lib/exchange-rates";
+import type { Converter } from "@/lib/converter";
 
 /**
  * Crea las categorías predeterminadas para un usuario recién registrado.

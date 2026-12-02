@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/hooks/use-refresh-data";
 import { Button } from "@/components/ui/button";
 import { Download, Upload, FileJson, Loader2 } from "lucide-react";
 import type {
@@ -17,7 +17,7 @@ import { readBackup } from "@/lib/backup-file";
  * GlobalImportExportPanel (admin), sobre el mismo endpoint /api/import.
  */
 export function UserImportExportPanel() {
-  const router = useRouter();
+  const refreshData = useRefreshData();
   const [step, setStep] = useState<"idle" | "preview" | "done">("idle");
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [strategy, setStrategy] = useState<ImportStrategy>("skip");
@@ -97,7 +97,7 @@ export function UserImportExportPanel() {
     }
     setResult(await res.json());
     setStep("done");
-    router.refresh();
+    refreshData();
   }
 
   function reset() {

@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/hooks/use-refresh-data";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 
 export function RegistrationToggle({ initial }: { initial: boolean }) {
-  const router = useRouter();
+  const refreshData = useRefreshData();
   const [enabled, setEnabled] = useState(initial);
   const [isPending, startTransition] = useTransition();
 
@@ -19,7 +19,7 @@ export function RegistrationToggle({ initial }: { initial: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ allow: value }),
       });
-      router.refresh();
+      refreshData();
     });
   }
 

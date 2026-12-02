@@ -6,7 +6,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency, formatTime } from "@/lib/utils";
 import { Fragment, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   ArrowUpRight,
@@ -26,39 +25,10 @@ import {
 import { AttachmentsViewer } from "./attachments-viewer";
 import { CategoryIcon } from "@/components/shared/category-icon";
 import { useAlert, useConfirm } from "@/components/shared/confirm-dialog";
+import type { TransactionRowDTO } from "@/lib/queries/transactions";
+import { useRefreshData } from "@/hooks/use-refresh-data";
 
-type Tx = {
-  id: string;
-  type: "INCOME" | "EXPENSE" | "TRANSFER";
-  amount: number;
-  /** Moneda de la cuenta del movimiento */
-  currency: string;
-  /** Cobro de suscripción convertido: monto original y tasa (1 original = N cuenta) */
-  original: { amount: number; currency: string; rate: number | null } | null;
-  date: string;
-  description: string;
-  category: string | null;
-  categoryName: string | null;
-  categoryColor: string | null;
-  categoryIcon: string | null;
-  /** Movimiento con categoría interna (balance inicial o ajuste de cuenta) */
-  isAdjustment: boolean;
-  /** Movimiento de «Balance inicial»: se muestra neutro, no es ingreso ni gasto */
-  isInitialBalance: boolean;
-  accountName: string;
-  transferAccountName: string | null;
-  /** Transferencia de débito/ahorro a una tarjeta de crédito */
-  isCardPayment: boolean;
-  isMsi: boolean;
-  msiParentId: string | null;
-  msiInstallments: number | null;
-  subscriptionName: string | null;
-  // Para el formulario de edición
-  categoryId: string | null;
-  accountId: string;
-  transferAccountId: string | null;
-  attachmentCount: number;
-};
+type Tx = TransactionRowDTO;
 
 export function TransactionsTable({
   transactions,
@@ -428,7 +398,7 @@ function RowActions({
 }
 
 function DeleteMsiButton({ tx }: { tx: Tx }) {
-  const router = useRouter();
+  const refreshData = useRefreshData();
   const confirm = useConfirm();
   const showAlert = useAlert();
   const [isPending, startTransition] = useTransition();
@@ -456,7 +426,7 @@ function DeleteMsiButton({ tx }: { tx: Tx }) {
         });
         return;
       }
-      router.refresh();
+      refreshData();
     });
   }
 

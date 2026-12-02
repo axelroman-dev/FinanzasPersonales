@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/hooks/use-refresh-data";
 import { CATEGORY_KIND_LABEL, type CategoryKind } from "@/lib/category-kind";
 import {
   DropdownMenu,
@@ -264,6 +265,7 @@ function CategoryMenu({
   subcategoryCount: number;
 }) {
   const router = useRouter();
+  const refreshData = useRefreshData();
   const confirm = useConfirm();
   const showAlert = useAlert();
   const [isPending, startTransition] = useTransition();
@@ -301,7 +303,7 @@ function CategoryMenu({
         return;
       }
       router.push("/categories");
-      router.refresh();
+      refreshData();
     });
   }
 
@@ -374,7 +376,7 @@ function SubcategoryRow({
   category: { id: string; kind: CategoryKind; color: string | null; icon: string | null };
   currency: string;
 }) {
-  const router = useRouter();
+  const refreshData = useRefreshData();
   const confirm = useConfirm();
   const showAlert = useAlert();
   const [isPending, startTransition] = useTransition();
@@ -402,7 +404,7 @@ function SubcategoryRow({
         });
         return;
       }
-      router.refresh();
+      refreshData();
     });
   }
 
