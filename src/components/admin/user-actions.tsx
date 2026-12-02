@@ -22,6 +22,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useAlert, useConfirm } from "@/components/shared/confirm-dialog";
+import { apiFetch } from "@/lib/api/client";
 
 type UserActionsData = {
   id: string;
@@ -45,7 +46,7 @@ export function UserActions({ user }: { user: UserActionsData }) {
 
   function call(action: string, body: Record<string, unknown>) {
     startTransition(async () => {
-      await fetch(`/api/admin/users/${user.id}/${action}`, {
+      await apiFetch(`/api/admin/users/${user.id}/${action}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -57,7 +58,7 @@ export function UserActions({ user }: { user: UserActionsData }) {
   /** Manda un correo y avisa si salió o por qué no */
   function sendEmail(action: "resend-invite" | "send-reset", sentTitle: string) {
     startTransition(async () => {
-      const res = await fetch(`/api/admin/users/${user.id}/${action}`, { method: "POST" });
+      const res = await apiFetch(`/api/admin/users/${user.id}/${action}`, { method: "POST" });
       const data = await res.json().catch(() => ({}));
       showAlert(
         res.ok

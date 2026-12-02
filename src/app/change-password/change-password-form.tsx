@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
+import { apiFetch } from "@/lib/api/client";
 
 export function ChangePasswordForm({
   isMandatory = false,
@@ -16,7 +16,6 @@ export function ChangePasswordForm({
   userName?: string;
   userEmail?: string;
 }) {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -38,7 +37,7 @@ export function ChangePasswordForm({
     }
 
     startTransition(async () => {
-      const res = await fetch("/api/profile/password", {
+      const res = await apiFetch("/api/profile/password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ currentPassword, newPassword }),
@@ -55,8 +54,7 @@ export function ChangePasswordForm({
       // para que el proxy vea el flag actualizado.
       if (!userEmail) {
         // Sin email no podemos re-autenticar; forzar al dashboard
-        router.refresh();
-        router.push("/");
+        goHomeFresh();
         return;
       }
 
@@ -72,8 +70,7 @@ export function ChangePasswordForm({
         return;
       }
 
-      router.refresh();
-      router.push("/");
+      goHomeFresh();
     });
   }
 
@@ -137,4 +134,14 @@ export function ChangePasswordForm({
       </Button>
     </form>
   );
+}
+
+/**
+ * Al inicio con una carga completa: la sesión cambió y tanto el caché del
+ * router (que recuerda la redirección del proxy de / a esta página) como el
+ * de las consultas (/api/me con mustChangePassword) tienen datos viejos.
+ */
+function goHomeFresh() {
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign("/");
 }

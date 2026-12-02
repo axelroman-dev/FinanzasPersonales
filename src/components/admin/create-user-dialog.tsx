@@ -24,6 +24,7 @@ import {
 import { Loader2, Mail } from "lucide-react";
 import { useFormResetKey } from "@/hooks/use-form-reset-key";
 import { useAlert } from "@/components/shared/confirm-dialog";
+import { apiFetch } from "@/lib/api/client";
 
 export function CreateUserDialog({
   children,
@@ -60,7 +61,7 @@ function CreateUserForm({ canInvite, onClose }: { canInvite: boolean; onClose: (
     setError(null);
 
     startTransition(async () => {
-      const res = await fetch("/api/admin/users/create", {
+      const res = await apiFetch("/api/admin/users/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, role, ...(!invite && { password }) }),

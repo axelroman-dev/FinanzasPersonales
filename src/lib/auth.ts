@@ -1,6 +1,8 @@
 import { cache } from "react";
 import { auth } from "@/auth";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { bearerToken, verifyAccessToken } from "@/lib/access-token";
 import { prisma } from "@/lib/db";
 
 /**
@@ -25,22 +27,55 @@ export type SessionUser = {
   onboardedAt: Date | null;
 };
 
-/**
- * Usuario de la sesión actual, o null si no hay sesión, si el usuario fue
- * desactivado/eliminado o si su contraseña cambió después de iniciar sesión
- * (así un cambio o restablecimiento cierra las sesiones de otros
- * dispositivos). El JWT no se invalida solo, así que `isActive`, `role` y
- * `passwordChangedAt` se leen de la DB en cada request (`cache` evita repetir
- * la consulta dentro del mismo request).
- */
-export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
+/** Quién hace la solicitud, según la cookie de NextAuth o el token Bearer */
+type Identity = {
+  id: string;
+  authAt: number | undefined;
+  /** Solo la cookie los trae; con Bearer se leen de la DB */
+  name?: string;
+  email?: string;
+  mustChangePassword?: boolean;
+};
+
+async function currentIdentity(): Promise<Identity | null> {
+  // Apps nativas (Tauri): Authorization: Bearer <access token>
+  const token = bearerToken(await headers());
+  if (token) {
+    const claims = await verifyAccessToken(token);
+    return claims ? { id: claims.userId, authAt: claims.authAt } : null;
+  }
+  // Web: la cookie del JWT de NextAuth
   const session = await auth();
   if (!session?.user) return null;
   const u = session.user;
+  return {
+    id: u.id,
+    authAt: u.authAt,
+    name: u.name ?? undefined,
+    email: u.email ?? undefined,
+    mustChangePassword: u.mustChangePassword ?? false,
+  };
+}
+
+/**
+ * Usuario de la sesión actual (cookie de la web o token Bearer de las apps),
+ * o null si no hay sesión, si el usuario fue desactivado/eliminado o si su
+ * contraseña cambió después de iniciar sesión (así un cambio o
+ * restablecimiento cierra las sesiones de otros dispositivos). Los tokens no
+ * se invalidan solos, así que `isActive`, `role` y `passwordChangedAt` se
+ * leen de la DB en cada request (`cache` evita repetir la consulta dentro del
+ * mismo request).
+ */
+export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
+  const identity = await currentIdentity();
+  if (!identity) return null;
 
   const dbUser = await prisma.user.findUnique({
-    where: { id: u.id },
+    where: { id: identity.id },
     select: {
+      name: true,
+      email: true,
+      mustChangePassword: true,
       isActive: true,
       role: true,
       passwordChangedAt: true,
@@ -55,16 +90,16 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   });
   if (!dbUser || !dbUser.isActive) return null;
   // Sesiones de antes de este cambio no traen authAt: cuentan como antiguas
-  if (dbUser.passwordChangedAt && (u.authAt ?? 0) < dbUser.passwordChangedAt.getTime()) {
+  if (dbUser.passwordChangedAt && (identity.authAt ?? 0) < dbUser.passwordChangedAt.getTime()) {
     return null;
   }
 
   return {
-    id: u.id,
-    email: u.email!,
-    name: u.name!,
+    id: identity.id,
+    email: identity.email ?? dbUser.email,
+    name: identity.name ?? dbUser.name,
     role: dbUser.role,
-    mustChangePassword: u.mustChangePassword ?? false,
+    mustChangePassword: identity.mustChangePassword ?? dbUser.mustChangePassword,
     primaryCurrency: dbUser.primaryCurrency,
     secondaryCurrencies: dbUser.secondaryCurrencies,
     ratesProvider: dbUser.ratesProvider,

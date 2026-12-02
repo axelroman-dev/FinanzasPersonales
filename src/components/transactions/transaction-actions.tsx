@@ -34,6 +34,7 @@ import { AttachmentsField, uploadAttachments } from "./attachments-field";
 import { DescriptionInput } from "./description-input";
 import { useAlert, useConfirm } from "@/components/shared/confirm-dialog";
 import type { NewTransactionDefaults } from "@/lib/transaction-defaults";
+import { apiFetch } from "@/lib/api/client";
 
 type CreditAccount = { id: string; name: string; creditLimit: number | null };
 /** Tipo en el formulario: el pago de tarjeta se guarda como TRANSFER */
@@ -322,7 +323,7 @@ function TxFormDialog({
             ? "/api/transactions"
             : `/api/transactions/${transaction!.id}`;
         const method = mode === "create" ? "POST" : "PATCH";
-        const res = await fetch(url, {
+        const res = await apiFetch(url, {
           method,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
@@ -362,7 +363,7 @@ function TxFormDialog({
     });
     if (!ok) return;
     startTransition(async () => {
-      const res = await fetch(`/api/transactions/${transaction.id}`, {
+      const res = await apiFetch(`/api/transactions/${transaction.id}`, {
         method: "DELETE",
       });
       if (res.ok) {

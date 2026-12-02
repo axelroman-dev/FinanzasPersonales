@@ -74,6 +74,7 @@ model User {
   wishlistItems WishlistItem[]
   configUpdates AppConfig[]    @relation("ConfigUpdater")
   authTokens    AuthToken[]
+  refreshTokens RefreshToken[]
 
   @@index([email])
 }
@@ -97,6 +98,28 @@ model AuthToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, type])
+}
+
+// Sesión de una app nativa (Tauri) con tokens Bearer (ver src/lib/refresh-tokens.ts).
+// Cada uso entrega uno nuevo y anula el anterior; todos los de un mismo inicio
+// de sesión comparten familyId, y si uno ya usado vuelve a llegar se anula la
+// familia entera. Solo se guarda el SHA-256 del token.
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  familyId  String
+  tokenHash String    @unique
+  // Cuándo se inició la sesión: si la contraseña cambia después, ya no vale
+  authAt    DateTime
+  expiresAt DateTime
+  revokedAt DateTime?
+  userAgent String?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@index([userId])
 }
 
 model AppConfig {

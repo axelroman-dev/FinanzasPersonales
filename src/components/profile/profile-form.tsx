@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
+import { apiFetch } from "@/lib/api/client";
 
 export function ProfileForm({
   initialName,
@@ -36,7 +37,7 @@ export function ProfileForm({
     }
 
     startTransition(async () => {
-      const res = await fetch("/api/profile", {
+      const res = await apiFetch("/api/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name }),

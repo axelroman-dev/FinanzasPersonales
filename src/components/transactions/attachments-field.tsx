@@ -11,6 +11,7 @@ import {
   type AttachmentInfo,
 } from "@/lib/attachment-rules";
 import { useConfirm } from "@/components/shared/confirm-dialog";
+import { apiFetch, apiUrl } from "@/lib/api/client";
 
 const COARSE_POINTER = "(pointer: coarse)";
 
@@ -53,7 +54,7 @@ export function AttachmentsField({
 
   useEffect(() => {
     if (!transactionId) return;
-    fetch(`/api/transactions/${transactionId}/attachments`)
+    apiFetch(`/api/transactions/${transactionId}/attachments`)
       .then((res) => (res.ok ? res.json() : []))
       .then(setExisting)
       .finally(() => setLoading(false));
@@ -84,7 +85,7 @@ export function AttachmentsField({
     });
     if (!ok) return;
     setDeletingId(attachment.id);
-    const res = await fetch(`/api/attachments/${attachment.id}`, { method: "DELETE" });
+    const res = await apiFetch(`/api/attachments/${attachment.id}`, { method: "DELETE" });
     setDeletingId(null);
     if (res.ok) {
       setExisting((list) => list.filter((a) => a.id !== attachment.id));
@@ -111,8 +112,8 @@ export function AttachmentsField({
               <Thumb
                 key={a.id}
                 name={a.originalName}
-                src={a.mimeType.startsWith("image/") ? `/api/attachments/${a.id}` : null}
-                href={`/api/attachments/${a.id}`}
+                src={a.mimeType.startsWith("image/") ? apiUrl(`/api/attachments/${a.id}`) : null}
+                href={apiUrl(`/api/attachments/${a.id}`)}
                 busy={deletingId === a.id}
                 onRemove={() => removeExisting(a)}
               />
@@ -257,7 +258,7 @@ export async function uploadAttachments(
   if (files.length === 0) return null;
   const form = new FormData();
   for (const f of files) form.append("files", f);
-  const res = await fetch(`/api/transactions/${transactionId}/attachments`, {
+  const res = await apiFetch(`/api/transactions/${transactionId}/attachments`, {
     method: "POST",
     body: form,
   });

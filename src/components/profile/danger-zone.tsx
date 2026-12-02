@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Eraser, Loader2, Trash2 } from "lucide-react";
 import { CLEAR_CONFIRMATION, DELETE_CONFIRMATION } from "@/lib/danger-zone";
+import { apiFetch } from "@/lib/api/client";
 
 export function DangerZone({ canDelete }: { canDelete: boolean }) {
   const refreshData = useRefreshData();
@@ -84,7 +85,7 @@ function DangerAction({
     e.preventDefault();
     setError(null);
     startTransition(async () => {
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password, confirmation: typed }),

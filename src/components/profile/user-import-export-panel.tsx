@@ -11,6 +11,7 @@ import type {
   ImportStrategy,
 } from "@/lib/export-import";
 import { readBackup } from "@/lib/backup-file";
+import { apiFetch } from "@/lib/api/client";
 
 /**
  * Export/import de los datos del usuario actual. Versión por usuario del
@@ -28,7 +29,7 @@ export function UserImportExportPanel() {
 
   async function handleExport() {
     setError(null);
-    const res = await fetch("/api/profile/export");
+    const res = await apiFetch("/api/profile/export");
     if (!res.ok) {
       setError("Error al exportar");
       return;
@@ -59,7 +60,7 @@ export function UserImportExportPanel() {
         );
         return;
       }
-      const res = await fetch("/api/import?mode=preview", {
+      const res = await apiFetch("/api/import?mode=preview", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ json: parsed }),
@@ -88,7 +89,7 @@ export function UserImportExportPanel() {
     const form = new FormData();
     form.append("file", file);
     form.append("strategy", strategy);
-    const res = await fetch("/api/import?mode=apply", { method: "POST", body: form });
+    const res = await apiFetch("/api/import?mode=apply", { method: "POST", body: form });
     setIsPending(false);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));

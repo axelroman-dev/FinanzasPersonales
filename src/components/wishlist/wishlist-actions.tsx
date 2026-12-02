@@ -27,6 +27,7 @@ import { useFormResetKey } from "@/hooks/use-form-reset-key";
 import { useConfirm } from "@/components/shared/confirm-dialog";
 import { normalizeUrl } from "@/lib/wishlist";
 import { formatCurrency } from "@/lib/utils";
+import { apiFetch } from "@/lib/api/client";
 
 export type WishlistFormData = {
   id: string;
@@ -107,7 +108,7 @@ function WishlistFormDialog({
           targetPrice: targetPrice === "" ? null : Number(targetPrice),
           ...(mode === "edit" && { purchased }),
         };
-        const res = await fetch(
+        const res = await apiFetch(
           mode === "create" ? "/api/wishlist" : `/api/wishlist/${item!.id}`,
           {
             method: mode === "create" ? "POST" : "PATCH",
@@ -138,7 +139,7 @@ function WishlistFormDialog({
     });
     if (!ok) return;
     startTransition(async () => {
-      const res = await fetch(`/api/wishlist/${item.id}`, { method: "DELETE" });
+      const res = await apiFetch(`/api/wishlist/${item.id}`, { method: "DELETE" });
       if (res.ok) {
         onClose();
         refreshData();

@@ -1,8 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { prisma } from "@/lib/db";
+import { verifyCredentials } from "@/lib/credentials";
 
 const credentialsSchema = z.object({
   email: z.string().email(),
@@ -27,20 +26,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const parsed = credentialsSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
-        const { email, password } = parsed.data;
-        // Sin distinguir mayúsculas: el registro guarda el correo en minúsculas
-        const user = await prisma.user.findFirst({
-          where: { email: { equals: email.trim(), mode: "insensitive" } },
-        });
-        // Sin contraseña: invitación pendiente, todavía no puede entrar
-        if (!user?.passwordHash) return null;
-
-        const isValid = await bcrypt.compare(password, user.passwordHash);
-        if (!isValid) return null;
-
-        if (!user.isActive) {
-          throw new Error("Cuenta desactivada");
+        const result = await verifyCredentials(parsed.data.email, parsed.data.password);
+        if (!result.ok) {
+          if (result.reason === "inactive") throw new Error("Cuenta desactivada");
+          return null;
         }
+        const { user } = result;
 
         return {
           id: user.id,

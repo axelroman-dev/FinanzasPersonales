@@ -6,6 +6,7 @@ import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { apiFetch } from "@/lib/api/client";
 
 export function AcceptInviteForm({
   token,
@@ -35,7 +36,7 @@ export function AcceptInviteForm({
     }
     setIsPending(true);
     try {
-      const res = await fetch("/api/invite/accept", {
+      const res = await apiFetch("/api/invite/accept", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, password }),

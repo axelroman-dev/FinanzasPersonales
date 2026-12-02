@@ -25,6 +25,7 @@ import { useFormResetKey } from "@/hooks/use-form-reset-key";
 import { CATEGORY_KIND_LABEL, type CategoryKind } from "@/lib/category-kind";
 import { CategoryIcon } from "@/components/shared/category-icon";
 import { IconPicker } from "./icon-picker";
+import { apiFetch } from "@/lib/api/client";
 
 type CatFormData = {
   id: string;
@@ -152,7 +153,7 @@ function CatFormDialog({
             ? "/api/categories"
             : `/api/categories/${category!.id}`;
         const method = mode === "create" ? "POST" : "PATCH";
-        const res = await fetch(url, {
+        const res = await apiFetch(url, {
           method,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),

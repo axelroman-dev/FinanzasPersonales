@@ -10,6 +10,7 @@ import type {
   ImportStrategy,
 } from "@/lib/export-import";
 import { readBackup } from "@/lib/backup-file";
+import { apiFetch } from "@/lib/api/client";
 
 /**
  * Variante del ImportExportPanel pero para export/import global (solo admin).
@@ -25,7 +26,7 @@ export function GlobalImportExportPanel() {
 
   async function handleExport() {
     setError(null);
-    const res = await fetch("/api/admin/export");
+    const res = await apiFetch("/api/admin/export");
     if (!res.ok) {
       setError("Error al exportar");
       return;
@@ -58,7 +59,7 @@ export function GlobalImportExportPanel() {
       }
       setFile(file);
       setStep("preview");
-      const res = await fetch("/api/import?mode=preview", {
+      const res = await apiFetch("/api/import?mode=preview", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ json: parsed, isGlobal: true }),
@@ -83,7 +84,7 @@ export function GlobalImportExportPanel() {
     form.append("file", file);
     form.append("strategy", strategy);
     form.append("isGlobal", "true");
-    const res = await fetch("/api/import?mode=apply", { method: "POST", body: form });
+    const res = await apiFetch("/api/import?mode=apply", { method: "POST", body: form });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
       setError(data.error || "Error al importar");

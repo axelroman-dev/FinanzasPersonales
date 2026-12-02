@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
+import { apiFetch } from "@/lib/api/client";
 
 type Fields = { name: string; email: string; password: string };
 
@@ -56,7 +57,7 @@ export function RegisterForm() {
 
     setIsPending(true);
     try {
-      const res = await fetch("/api/register", {
+      const res = await apiFetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(next),
@@ -189,7 +190,7 @@ function VerifyCode({
     setError(null);
     setNotice(null);
     try {
-      const res = await fetch("/api/register/verify", {
+      const res = await apiFetch("/api/register/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, code: value }),
@@ -211,7 +212,7 @@ function VerifyCode({
   async function resend() {
     setError(null);
     setNotice(null);
-    const res = await fetch("/api/register/resend", {
+    const res = await apiFetch("/api/register/resend", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email }),
