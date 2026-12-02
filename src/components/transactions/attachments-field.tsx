@@ -11,7 +11,8 @@ import {
   type AttachmentInfo,
 } from "@/lib/attachment-rules";
 import { useConfirm } from "@/components/shared/confirm-dialog";
-import { apiFetch, apiUrl } from "@/lib/api/client";
+import { apiFetch } from "@/lib/api/client";
+import { useAttachmentUrl } from "@/hooks/use-attachment-url";
 
 const COARSE_POINTER = "(pointer: coarse)";
 
@@ -109,11 +110,9 @@ export function AttachmentsField({
         total > 0 && (
           <div className="flex flex-wrap gap-2">
             {existing.map((a) => (
-              <Thumb
+              <ExistingThumb
                 key={a.id}
-                name={a.originalName}
-                src={a.mimeType.startsWith("image/") ? apiUrl(`/api/attachments/${a.id}`) : null}
-                href={apiUrl(`/api/attachments/${a.id}`)}
+                attachment={a}
                 busy={deletingId === a.id}
                 onRemove={() => removeExisting(a)}
               />
@@ -197,6 +196,27 @@ function PendingThumb({ file, onRemove }: { file: File; onRemove: () => void }) 
     return () => URL.revokeObjectURL(objectUrl);
   }, [file]);
   return <Thumb name={file.name} src={url} pending onRemove={onRemove} />;
+}
+
+function ExistingThumb({
+  attachment: a,
+  busy,
+  onRemove,
+}: {
+  attachment: { id: string; originalName: string; mimeType: string };
+  busy: boolean;
+  onRemove: () => void;
+}) {
+  const url = useAttachmentUrl(a.id);
+  return (
+    <Thumb
+      name={a.originalName}
+      src={a.mimeType.startsWith("image/") ? url : null}
+      href={url ?? undefined}
+      busy={busy}
+      onRemove={onRemove}
+    />
+  );
 }
 
 function Thumb({

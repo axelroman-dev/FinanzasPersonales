@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { cn, SIDEBAR_COOKIE } from "@/lib/utils";
-import { signOut } from "next-auth/react";
+import { signOutToLogin } from "@/lib/session";
 import { useState } from "react";
 import type { UpdateInfo } from "@/lib/update-check";
 
@@ -419,7 +419,7 @@ export function Sidebar({
             </Button>
             <Button
               variant="destructive"
-              onClick={() => signOut({ callbackUrl: "/login" })}
+              onClick={() => signOutToLogin()}
             >
               <LogOut className="h-4 w-4" />
               Sí, cerrar sesión

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { signInWithPassword } from "@/lib/session";
 import { MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,7 +29,7 @@ export function RegisterForm() {
   const [step, setStep] = useState<"form" | "code">("form");
 
   async function login(f: Fields) {
-    await signIn("credentials", { email: f.email, password: f.password, redirect: false });
+    await signInWithPassword(f.email, f.password);
     router.push("/");
     router.refresh();
   }

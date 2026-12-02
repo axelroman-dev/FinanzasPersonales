@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { signInWithPassword } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,8 +48,8 @@ export function AcceptInviteForm({
         return;
       }
       // Entra directo con la contraseña que acaba de crear
-      const login = await signIn("credentials", { email: body.email, password, redirect: false });
-      if (login?.error) {
+      const login = await signInWithPassword(body.email, password);
+      if (!login.ok) {
         router.push("/login");
         return;
       }

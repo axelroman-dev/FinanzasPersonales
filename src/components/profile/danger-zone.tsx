@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRefreshData } from "@/hooks/use-refresh-data";
-import { signOut } from "next-auth/react";
+import { signOutToLogin } from "@/lib/session";
 import {
   Dialog,
   DialogContent,
@@ -41,7 +41,7 @@ export function DangerZone({ canDelete }: { canDelete: boolean }) {
           icon={<Trash2 className="h-4 w-4" />}
           endpoint="/api/profile/delete"
           confirmation={DELETE_CONFIRMATION}
-          onDone={() => signOut({ callbackUrl: "/login" })}
+          onDone={() => signOutToLogin()}
         />
       )}
     </div>

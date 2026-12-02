@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
-import { consumeAuthToken } from "@/lib/auth-tokens";
+import { consumeAuthToken, findValidAuthToken } from "@/lib/auth-tokens";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 
 const schema = z.object({
@@ -11,6 +11,16 @@ const schema = z.object({
 });
 
 const perIp = createRateLimiter(20, 60 * 60 * 1000);
+
+/** GET ?token=… — datos de la invitación para el formulario (404 si no vale) */
+export async function GET(req: Request) {
+  const token = new URL(req.url).searchParams.get("token") ?? "";
+  const found = await findValidAuthToken(token, "INVITE");
+  if (!found || !found.user.isActive) {
+    return NextResponse.json({ error: "Invitación no válida" }, { status: 404 });
+  }
+  return NextResponse.json({ name: found.user.name, email: found.user.email });
+}
 
 /** POST /api/invite/accept — el invitado crea su contraseña y activa la cuenta */
 export async function POST(req: Request) {

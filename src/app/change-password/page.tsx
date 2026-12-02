@@ -1,16 +1,21 @@
-import { redirect } from "next/navigation";
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { ChangePasswordForm } from "./change-password-form";
-import { requireUser } from "@/lib/auth";
+import { useMe } from "@/lib/api/queries";
 
-export const dynamic = "force-dynamic";
+export default function ChangePasswordPage() {
+  const router = useRouter();
+  const { data: user } = useMe();
+  // Si NO debe cambiar contraseña, al dashboard
+  const notNeeded = user?.mustChangePassword === false;
 
-export default async function ChangePasswordPage() {
-  const user = await requireUser();
+  useEffect(() => {
+    if (notNeeded) router.replace("/");
+  }, [notNeeded, router]);
 
-  // Si NO debe cambiar contraseña, redirigir al dashboard
-  if (!user.mustChangePassword) {
-    redirect("/");
-  }
+  if (!user || notNeeded) return <div className="min-h-screen" aria-busy="true" />;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">

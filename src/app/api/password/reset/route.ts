@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
-import { consumeAuthToken } from "@/lib/auth-tokens";
+import { consumeAuthToken, findValidAuthToken } from "@/lib/auth-tokens";
 import { notifyPasswordChanged } from "@/lib/mail/notices";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 
@@ -12,6 +12,14 @@ const schema = z.object({
 });
 
 const perIp = createRateLimiter(20, 60 * 60 * 1000);
+
+/** GET ?token=… — correo del enlace para el formulario (404 si no vale) */
+export async function GET(req: Request) {
+  const token = new URL(req.url).searchParams.get("token") ?? "";
+  const found = await findValidAuthToken(token, "PASSWORD_RESET");
+  if (!found) return NextResponse.json({ error: "Enlace no válido" }, { status: 404 });
+  return NextResponse.json({ email: found.user.email });
+}
 
 /** POST /api/password/reset — pone la contraseña nueva con un enlace válido */
 export async function POST(req: Request) {

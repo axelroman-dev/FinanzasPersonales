@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
+import { signInWithPassword } from "@/lib/session";
 
 export function ChangePasswordForm({
   isMandatory = false,
@@ -58,14 +59,8 @@ export function ChangePasswordForm({
         return;
       }
 
-      const { signIn } = await import("next-auth/react");
-      const result = await signIn("credentials", {
-        email: userEmail,
-        password: newPassword,
-        redirect: false,
-      });
-
-      if (result?.error) {
+      const result = await signInWithPassword(userEmail, newPassword);
+      if (!result.ok) {
         setError("Contraseña cambiada pero no se pudo refrescar la sesión. Cierra sesión manualmente.");
         return;
       }

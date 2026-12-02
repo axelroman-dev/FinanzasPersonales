@@ -1,14 +1,14 @@
+"use client";
+
 import { RegisterForm } from "./register-form";
 import { Wallet } from "lucide-react";
-import { getRegistrationConfig } from "@/lib/admin";
+import { usePublicConfig } from "@/lib/api/queries";
 
-// Forzar render dinámico: consultar DB en cada request
-export const dynamic = "force-dynamic";
+export default function RegisterPage() {
+  const { data } = usePublicConfig();
+  if (!data) return <div className="min-h-screen" aria-busy="true" />;
 
-export default async function RegisterPage() {
-  const allowRegistration = await getRegistrationConfig();
-
-  if (!allowRegistration) {
+  if (!data.allowRegistration) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="w-full max-w-sm text-center">
