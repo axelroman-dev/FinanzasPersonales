@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.24.0](https://github.com/axelroman-dev/FinanzasPersonales/compare/v0.23.0...v0.24.0) (2026-12-02)
+
+
+### Nuevas funciones
+
+* **auth:** tokens Bearer para las apps nativas ([#108](https://github.com/axelroman-dev/FinanzasPersonales/issues/108)) ([72e79ca](https://github.com/axelroman-dev/FinanzasPersonales/commit/72e79ca5d825f951c6d3a248b1e724511d9dba93))
+* **native:** app de escritorio con Tauri ([#109](https://github.com/axelroman-dev/FinanzasPersonales/issues/109)) ([290a388](https://github.com/axelroman-dev/FinanzasPersonales/commit/290a3888acf74f67eb88b56da7ef543458af82b6))
+
+
+### Correcciones
+
+* **deps:** actualizar Next.js a 16.4.6 ([#105](https://github.com/axelroman-dev/FinanzasPersonales/issues/105)) ([59d0fad](https://github.com/axelroman-dev/FinanzasPersonales/commit/59d0fadfc9b0fd8ba510c4509c3bc76a358973d9))
+
 ## [0.23.0](https://github.com/axelroman-dev/FinanzasPersonales/compare/v0.22.0...v0.23.0) (2026-11-18)
 
 
