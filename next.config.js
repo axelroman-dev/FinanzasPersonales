@@ -2,9 +2,27 @@
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { version } = require("./package.json");
 
+// Apps nativas (Tauri): export estático solo con las páginas. Las rutas de
+// la API (route.ts), el proxy y instrumentation quedan fuera porque
+// pageExtensions solo acepta .tsx; la app habla con el servidor por
+// NEXT_PUBLIC_API_URL.
+const native = process.env.NEXT_PUBLIC_TARGET === "native";
+if (native && !process.env.NEXT_PUBLIC_API_URL) {
+  throw new Error("NEXT_PUBLIC_API_URL es obligatoria para compilar la app nativa");
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: "standalone",
+  ...(native
+    ? {
+        output: "export",
+        pageExtensions: ["tsx"],
+        // Cada página como carpeta/index.html: así la sirve Tauri
+        trailingSlash: true,
+        // No pisar el .next de la web si las dos corren a la vez
+        distDir: ".next-native",
+      }
+    : { output: "standalone" }),
   // Versión de la app (la sube release-please en package.json), visible en el
   // menú lateral. Se fija al compilar.
   env: {
@@ -15,11 +33,13 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  experimental: {
-    serverActions: {
-      bodySizeLimit: "2mb",
+  ...(!native && {
+    experimental: {
+      serverActions: {
+        bodySizeLimit: "2mb",
+      },
     },
-  },
+  }),
 };
 
 module.exports = nextConfig;

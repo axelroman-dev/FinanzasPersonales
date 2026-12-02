@@ -38,3 +38,11 @@ jobs:
               run: npm run build
               env:
                   NEXT_TELEMETRY_DISABLED: 1
+
+            # La app nativa (Tauri) es un export estático: falla si una página
+            # vuelve a depender del servidor (cookies, DB, redirect en render)
+            - name: Build (app nativa)
+              run: npm run build:native
+              env:
+                  NEXT_TELEMETRY_DISABLED: 1
+                  NEXT_PUBLIC_API_URL: https://finanzas.example
