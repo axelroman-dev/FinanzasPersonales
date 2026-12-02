@@ -35,6 +35,14 @@ export function apiUrl(path: string): string {
   return `${API_BASE}${path}`;
 }
 
+/** No hubo respuesta del servidor (no es un error de la API) */
+export class NetworkError extends Error {
+  constructor(cause?: unknown) {
+    super(`No se pudo conectar con el servidor${API_BASE ? ` (${API_BASE})` : ""}`, { cause });
+    this.name = "NetworkError";
+  }
+}
+
 /**
  * fetch a la API con la sesión que corresponda. Devuelve la Response tal
  * cual (como fetch) para que cada formulario lea sus propios errores.
@@ -44,12 +52,18 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     const headers = new Headers(init.headers);
     const token = authAdapter ? await authAdapter.getAccessToken() : null;
     if (token) headers.set("Authorization", `Bearer ${token}`);
-    return fetch(apiUrl(path), {
-      ...init,
-      headers,
-      // Con token no hacen falta cookies (y otro origen no debe recibirlas)
-      credentials: authAdapter ? "omit" : "same-origin",
-    });
+    try {
+      return await fetch(apiUrl(path), {
+        ...init,
+        headers,
+        // Con token no hacen falta cookies (y otro origen no debe recibirlas)
+        credentials: authAdapter ? "omit" : "same-origin",
+      });
+    } catch (err) {
+      // Sin red, servidor caído o CORS: el navegador solo dice "Failed to
+      // fetch" / "Load failed"
+      throw new NetworkError(err);
+    }
   };
 
   let res = await send();

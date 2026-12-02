@@ -6,6 +6,9 @@ import { Sidebar } from "@/components/shared/sidebar";
 import { SIDEBAR_COOKIE } from "@/lib/utils";
 import { CHANGE_PASSWORD_PATH, WELCOME_PATH } from "@/lib/routes";
 import { useAvailableUpdate, useMe } from "@/lib/api/queries";
+import { NetworkError } from "@/lib/api/client";
+import { Button } from "@/components/ui/button";
+import { Loader2 } from "lucide-react";
 
 /**
  * Marco de la app (menú lateral y contenido). Lee el usuario de la API, así
@@ -34,7 +37,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (me.error) {
     return (
       <div className="flex min-h-screen items-center justify-center p-4">
-        <p className="text-sm text-red-400">No se pudo cargar tu sesión: {me.error.message}</p>
+        <div className="max-w-sm space-y-4 text-center">
+          <p className="text-sm text-red-400">{me.error.message}</p>
+          {me.error instanceof NetworkError && (
+            <p className="text-xs text-muted-foreground">
+              Revisa que el servidor esté encendido y que acepte este origen en CORS_ORIGINS.
+            </p>
+          )}
+          <Button onClick={() => me.refetch()} disabled={me.isFetching}>
+            {me.isFetching && <Loader2 className="h-4 w-4 animate-spin" />}
+            Reintentar
+          </Button>
+        </div>
       </div>
     );
   }
