@@ -5,6 +5,7 @@ import { useRefreshData } from "@/hooks/use-refresh-data";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
+import { apiFetch } from "@/lib/api/client";
 
 export function RegistrationToggle({ initial }: { initial: boolean }) {
   const refreshData = useRefreshData();
@@ -14,7 +15,7 @@ export function RegistrationToggle({ initial }: { initial: boolean }) {
   function onChange(value: boolean) {
     setEnabled(value);
     startTransition(async () => {
-      await fetch("/api/admin/settings/registration", {
+      await apiFetch("/api/admin/settings/registration", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ allow: value }),

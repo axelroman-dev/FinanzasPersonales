@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { apiFetch } from "@/lib/api/client";
 
 export function ResetPasswordForm({ token, email }: { token: string; email: string }) {
   const router = useRouter();
@@ -26,7 +27,7 @@ export function ResetPasswordForm({ token, email }: { token: string; email: stri
     }
     setIsPending(true);
     try {
-      const res = await fetch("/api/password/reset", {
+      const res = await apiFetch("/api/password/reset", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, password }),

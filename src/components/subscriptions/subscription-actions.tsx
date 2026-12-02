@@ -30,6 +30,7 @@ import {
 import { useFormResetKey } from "@/hooks/use-form-reset-key";
 import { useConfirm } from "@/components/shared/confirm-dialog";
 import { AccountSelect, type AccountOption } from "@/components/shared/account-select";
+import { apiFetch } from "@/lib/api/client";
 
 type SubFormData = {
   id: string;
@@ -163,7 +164,7 @@ function SubFormDialog({
             ? "/api/subscriptions"
             : `/api/subscriptions/${subscription!.id}`;
         const method = mode === "create" ? "POST" : "PATCH";
-        const res = await fetch(url, {
+        const res = await apiFetch(url, {
           method,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
@@ -191,7 +192,7 @@ function SubFormDialog({
     });
     if (!ok) return;
     startTransition(async () => {
-      const res = await fetch(`/api/subscriptions/${subscription.id}`, {
+      const res = await apiFetch(`/api/subscriptions/${subscription.id}`, {
         method: "DELETE",
       });
       if (res.ok) {

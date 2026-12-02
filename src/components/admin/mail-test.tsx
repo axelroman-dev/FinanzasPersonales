@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { apiFetch } from "@/lib/api/client";
 
 /** Manda un correo de prueba a la dirección indicada */
 export function MailTest({ defaultTo }: { defaultTo: string }) {
@@ -16,7 +17,7 @@ export function MailTest({ defaultTo }: { defaultTo: string }) {
     setIsPending(true);
     setResult(null);
     try {
-      const res = await fetch("/api/admin/mail-test", {
+      const res = await apiFetch("/api/admin/mail-test", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ to }),

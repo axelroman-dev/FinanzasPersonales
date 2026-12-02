@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Download, FileText, Loader2, Paperclip } from "lucide-react";
 import type { AttachmentInfo } from "@/lib/attachment-rules";
+import { apiFetch, apiUrl } from "@/lib/api/client";
 
 /** Clip con la cantidad de adjuntos; abre un visor con las fotos y los PDF */
 export function AttachmentsViewer({
@@ -33,7 +34,7 @@ export function AttachmentsViewer({
   useEffect(() => {
     if (!open) return;
     let ignore = false;
-    fetch(`/api/transactions/${transactionId}/attachments`)
+    apiFetch(`/api/transactions/${transactionId}/attachments`)
       .then((res) => (res.ok ? res.json() : []))
       .then((list: AttachmentInfo[]) => {
         if (!ignore) setAttachments(list);
@@ -68,7 +69,7 @@ export function AttachmentsViewer({
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {attachments.map((a) => {
-              const url = `/api/attachments/${a.id}`;
+              const url = apiUrl(`/api/attachments/${a.id}`);
               return (
                 <div key={a.id} className="rounded-md border overflow-hidden">
                   {a.mimeType.startsWith("image/") ? (

@@ -27,6 +27,7 @@ import { CategoryIcon } from "@/components/shared/category-icon";
 import { useAlert, useConfirm } from "@/components/shared/confirm-dialog";
 import type { TransactionRowDTO } from "@/lib/queries/transactions";
 import { useRefreshData } from "@/hooks/use-refresh-data";
+import { apiFetch } from "@/lib/api/client";
 
 type Tx = TransactionRowDTO;
 
@@ -417,7 +418,7 @@ function DeleteMsiButton({ tx }: { tx: Tx }) {
     });
     if (!ok) return;
     startTransition(async () => {
-      const res = await fetch(`/api/transactions/${tx.id}`, { method: "DELETE" });
+      const res = await apiFetch(`/api/transactions/${tx.id}`, { method: "DELETE" });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         showAlert({

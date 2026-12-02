@@ -26,6 +26,7 @@ import { Trash2, Loader2, Pencil } from "lucide-react";
 import { useFormResetKey } from "@/hooks/use-form-reset-key";
 import { useConfirm } from "@/components/shared/confirm-dialog";
 import { currencyLabel } from "@/lib/currencies";
+import { apiFetch } from "@/lib/api/client";
 
 type AccountFormData = {
   id: string;
@@ -135,7 +136,7 @@ function AccountFormDialog({
           mode === "create" ? "/api/accounts" : `/api/accounts/${account!.id}`;
         const method = mode === "create" ? "POST" : "PATCH";
 
-        const res = await fetch(url, {
+        const res = await apiFetch(url, {
           method,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
@@ -158,7 +159,7 @@ function AccountFormDialog({
     if (!account) return;
 
     // Cuánto se perdería, para avisarlo antes de confirmar
-    const check = await fetch(`/api/accounts/${account.id}?check=true`, {
+    const check = await apiFetch(`/api/accounts/${account.id}?check=true`, {
       method: "DELETE",
     });
     if (!check.ok) {
@@ -196,7 +197,7 @@ function AccountFormDialog({
 
     startTransition(async () => {
       // force: el usuario ya confirmó lo que se borra
-      const res = await fetch(`/api/accounts/${account.id}?force=true`, {
+      const res = await apiFetch(`/api/accounts/${account.id}?force=true`, {
         method: "DELETE",
       });
       if (res.ok) {

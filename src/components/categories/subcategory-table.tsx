@@ -33,6 +33,7 @@ import { Badge } from "@/components/ui/badge";
 import { CategoryDialog } from "./category-dialog";
 import { CategoryIcon } from "@/components/shared/category-icon";
 import { useAlert, useConfirm } from "@/components/shared/confirm-dialog";
+import { apiFetch } from "@/lib/api/client";
 
 export type Subcategory = {
   id: string;
@@ -291,7 +292,7 @@ function CategoryMenu({
     });
     if (!ok) return;
     startTransition(async () => {
-      const res = await fetch(`/api/categories/${category.id}`, {
+      const res = await apiFetch(`/api/categories/${category.id}`, {
         method: "DELETE",
       });
       if (!res.ok) {
@@ -394,7 +395,7 @@ function SubcategoryRow({
     });
     if (!ok) return;
     startTransition(async () => {
-      const res = await fetch(`/api/categories/${sub.id}`, { method: "DELETE" });
+      const res = await apiFetch(`/api/categories/${sub.id}`, { method: "DELETE" });
       if (!res.ok) {
         // p. ej. se le registró un movimiento mientras tanto
         const data = await res.json().catch(() => ({}));
