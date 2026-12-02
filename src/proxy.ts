@@ -54,7 +54,8 @@ async function apiRules(req: ProxyRequest): Promise<NextResponse> {
     path.startsWith("/api/register/") ||
     // Recuperar contraseña y aceptar invitación
     path.startsWith("/api/password/") ||
-    path.startsWith("/api/invite/");
+    path.startsWith("/api/invite/") ||
+    path.startsWith("/api/public/");
   if (isPublic) return NextResponse.next();
 
   // Apps nativas: token Bearer. Web: cookie de NextAuth

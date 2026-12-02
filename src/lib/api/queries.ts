@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { apiGet } from "@/lib/api/client";
+import { apiFetch, apiGet } from "@/lib/api/client";
 import type { AccountDTO } from "@/lib/queries/accounts";
 import type { MeDTO } from "@/lib/queries/me";
 import type { WishlistDTO } from "@/lib/queries/wishlist";
@@ -15,6 +15,7 @@ import type { ReportDTO } from "@/lib/queries/reports";
 import type { getCurrencyFormProps } from "@/lib/onboarding";
 import type { AdminSettingsDTO, AdminStatsDTO, AdminUsersDTO } from "@/lib/queries/admin";
 import type { UpdateInfo } from "@/lib/update-check";
+import type { PublicConfigDTO } from "@/lib/queries/public-config";
 import type { ConverterSnapshot } from "@/lib/converter";
 import type { TransactionFormOptions } from "@/components/transactions/transaction-actions";
 
@@ -37,6 +38,7 @@ export const queryKeys = {
   adminUsers: ["admin", "users"] as const,
   adminSettings: ["admin", "settings"] as const,
   adminUpdate: ["admin", "update"] as const,
+  publicConfig: ["public-config"] as const,
   report: (from: string, to: string) => ["reports", from, to] as const,
   transactions: (filters: TransactionFilters) => ["transactions", "list", filters] as const,
 };
@@ -159,5 +161,28 @@ export function useAvailableUpdate(enabled: boolean) {
     queryFn: () => apiGet<UpdateInfo | null>("/api/admin/update"),
     enabled,
     staleTime: 60 * 60 * 1000,
+  });
+}
+
+/** Opciones de las páginas sin sesión (registro abierto, recuperar contraseña) */
+export function usePublicConfig() {
+  return useQuery({
+    queryKey: queryKeys.publicConfig,
+    queryFn: () => apiGet<PublicConfigDTO>("/api/public/config"),
+  });
+}
+
+/** Valida el enlace de un correo (invitación o recuperación); null si no vale */
+export function useEmailLink<T>(path: string, token: string) {
+  return useQuery({
+    queryKey: ["email-link", path, token],
+    queryFn: async () => {
+      if (!token) return null;
+      const res = await apiFetch(`${path}?token=${encodeURIComponent(token)}`);
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`Error ${res.status}`);
+      return (await res.json()) as T;
+    },
+    retry: false,
   });
 }

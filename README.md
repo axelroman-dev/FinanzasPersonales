@@ -133,8 +133,31 @@ npm run prisma:migrate   # Crear/aplicar migraciones
 npm run prisma:seed      # Ejecutar seed (idempotente)
 npm run prisma:studio    # UI de Prisma para ver la DB
 
+# ── App nativa (Tauri) ──
+npm run tauri dev    # App de escritorio contra el servidor de desarrollo
+npm run tauri build  # Instaladores (deb, rpm, AppImage / dmg / msi según el SO)
+
 # ── Setup completo ──
 npm run setup        # install + db + migrate + seed
+```
+
+## App de escritorio y móvil (Tauri)
+
+La app nativa es la misma interfaz, compilada como sitio estático (`npm run build:native`) y empaquetada con [Tauri](https://tauri.app) en `src-tauri/`. No lleva base de datos: habla por HTTP con tu servidor (el de Docker), así que los datos son los mismos que en la web.
+
+- **Sesión:** en lugar de la cookie usa tokens (`/api/token`): un access token de 15 minutos y un refresh token de 30 días que se renueva solo y se guarda en el llavero del sistema (Keychain, Credential Manager o Secret Service).
+- **Servidor:** se fija al compilar con `NEXT_PUBLIC_API_URL` (ej. `https://finanzas.midominio.com`).
+- **CORS:** el servidor debe aceptar el origen de la app en `CORS_ORIGINS`: `tauri://localhost` (Linux y macOS) y `http://tauri.localhost` (Windows y Android).
+
+Requisitos: [Rust](https://rustup.rs) y las [dependencias de sistema de Tauri](https://tauri.app/start/prerequisites/) (en Linux, WebKitGTK 4.1).
+
+```bash
+# Desarrollo: el servidor normal en :3000 y la app nativa contra él
+CORS_ORIGINS=http://localhost:3200 npm run dev   # en una terminal
+npm run tauri dev                                # en otra (levanta :3200)
+
+# Instaladores apuntando a tu servidor
+NEXT_PUBLIC_API_URL=https://finanzas.midominio.com npm run tauri build
 ```
 
 ## Variables de entorno
@@ -157,6 +180,8 @@ Hay dos plantillas: `.env.local.example` (desarrollo local) y `.env.prod.example
 | `TZ` | Producción | Zona horaria del servidor (por defecto `America/Mexico_City`) |
 | `DATA_PATH` | Producción | Carpeta del host donde se guardan los datos de PostgreSQL y los adjuntos (por defecto `/data`) |
 | `IMAGE_TAG` | Producción | Versión de la imagen a usar (por defecto `latest`) |
+| `CORS_ORIGINS` | Ambos | Orígenes de la app nativa que pueden llamar a la API, separados por comas (opcional). Ver [App de escritorio y móvil](#app-de-escritorio-y-móvil-tauri) |
+| `NEXT_PUBLIC_API_URL` | App nativa | URL del servidor al que se conecta la app de Tauri (solo al compilarla) |
 
 ## Estructura
 

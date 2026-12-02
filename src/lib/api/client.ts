@@ -4,7 +4,7 @@
  * a su servidor con NEXT_PUBLIC_API_URL y conecta un AuthAdapter (ver
  * token-auth.ts) que pone el token Bearer y lo renueva.
  */
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
 
 export type AuthAdapter = {
   /** Access token vigente (lo renueva si está por vencer); null sin sesión */

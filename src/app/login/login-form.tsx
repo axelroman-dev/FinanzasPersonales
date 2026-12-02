@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { useQueryClient } from "@tanstack/react-query";
+import { signInWithPassword } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,6 +22,7 @@ export function LoginForm({
   canResetPassword: boolean;
 }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isPending, setIsPending] = useState(false);
   const [formError, setFormError] = useState<string | null>(
     error === "CredentialsSignin"
@@ -39,18 +41,15 @@ export function LoginForm({
     const email = data.get("email") as string;
     const password = data.get("password") as string;
 
-    const res = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
-
-    if (res?.error) {
-      setFormError("Credenciales inválidas o cuenta desactivada");
+    const res = await signInWithPassword(email, password);
+    if (!res.ok) {
+      setFormError(res.error);
       setIsPending(false);
       return;
     }
-    router.push(callbackUrl || "/");
+    // Nada de lo guardado antes de entrar sirve (p. ej. /api/me en 401)
+    queryClient.clear();
+    router.push(safeCallback(callbackUrl));
     router.refresh();
   }
 
@@ -106,4 +105,9 @@ export function LoginForm({
       )}
     </form>
   );
+}
+
+/** Solo rutas de la propia app: callbackUrl viene de la URL */
+function safeCallback(url: string | undefined): string {
+  return url && url.startsWith("/") && !url.startsWith("//") ? url : "/";
 }

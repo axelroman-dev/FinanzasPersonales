@@ -1,0 +1,27 @@
+[package]
+name = "finanzas-personales"
+version = "0.1.0"
+description = "Finanzas Personales: app de escritorio y móvil"
+edition = "2021"
+publish = false
+
+[lib]
+# El sufijo _lib evita choques de nombre con el binario en Windows
+name = "finanzas_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+# Llavero del sistema: Keychain (macOS/iOS), Credential Manager (Windows),
+# Secret Service (Linux: GNOME Keyring, KWallet)
+keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
