@@ -11,6 +11,8 @@ const SESSION_EXPIRED_PATH = "/session-expired";
 const ALLOWED_DURING_PASSWORD_CHANGE = [
   "/api/profile/password",
   "/api/profile",
+  // El cliente necesita saber quién es (y que debe cambiar la contraseña)
+  "/api/me",
 ];
 
 export default auth((req) => {
@@ -49,6 +51,21 @@ export default auth((req) => {
     isAllowedDuringChange ||
     isStaticAsset
   ) {
+    return NextResponse.next();
+  }
+
+  // La API responde con JSON en vez de redirigir: un fetch (o la app de
+  // Tauri) no sabe qué hacer con la página de login
+  if (path.startsWith("/api/")) {
+    if (!isLoggedIn) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (req.auth?.user?.mustChangePassword) {
+      return NextResponse.json(
+        { error: "Debes cambiar tu contraseña", code: "MUST_CHANGE_PASSWORD" },
+        { status: 403 }
+      );
+    }
     return NextResponse.next();
   }
 

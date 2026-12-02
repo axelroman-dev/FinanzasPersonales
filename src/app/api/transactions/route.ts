@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
+import { withUser } from "@/lib/api-route";
+import { listTransactions } from "@/lib/queries/transactions";
+import { parseTransactionFilters } from "@/lib/transaction-filters";
+import { chargeDueSubscriptions } from "@/lib/subscription-charges";
 import { z } from "zod";
-import type { AccountType, Prisma } from "@prisma/client";
+import type { AccountType } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { createMsiPurchase } from "@/lib/msi";
@@ -8,7 +12,6 @@ import { applyBalanceDeltas, balanceEffects } from "@/lib/transaction-balance";
 import { isCardPayment } from "@/lib/account-types";
 import { ensureInternalCategory } from "@/lib/internal-categories";
 import { resolveTransactionAmount } from "@/lib/exchange-rates";
-import { dateParam, enumParam } from "@/lib/search-params";
 
 const baseSchema = {
   type: z.enum(["INCOME", "EXPENSE", "TRANSFER"]),
@@ -37,53 +40,21 @@ const baseSchema = {
 const schema = z.object(baseSchema);
 
 export async function GET(req: Request) {
-  try {
-    const user = await requireUser();
-    const { searchParams } = new URL(req.url);
-    const from = dateParam(searchParams.get("from") ?? undefined);
-    const to = dateParam(searchParams.get("to") ?? undefined);
-    const type = enumParam(searchParams.get("type") ?? undefined, ["INCOME", "EXPENSE", "TRANSFER"] as const);
-    // Filtro presente pero mal formado: 400 en vez de pasarlo a Prisma
-    if (
-      (searchParams.get("from") && !from) ||
-      (searchParams.get("to") && !to) ||
-      (searchParams.get("type") && !type)
-    ) {
-      return NextResponse.json({ error: "Filtros inválidos" }, { status: 400 });
-    }
-
-    const where: Prisma.TransactionWhereInput = { userId: user.id };
-    if (from || to) {
-      const date: Prisma.DateTimeFilter = {};
-      if (from) date.gte = new Date(from);
-      if (to) {
-        const end = new Date(to);
-        end.setHours(23, 59, 59, 999);
-        date.lte = end;
-      }
-      where.date = date;
-    }
-    if (type) where.type = type;
-    const accountId = searchParams.get("accountId");
-    if (accountId) {
-      where.OR = [{ accountId }, { transferAccountId: accountId }];
-    }
-    if (searchParams.get("msi") === "true") where.isMsi = true;
-    if (searchParams.get("msi") === "false") where.isMsi = false;
-
-    const txs = await prisma.transaction.findMany({
-      where,
-      include: {
-        account: { select: { name: true } },
-        transferAccount: { select: { name: true } },
-      },
-      orderBy: { date: "desc" },
-      take: 500,
-    });
-    return NextResponse.json(txs);
-  } catch {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { searchParams } = new URL(req.url);
+  const filters = parseTransactionFilters(searchParams);
+  // Filtro presente pero mal formado: 400 en vez de ignorarlo en silencio
+  if (
+    (searchParams.get("from") && !filters.from) ||
+    (searchParams.get("to") && !filters.to) ||
+    (searchParams.get("type") && !filters.type)
+  ) {
+    return NextResponse.json({ error: "Filtros inválidos" }, { status: 400 });
   }
+  return withUser(async (user) => {
+    // Registra antes los cobros de suscripciones que ya tocan (como hacía la página)
+    await chargeDueSubscriptions(user.id);
+    return listTransactions(user.id, filters);
+  });
 }
 
 export async function POST(req: Request) {

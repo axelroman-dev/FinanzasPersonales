@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/hooks/use-refresh-data";
 import {
   Dialog,
   DialogContent,
@@ -157,7 +157,7 @@ function TxFormDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const router = useRouter();
+  const refreshData = useRefreshData();
   const confirm = useConfirm();
   const showAlert = useAlert();
   const [isPending, startTransition] = useTransition();
@@ -339,7 +339,7 @@ function TxFormDialog({
         const savedId: string = data.parent?.id ?? data.id;
         const uploadError = await uploadAttachments(savedId, pendingFiles);
         onSaved();
-        router.refresh();
+        refreshData();
         if (uploadError) {
           showAlert({
             title: "Los recibos no se subieron",
@@ -367,7 +367,7 @@ function TxFormDialog({
       });
       if (res.ok) {
         onSaved();
-        router.refresh();
+        refreshData();
       }
     });
   }

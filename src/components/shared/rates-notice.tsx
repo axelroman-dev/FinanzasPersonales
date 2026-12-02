@@ -1,21 +1,23 @@
-import type { Converter } from "@/lib/exchange-rates";
+import type { RatesInfo } from "@/lib/converter";
 import { formatDate } from "@/lib/utils";
 
 /**
  * Nota bajo los totales cuando hay cuentas en monedas secundarias: de cuándo
- * es el tipo de cambio y qué monedas no se pudieron convertir.
+ * es el tipo de cambio y qué monedas no se pudieron convertir. Recibe el
+ * convertidor (se lee al renderizar, después de convertir) o lo que manda la
+ * API (ver ratesInfo).
  */
-export function RatesNotice({ converter }: { converter: Converter }) {
-  const missing = [...converter.missing];
-  if (!converter.fetchedAt && missing.length === 0) return null;
+export function RatesNotice({ rates }: { rates: RatesInfo }) {
+  const missing = [...rates.missing];
+  if (!rates.fetchedAt && missing.length === 0) return null;
 
   return (
     <p className="text-xs text-muted-foreground">
-      Totales en {converter.base}
-      {converter.fetchedAt && (
+      Totales en {rates.base}
+      {rates.fetchedAt && (
         <>
-          {" "}al tipo de cambio de {converter.provider} del{" "}
-          {formatDate(converter.fetchedAt)}
+          {" "}al tipo de cambio de {rates.provider} del{" "}
+          {formatDate(rates.fetchedAt)}
         </>
       )}
       .

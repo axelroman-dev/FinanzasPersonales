@@ -5,6 +5,8 @@ import { requireUser } from "@/lib/auth";
 import { isValidSubscriptionCategory } from "@/lib/subscriptions";
 import { chargeDueSubscriptions } from "@/lib/subscription-charges";
 import { allowedCurrencies } from "@/lib/currencies";
+import { withUser } from "@/lib/api-route";
+import { getSubscriptions } from "@/lib/queries/subscriptions";
 
 const schema = z
   .object({
@@ -25,17 +27,7 @@ const schema = z
   });
 
 export async function GET() {
-  try {
-    const user = await requireUser();
-    const subs = await prisma.subscription.findMany({
-      where: { userId: user.id },
-      include: { account: { select: { name: true } } },
-      orderBy: [{ isActive: "desc" }, { createdAt: "asc" }],
-    });
-    return NextResponse.json(subs);
-  } catch {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  return withUser(getSubscriptions);
 }
 
 export async function POST(req: Request) {

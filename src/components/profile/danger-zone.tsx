@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/hooks/use-refresh-data";
 import { signOut } from "next-auth/react";
 import {
   Dialog,
@@ -19,7 +19,7 @@ import { Eraser, Loader2, Trash2 } from "lucide-react";
 import { CLEAR_CONFIRMATION, DELETE_CONFIRMATION } from "@/lib/danger-zone";
 
 export function DangerZone({ canDelete }: { canDelete: boolean }) {
-  const router = useRouter();
+  const refreshData = useRefreshData();
 
   return (
     <div className="divide-y">
@@ -30,7 +30,7 @@ export function DangerZone({ canDelete }: { canDelete: boolean }) {
         icon={<Eraser className="h-4 w-4" />}
         endpoint="/api/profile/clear"
         confirmation={CLEAR_CONFIRMATION}
-        onDone={() => router.refresh()}
+        onDone={() => refreshData()}
       />
       {canDelete && (
         <DangerAction

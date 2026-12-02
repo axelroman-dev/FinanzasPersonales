@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/hooks/use-refresh-data";
 import {
   Dialog,
   DialogContent,
@@ -116,7 +116,7 @@ function CatFormDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const router = useRouter();
+  const refreshData = useRefreshData();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -163,7 +163,7 @@ function CatFormDialog({
           return;
         }
         onSaved();
-        router.refresh();
+        refreshData();
       } catch {
         setError("Error al guardar");
       }

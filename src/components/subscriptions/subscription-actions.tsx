@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/hooks/use-refresh-data";
 import {
   Dialog,
   DialogContent,
@@ -102,7 +102,7 @@ function SubFormDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const router = useRouter();
+  const refreshData = useRefreshData();
   const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -174,7 +174,7 @@ function SubFormDialog({
           return;
         }
         onSaved();
-        router.refresh();
+        refreshData();
       } catch {
         setError("Error al guardar");
       }
@@ -196,7 +196,7 @@ function SubFormDialog({
       });
       if (res.ok) {
         onSaved();
-        router.refresh();
+        refreshData();
       }
     });
   }

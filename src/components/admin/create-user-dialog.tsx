@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/hooks/use-refresh-data";
 import {
   Dialog,
   DialogContent,
@@ -44,7 +44,7 @@ export function CreateUserDialog({
 }
 
 function CreateUserForm({ canInvite, onClose }: { canInvite: boolean; onClose: () => void }) {
-  const router = useRouter();
+  const refreshData = useRefreshData();
   const showAlert = useAlert();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -73,7 +73,7 @@ function CreateUserForm({ canInvite, onClose }: { canInvite: boolean; onClose: (
       }
 
       onClose();
-      router.refresh();
+      refreshData();
       if (data.invited && !data.inviteSent) {
         showAlert({
           title: "Usuario creado, pero el correo no se envió",

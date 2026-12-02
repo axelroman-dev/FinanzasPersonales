@@ -1,0 +1,94 @@
+import type { SessionUser } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { calculateBalance } from "@/lib/balance";
+import { firstDueOnOrAfter, isDueInMonth } from "@/lib/subscription-schedule";
+import { getPaidSubscriptionIds, summarizeSubscriptions } from "@/lib/subscriptions";
+import { chargeDueSubscriptions } from "@/lib/subscription-charges";
+import { getUserConverter } from "@/lib/exchange-rates";
+import { ratesInfo } from "@/lib/converter";
+
+export type SubscriptionDTO = {
+  id: string;
+  name: string;
+  amount: number;
+  currency: string;
+  frequency: "MONTHLY" | "YEARLY";
+  billingDay: number;
+  billingMonth: number | null;
+  isActive: boolean;
+  accountId: string;
+  accountName: string;
+  accountCurrency: string;
+  categoryId: string | null;
+  /** "Padre › Hija" o solo el nombre */
+  categoryLabel: string | null;
+  /** null si está inactiva; si no, el próximo cobro por registrar */
+  nextChargeAt: string | null;
+  /** Estado de este mes; null si no le toca cobro este mes */
+  monthStatus: "PAID" | "PENDING" | null;
+  /** Cuántas monedas de la cuenta vale 1 de la suscripción hoy; null si falta la tasa */
+  accountRate: number | null;
+};
+
+/**
+ * Suscripciones con los totales del mes. Antes registra los cobros que ya
+ * tocan, igual que hacía la página: así lo que se ve está al día.
+ */
+export async function getSubscriptions(user: SessionUser) {
+  await chargeDueSubscriptions(user.id);
+  const converter = await getUserConverter(user);
+  const [subscriptions, balance, paidIds] = await Promise.all([
+    prisma.subscription.findMany({
+      where: { userId: user.id },
+      orderBy: [{ isActive: "desc" }, { createdAt: "asc" }],
+      include: {
+        account: { select: { name: true, currency: true } },
+        category: { select: { name: true, parent: { select: { name: true } } } },
+      },
+    }),
+    calculateBalance(user.id, converter),
+    getPaidSubscriptionIds(user.id),
+  ]);
+
+  const now = new Date();
+  const summary = summarizeSubscriptions(
+    subscriptions.map((s) => ({
+      ...s,
+      amount: converter.toBase(Number(s.amount), s.currency),
+    })),
+    paidIds,
+    now
+  );
+
+  const items: SubscriptionDTO[] = subscriptions.map((s) => ({
+    id: s.id,
+    name: s.name,
+    amount: Number(s.amount),
+    currency: s.currency,
+    frequency: s.frequency,
+    billingDay: s.billingDay,
+    billingMonth: s.billingMonth,
+    isActive: s.isActive,
+    accountId: s.accountId,
+    accountName: s.account.name,
+    accountCurrency: s.account.currency,
+    categoryId: s.categoryId,
+    categoryLabel: s.category
+      ? `${s.category.parent ? `${s.category.parent.name} › ` : ""}${s.category.name}`
+      : null,
+    nextChargeAt: s.isActive
+      ? (s.nextChargeAt ?? firstDueOnOrAfter(s, now)).toISOString()
+      : null,
+    monthStatus: !s.isActive || !isDueInMonth(s, now) ? null : paidIds.has(s.id) ? "PAID" : "PENDING",
+    accountRate: converter.rate(s.currency, s.account.currency),
+  }));
+
+  return {
+    subscriptions: items,
+    summary,
+    realBalance: balance.realBalance,
+    rates: ratesInfo(converter),
+  };
+}
+
+export type SubscriptionsDTO = Awaited<ReturnType<typeof getSubscriptions>>;

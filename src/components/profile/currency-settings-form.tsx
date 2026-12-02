@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/hooks/use-refresh-data";
 import { Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,6 +65,7 @@ export function CurrencySettingsForm({
   mode?: "profile" | "welcome";
 }) {
   const router = useRouter();
+  const refreshData = useRefreshData();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -158,7 +160,7 @@ export function CurrencySettingsForm({
       }
       if (mode === "welcome") {
         router.push("/");
-        router.refresh();
+        refreshData();
         return;
       }
       setSecondary(data.secondaryCurrencies);
@@ -169,7 +171,7 @@ export function CurrencySettingsForm({
       setEditingProvider(false);
       setNotice(data.warning ?? null);
       if (!data.warning) setNotice("Monedas actualizadas");
-      router.refresh();
+      refreshData();
     });
   }
 
@@ -196,7 +198,7 @@ export function CurrencySettingsForm({
       setSavedToken(false);
       setProvider(data.ratesProvider);
       setSavedProvider(data.ratesProvider);
-      router.refresh();
+      refreshData();
     });
   }
 

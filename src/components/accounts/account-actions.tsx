@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/hooks/use-refresh-data";
 import {
   Dialog,
   DialogContent,
@@ -55,7 +55,7 @@ export function AccountActions({
 }) {
   const [open, setOpen] = useState(false);
   const formKey = useFormResetKey(open);
-  const router = useRouter();
+  const refreshData = useRefreshData();
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -68,7 +68,7 @@ export function AccountActions({
         onClose={() => setOpen(false)}
         onSaved={() => {
           setOpen(false);
-          router.refresh();
+          refreshData();
         }}
       />
     </Dialog>
