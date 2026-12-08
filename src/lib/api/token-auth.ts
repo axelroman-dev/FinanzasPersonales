@@ -31,7 +31,8 @@ export type TokenAuth = AuthAdapter & {
 };
 
 export function createTokenAuth(options: {
-  baseUrl: string;
+  /** Servidor; función porque el usuario lo puede cambiar */
+  baseUrl: string | (() => string);
   storage: TokenStorage;
   onSessionLost: () => void;
   fetch?: typeof fetch;
@@ -39,11 +40,12 @@ export function createTokenAuth(options: {
 }): TokenAuth {
   const doFetch = options.fetch ?? fetch;
   const now = options.now ?? Date.now;
-  const base = options.baseUrl.replace(/\/+$/, "");
+  const base = () =>
+    (typeof options.baseUrl === "function" ? options.baseUrl() : options.baseUrl).replace(/\/+$/, "");
   let refreshing: Promise<boolean> | null = null;
 
   const post = (path: string, body: unknown) =>
-    doFetch(`${base}${path}`, {
+    doFetch(`${base()}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

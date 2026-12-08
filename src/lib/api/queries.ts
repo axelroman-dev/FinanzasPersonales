@@ -43,8 +43,8 @@ export const queryKeys = {
   transactions: (filters: TransactionFilters) => ["transactions", "list", filters] as const,
 };
 
-export function useMe() {
-  return useQuery({ queryKey: queryKeys.me, queryFn: () => apiGet<MeDTO>("/api/me") });
+export function useMe({ enabled = true }: { enabled?: boolean } = {}) {
+  return useQuery({ queryKey: queryKeys.me, queryFn: () => apiGet<MeDTO>("/api/me"), enabled });
 }
 
 export function useAccounts() {
@@ -165,10 +165,11 @@ export function useAvailableUpdate(enabled: boolean) {
 }
 
 /** Opciones de las páginas sin sesión (registro abierto, recuperar contraseña) */
-export function usePublicConfig() {
+export function usePublicConfig({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: queryKeys.publicConfig,
     queryFn: () => apiGet<PublicConfigDTO>("/api/public/config"),
+    enabled,
   });
 }
 

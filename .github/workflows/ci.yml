@@ -45,4 +45,3 @@ jobs:
               run: npm run build:native
               env:
                   NEXT_TELEMETRY_DISABLED: 1
-                  NEXT_PUBLIC_API_URL: https://finanzas.example

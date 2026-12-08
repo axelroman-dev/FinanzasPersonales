@@ -1,10 +1,20 @@
 /**
  * Cliente de la API para el navegador. En la web la API está en el mismo
  * origen y la sesión es la cookie de NextAuth. Una app nativa (Tauri) apunta
- * a su servidor con NEXT_PUBLIC_API_URL y conecta un AuthAdapter (ver
- * token-auth.ts) que pone el token Bearer y lo renueva.
+ * al servidor que eligió el usuario (setApiBase) y conecta un AuthAdapter
+ * (ver token-auth.ts) que pone el token Bearer y lo renueva.
  */
-export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+
+/** Origen de la API; "" = el mismo de la página (la web) */
+let apiBase: () => string = () => "";
+
+export function setApiBase(resolve: () => string): void {
+  apiBase = resolve;
+}
+
+export function getApiBase(): string {
+  return apiBase().replace(/\/+$/, "");
+}
 
 export type AuthAdapter = {
   /** Access token vigente (lo renueva si está por vencer); null sin sesión */
@@ -32,13 +42,14 @@ export class ApiError extends Error {
 
 /** URL completa de un endpoint, p. ej. para un enlace de descarga */
 export function apiUrl(path: string): string {
-  return `${API_BASE}${path}`;
+  return `${getApiBase()}${path}`;
 }
 
 /** No hubo respuesta del servidor (no es un error de la API) */
 export class NetworkError extends Error {
   constructor(cause?: unknown) {
-    super(`No se pudo conectar con el servidor${API_BASE ? ` (${API_BASE})` : ""}`, { cause });
+    const base = getApiBase();
+    super(`No se pudo conectar con el servidor${base ? ` (${base})` : ""}`, { cause });
     this.name = "NetworkError";
   }
 }

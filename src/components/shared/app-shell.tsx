@@ -9,6 +9,9 @@ import { useAvailableUpdate, useMe } from "@/lib/api/queries";
 import { NetworkError } from "@/lib/api/client";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
+import { IS_NATIVE } from "@/lib/platform";
+import { useServerUrl } from "@/components/shared/server-picker";
+import { getServerUrl } from "@/lib/native/server";
 
 /**
  * Marco de la app (menú lateral y contenido). Lee el usuario de la API, así
@@ -17,7 +20,10 @@ import { Loader2 } from "lucide-react";
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const me = useMe();
+  // App nativa sin servidor elegido: primero hay que elegirlo en el login
+  const server = useServerUrl();
+  const needsServer = IS_NATIVE && server === null;
+  const me = useMe({ enabled: !needsServer });
   const user = me.data;
   // Solo el admin puede actualizar el servidor
   const update = useAvailableUpdate(user?.role === "ADMIN");
@@ -34,6 +40,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (redirectTo) router.replace(redirectTo);
   }, [redirectTo, router]);
 
+  // Se lee el guardado directamente: al hidratar, useServerUrl aún da null
+  useEffect(() => {
+    if (IS_NATIVE && getServerUrl() === null) router.replace("/login");
+  }, [router]);
+
   if (me.error) {
     return (
       <div className="flex min-h-screen items-center justify-center p-4">
@@ -44,15 +55,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               Revisa que el servidor esté encendido y que acepte este origen en CORS_ORIGINS.
             </p>
           )}
-          <Button onClick={() => me.refetch()} disabled={me.isFetching}>
-            {me.isFetching && <Loader2 className="h-4 w-4 animate-spin" />}
-            Reintentar
-          </Button>
+          <div className="flex justify-center gap-2">
+            {IS_NATIVE && (
+              <Button variant="outline" onClick={() => router.push("/login")}>
+                Cambiar servidor
+              </Button>
+            )}
+            <Button onClick={() => me.refetch()} disabled={me.isFetching}>
+              {me.isFetching && <Loader2 className="h-4 w-4 animate-spin" />}
+              Reintentar
+            </Button>
+          </div>
         </div>
       </div>
     );
   }
-  if (!user || redirectTo) {
+  if (needsServer || !user || redirectTo) {
     return <div className="min-h-screen" aria-busy="true" />;
   }
 

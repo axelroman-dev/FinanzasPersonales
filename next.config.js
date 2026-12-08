@@ -4,12 +4,9 @@ const { version } = require("./package.json");
 
 // Apps nativas (Tauri): export estático solo con las páginas. Las rutas de
 // la API (route.ts), el proxy y instrumentation quedan fuera porque
-// pageExtensions solo acepta .tsx; la app habla con el servidor por
-// NEXT_PUBLIC_API_URL.
+// pageExtensions solo acepta .tsx. El servidor lo elige el usuario en el
+// login; NEXT_PUBLIC_API_URL, si se da, es solo la sugerencia inicial.
 const native = process.env.NEXT_PUBLIC_TARGET === "native";
-if (native && !process.env.NEXT_PUBLIC_API_URL) {
-  throw new Error("NEXT_PUBLIC_API_URL es obligatoria para compilar la app nativa");
-}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {

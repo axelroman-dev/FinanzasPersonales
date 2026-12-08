@@ -1,7 +1,8 @@
 import { signIn, signOut } from "next-auth/react";
-import { API_BASE, setAuthAdapter } from "@/lib/api/client";
+import { setApiBase, setAuthAdapter } from "@/lib/api/client";
 import { createTokenAuth, type TokenAuth } from "@/lib/api/token-auth";
 import { keyringStorage } from "@/lib/native/token-storage";
+import { getServerUrl, saveServerUrl } from "@/lib/native/server";
 import { IS_NATIVE } from "@/lib/platform";
 
 /**
@@ -13,8 +14,10 @@ const LOGIN_PATH = "/login";
 
 let nativeAuth: TokenAuth | null = null;
 if (IS_NATIVE && typeof window !== "undefined") {
+  const server = () => getServerUrl() ?? "";
+  setApiBase(server);
   nativeAuth = createTokenAuth({
-    baseUrl: API_BASE,
+    baseUrl: server,
     storage: keyringStorage(),
     // Carga completa a propósito: descarta todo lo guardado de la sesión
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
@@ -42,4 +45,13 @@ export async function signOutToLogin(query = ""): Promise<void> {
     return;
   }
   await signOut({ callbackUrl: `${LOGIN_PATH}${query}` });
+}
+
+/**
+ * App nativa: conectarse a otro servidor. Cierra antes la sesión del actual
+ * (sus tokens no valen en el nuevo) y la anula allá si responde.
+ */
+export async function changeServer(url: string): Promise<void> {
+  if (nativeAuth) await nativeAuth.logout();
+  saveServerUrl(url);
 }

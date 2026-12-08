@@ -1,0 +1,79 @@
+/**
+ * Servidor al que se conecta la app nativa, elegido por el usuario en el
+ * login (como el "servidor propio" de Bitwarden). Se guarda en el
+ * almacenamiento local de la app: no es secreto. NEXT_PUBLIC_API_URL, si se
+ * compiló con ella, es solo la sugerencia inicial.
+ */
+
+const STORAGE_KEY = "finanzas.server-url";
+
+export type ParsedServer = { ok: true; url: string } | { ok: false; error: string };
+
+/** Normaliza lo que escribió el usuario: https:// por defecto, sin / final */
+export function parseServerUrl(input: string): ParsedServer {
+  const raw = input.trim();
+  if (!raw) return { ok: false, error: "Escribe la dirección del servidor" };
+  let url: URL;
+  try {
+    url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    return { ok: false, error: "La dirección no es válida" };
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    return { ok: false, error: "La dirección debe empezar con https:// o http://" };
+  }
+  if (url.username || url.password || url.search || url.hash) {
+    return { ok: false, error: "Escribe solo la dirección, sin usuario ni parámetros" };
+  }
+  return { ok: true, url: `${url.origin}${url.pathname}`.replace(/\/+$/, "") };
+}
+
+/** http:// fuera de esta computadora: la contraseña viajaría sin cifrar */
+export function isInsecureServer(url: string): boolean {
+  const { protocol, hostname } = new URL(url);
+  return protocol === "http:" && !["localhost", "127.0.0.1", "[::1]"].includes(hostname);
+}
+
+const DEFAULT_SERVER = (() => {
+  const env = process.env.NEXT_PUBLIC_API_URL;
+  if (!env) return null;
+  const parsed = parseServerUrl(env);
+  return parsed.ok ? parsed.url : null;
+})();
+
+export function getServerUrl(): string | null {
+  if (typeof window === "undefined") return DEFAULT_SERVER;
+  return window.localStorage.getItem(STORAGE_KEY) ?? DEFAULT_SERVER;
+}
+
+export function saveServerUrl(url: string): void {
+  window.localStorage.setItem(STORAGE_KEY, url);
+}
+
+/**
+ * Comprueba que en `url` haya un servidor de Finanzas Personales que acepte
+ * a la app (CORS). Lee /api/public/config, que es público.
+ */
+export async function checkServer(
+  url: string,
+  doFetch: typeof fetch = fetch,
+  timeoutMs = 8000
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  let res: Response;
+  try {
+    res = await doFetch(`${url}/api/public/config`, {
+      credentials: "omit",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch {
+    return {
+      ok: false,
+      error: `No se pudo conectar con ${url}. Revisa la dirección, que el servidor esté encendido y que acepte la app en CORS_ORIGINS.`,
+    };
+  }
+  const body = res.ok ? await res.json().catch(() => null) : null;
+  if (typeof body?.allowRegistration !== "boolean") {
+    return { ok: false, error: `${url} no parece un servidor de Finanzas Personales.` };
+  }
+  return { ok: true };
+}
