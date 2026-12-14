@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.25.0](https://github.com/axelroman-dev/FinanzasPersonales/compare/v0.24.0...v0.25.0) (2026-12-14)
+
+
+### Nuevas funciones
+
+* **docker:** publicar la imagen en GitHub Container Registry ([#112](https://github.com/axelroman-dev/FinanzasPersonales/issues/112)) ([8b0894d](https://github.com/axelroman-dev/FinanzasPersonales/commit/8b0894dfebfffa218e2817891353e0df59c62ae0))
+* **native:** elegir el servidor en el login ([#111](https://github.com/axelroman-dev/FinanzasPersonales/issues/111)) ([981cfad](https://github.com/axelroman-dev/FinanzasPersonales/commit/981cfad4eb8dfc3f55d905d19b46ac2f5544993d))
+
 ## [0.24.0](https://github.com/axelroman-dev/FinanzasPersonales/compare/v0.23.0...v0.24.0) (2026-12-02)
 
 
