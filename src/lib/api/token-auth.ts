@@ -1,4 +1,5 @@
 import type { AuthAdapter } from "@/lib/api/client";
+import { timeoutSignal } from "@/lib/api/timeout-signal";
 
 /**
  * Sesión con tokens Bearer para las apps nativas (ver /api/token). Guarda el
@@ -25,6 +26,9 @@ type TokenResponse = { accessToken: string; refreshToken: string; expiresIn: num
 /** Renovar si al access token le queda menos que esto */
 const REFRESH_MARGIN_MS = 60 * 1000;
 
+/** Cuánto esperar a que el servidor anule la sesión al cerrarla */
+const REVOKE_TIMEOUT_MS = 5000;
+
 export type TokenAuth = AuthAdapter & {
   login(email: string, password: string): Promise<{ ok: true } | { ok: false; error: string }>;
   logout(): Promise<void>;
@@ -43,13 +47,17 @@ export function createTokenAuth(options: {
   const base = () =>
     (typeof options.baseUrl === "function" ? options.baseUrl() : options.baseUrl).replace(/\/+$/, "");
   let refreshing: Promise<boolean> | null = null;
+  // Sube con cada logout: una renovación que empezó antes no debe guardar
+  // (ni borrar) nada después, p. ej. al cambiar de servidor
+  let session = 0;
 
-  const post = (path: string, body: unknown) =>
+  const post = (path: string, body: unknown, signal?: AbortSignal) =>
     doFetch(`${base()}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
       credentials: "omit",
+      signal,
     });
 
   const store = (t: TokenResponse) =>
@@ -60,6 +68,7 @@ export function createTokenAuth(options: {
     });
 
   async function doRefresh(): Promise<boolean> {
+    const started = session;
     const current = await options.storage.load();
     if (!current) return false;
     let res: Response;
@@ -69,11 +78,14 @@ export function createTokenAuth(options: {
       // Sin red: conservar la sesión para reintentar después
       return false;
     }
+    if (session !== started) return false;
     if (!res.ok) {
       await options.storage.clear();
       return false;
     }
-    await store(await res.json());
+    const tokens: TokenResponse = await res.json();
+    if (session !== started) return false;
+    await store(tokens);
     return true;
   }
 
@@ -94,10 +106,14 @@ export function createTokenAuth(options: {
     },
 
     async logout() {
+      session++;
       const current = await options.storage.load();
       await options.storage.clear();
       if (current) {
-        await post("/api/token/revoke", { refreshToken: current.refreshToken }).catch(() => {});
+        // Con tope: si el servidor no responde, la sesión local ya se cerró
+        await post("/api/token/revoke", { refreshToken: current.refreshToken }, timeoutSignal(REVOKE_TIMEOUT_MS)).catch(
+          () => {}
+        );
       }
     },
 

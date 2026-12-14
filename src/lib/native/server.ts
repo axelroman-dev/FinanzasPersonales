@@ -5,6 +5,8 @@
  * compiló con ella, es solo la sugerencia inicial.
  */
 
+import { timeoutSignal } from "@/lib/api/timeout-signal";
+
 const STORAGE_KEY = "finanzas.server-url";
 
 export type ParsedServer = { ok: true; url: string } | { ok: false; error: string };
@@ -63,7 +65,7 @@ export async function checkServer(
   try {
     res = await doFetch(`${url}/api/public/config`, {
       credentials: "omit",
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: timeoutSignal(timeoutMs),
     });
   } catch {
     return {

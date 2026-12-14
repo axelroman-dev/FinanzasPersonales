@@ -92,4 +92,49 @@ describe("createTokenAuth", () => {
     expect(storage.value).toBeNull();
     expect(fetchMock).toHaveBeenCalledWith("/api/token/revoke", expect.objectContaining({ body: JSON.stringify({ refreshToken: "r1" }) }));
   });
+
+  it("logout no espera para siempre a un servidor que no responde", async () => {
+    // El AbortSignal.timeout nativo no sigue los relojes falsos: se usa el respaldo
+    vi.useFakeTimers();
+    vi.stubGlobal("AbortSignal", Object.assign(function () {}, { timeout: undefined }));
+    try {
+      const storage = memoryStorage({ accessToken: "a", refreshToken: "r1", expiresAt: 0 });
+      const auth = createTokenAuth({
+        baseUrl: "",
+        storage,
+        onSessionLost: () => {},
+        fetch: (_url, init) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+          }),
+      });
+      const done = auth.logout();
+      await vi.advanceTimersByTimeAsync(5000);
+      await expect(done).resolves.toBeUndefined();
+      expect(storage.value).toBeNull();
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("una renovación que termina después del logout no guarda tokens", async () => {
+    const storage = memoryStorage({ accessToken: "a", refreshToken: "r1", expiresAt: 0 });
+    let answer!: (res: Response) => void;
+    const auth = createTokenAuth({
+      baseUrl: "",
+      storage,
+      onSessionLost: () => {},
+      fetch: async (url) =>
+        String(url).endsWith("/refresh")
+          ? new Promise<Response>((resolve) => (answer = resolve))
+          : json(200, { ok: true }),
+    });
+    const refreshing = auth.refresh();
+    await vi.waitFor(() => expect(answer).toBeDefined());
+    await auth.logout();
+    answer(json(200, { accessToken: "a2", refreshToken: "r2", expiresIn: 900 }));
+    expect(await refreshing).toBe(false);
+    expect(storage.value).toBeNull();
+  });
 });
