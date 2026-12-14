@@ -315,7 +315,7 @@ El proyecto usa [SemVer](https://semver.org/lang/es/) y [release-please](https:/
 2. Cuando quieras publicar, mergea ese PR.
 3. Se crea el tag `vX.Y.Z`, el GitHub Release y se publica la imagen con los tags `X.Y.Z`, `X.Y` y `latest`.
 
-**Imagen pública en GHCR (una sola vez):** GitHub crea el paquete como privado en la primera publicación, aunque el repo sea público, y no hay forma de cambiarlo desde el workflow. Tras la primera release con GHCR: perfil de GitHub → *Packages* → `finanzas-personales` → *Package settings* → *Change visibility* → **Public**. Mientras siga privado, los servidores necesitan `docker login ghcr.io` (con un token clásico con `read:packages`) y el aviso de versión nueva no funciona.
+**Imagen pública en GHCR:** el paquete está ligado a este repo (etiqueta `org.opencontainers.image.source`) y es público como él, así que los servidores la bajan sin `docker login` y el aviso de versión nueva lee sus tags de forma anónima. Si alguna vez quedara privado: perfil de GitHub → *Packages* → `finanzas-personales` → *Package settings* → *Change visibility* → **Public**.
 
 **Pasar a 1.0.0:** mergea un PR cuyo commit incluya en el cuerpo la línea `Release-As: 1.0.0`.
 
@@ -353,7 +353,7 @@ npm run prod:logs
 # equivalente a: docker compose logs -f app
 ```
 
-**Sin acceso a la imagen privada** (por ejemplo, si clonaste el repo): construye tu propia imagen y ajusta `image:` en `docker-compose.yml`.
+**Con cambios propios** (por ejemplo, si hiciste un fork): construye tu propia imagen y ajusta `image:` en `docker-compose.yml`.
 ```bash
 docker build -t finanzas-personales .
 ```
@@ -410,9 +410,8 @@ npm run prod:logs
 
 **Mudanza a GitHub Container Registry:** la imagen se publica en `ghcr.io` desde la versión 0.25.0; las anteriores (0.24.0 y antes) solo están en Docker Hub (`axelromandev/finanzas-personales`). Para pasar un servidor existente:
 
-1. Espera a que salga la 0.25.0 (o la primera release que la incluya) y a que el paquete sea público (ver [Versionado](#versionado)).
-2. En el `docker-compose.yml` del servidor cambia `image:` a `ghcr.io/axelroman-dev/finanzas-personales:${IMAGE_TAG:-latest}`. Si tu `.env` fija `IMAGE_TAG`, pon `0.25.0` o una más nueva.
-3. `npm run prod:up`.
+1. En el `docker-compose.yml` del servidor cambia `image:` a `ghcr.io/axelroman-dev/finanzas-personales:${IMAGE_TAG:-latest}`. Si tu `.env` fija `IMAGE_TAG`, pon `0.25.0` o una más nueva.
+2. `npm run prod:up`.
 
 ### Opción B — Despliegue manual (sin Docker)
 
