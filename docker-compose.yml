@@ -1,16 +1,15 @@
 # Docker Compose para PRODUCCIÓN
-# Levanta la app Next.js (imagen privada de Docker Hub) + PostgreSQL.
+# Levanta la app Next.js (imagen pública de GitHub Container Registry) + PostgreSQL.
 # Se conecta a la red externa "proxy" para que un reverse proxy (nginx, Caddy,
 # Cloudflare Tunnel, etc.) pueda llegar al contenedor por nombre
 # (finanzas-app:3000), sin publicar el puerto en el host.
 #
-# La imagen se construye y publica sola en Docker Hub (repo privado
-# axelromandev/finanzas-personales) vía GitHub Actions en cada release.
+# La imagen se construye y publica sola en GitHub Container Registry
+# (ghcr.io/axelroman-dev/finanzas-personales) vía GitHub Actions en cada release.
 # Para fijar una versión: IMAGE_TAG=0.2.0 en el .env (por defecto: latest).
 #
 # Uso en el servidor:
 #   docker network create proxy   # si todavía no existe
-#   docker login                  # con tu usuario/token de Docker Hub (repo privado)
 #   cp .env.prod.example .env
 #   nano .env  # editar secretos (NEXTAUTH_SECRET, DB_PASSWORD) y NEXTAUTH_URL
 #   docker compose pull && docker compose up -d   # traer última imagen + iniciar
@@ -27,7 +26,7 @@
 
 services:
     app:
-        image: axelromandev/finanzas-personales:${IMAGE_TAG:-latest}
+        image: ghcr.io/axelroman-dev/finanzas-personales:${IMAGE_TAG:-latest}
         container_name: finanzas-app
         restart: unless-stopped
         expose:

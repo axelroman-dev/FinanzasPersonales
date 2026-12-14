@@ -7,9 +7,13 @@ on:
 permissions:
     contents: write
     pull-requests: write
+    packages: write
 
 env:
-    IMAGE: axelromandev/finanzas-personales
+    # Imagen principal: GitHub Container Registry. Docker Hub se sigue
+    # publicando mientras dura la transición; luego se quita.
+    IMAGE: ghcr.io/axelroman-dev/finanzas-personales
+    DOCKERHUB_IMAGE: axelromandev/finanzas-personales
 
 jobs:
     # Mantiene abierto el PR de release (versión + CHANGELOG). Al mergearlo,
@@ -47,6 +51,13 @@ jobs:
             - name: Set up Docker Buildx
               uses: docker/setup-buildx-action@v4
 
+            - name: Log in to GitHub Container Registry
+              uses: docker/login-action@v4
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
             - name: Log in to Docker Hub
               uses: docker/login-action@v4
               with:
@@ -62,6 +73,13 @@ jobs:
                       ${{ env.IMAGE }}:${{ needs.release-please.outputs.version }}
                       ${{ env.IMAGE }}:${{ needs.release-please.outputs.major }}.${{ needs.release-please.outputs.minor }}
                       ${{ env.IMAGE }}:latest
+                      ${{ env.DOCKERHUB_IMAGE }}:${{ needs.release-please.outputs.version }}
+                      ${{ env.DOCKERHUB_IMAGE }}:${{ needs.release-please.outputs.major }}.${{ needs.release-please.outputs.minor }}
+                      ${{ env.DOCKERHUB_IMAGE }}:latest
+                  # Liga el paquete de GHCR a este repo (aparece en su página)
+                  labels: |
+                      org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+                      org.opencontainers.image.version=${{ needs.release-please.outputs.version }}
                   cache-from: type=gha
                   cache-to: type=gha,mode=max
 
@@ -70,6 +88,6 @@ jobs:
               with:
                   username: ${{ secrets.DOCKERHUB_USERNAME }}
                   password: ${{ secrets.DOCKERHUB_TOKEN }}
-                  repository: ${{ env.IMAGE }}
+                  repository: ${{ env.DOCKERHUB_IMAGE }}
                   readme-filepath: ./docker/README.md
                   short-description: App de finanzas personales (Next.js + PostgreSQL)

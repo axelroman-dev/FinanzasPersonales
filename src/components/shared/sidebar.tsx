@@ -66,7 +66,7 @@ type SidebarProps = {
 const RELEASES_URL = "https://github.com/axelroman-dev/FinanzasPersonales/releases";
 
 /**
- * Aviso de nueva versión publicada en Docker Hub. Se muestra mientras la
+ * Aviso de nueva versión publicada en GitHub Container Registry. Se muestra mientras la
  * versión instalada sea menor que la última.
  */
 function UpdateNotice({ update, collapsed }: { update: UpdateInfo; collapsed: boolean }) {

@@ -296,7 +296,7 @@ gh pr merge --squash --delete-branch
 | Workflow | Cuándo corre | Qué hace |
 |---|---|---|
 | `ci.yml` | En cada PR hacia `main` | `npm ci` → `prisma generate` → `tsc --noEmit` → `npm test` → `next build` |
-| `release.yml` | Al mergear a `main` | Mantiene el PR de release; al mergear ese PR crea el tag, el GitHub Release y publica la imagen en Docker Hub |
+| `release.yml` | Al mergear a `main` | Mantiene el PR de release; al mergear ese PR crea el tag, el GitHub Release y publica la imagen en GitHub Container Registry (y, durante la transición, en Docker Hub) |
 
 ## Versionado
 
@@ -332,12 +332,11 @@ El proyecto incluye dos archivos compose:
 
 #### Producción
 
-`docker-compose.yml` usa la imagen publicada en Docker Hub (`axelromandev/finanzas-personales`, repo privado) y no publica puertos en el host: la app se expone a través de un reverse proxy (nginx, Caddy, Cloudflare Tunnel, etc.) conectado a la red externa `proxy`, que llega al contenedor como `finanzas-app:3000`.
+`docker-compose.yml` usa la imagen pública de GitHub Container Registry (`ghcr.io/axelroman-dev/finanzas-personales`) y no publica puertos en el host: la app se expone a través de un reverse proxy (nginx, Caddy, Cloudflare Tunnel, etc.) conectado a la red externa `proxy`, que llega al contenedor como `finanzas-app:3000`.
 
 ```bash
 # 1. Preparar el servidor
 docker network create proxy   # si todavía no existe
-docker login                  # la imagen está en un repo privado
 
 # 2. Preparar variables
 cp .env.prod.example .env
