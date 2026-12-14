@@ -1,13 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { signInWithPassword } from "@/lib/session";
+import { getRememberedEmail, updateRememberedEmail } from "@/lib/remembered-email";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
+
+// El correo guardado solo cambia al entrar, y entonces se sale del login
+const noSubscribe = () => () => {};
 
 export function LoginForm({
   callbackUrl,
@@ -23,6 +28,8 @@ export function LoginForm({
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  // En el HTML prerenderizado no hay localStorage: null hasta hidratar
+  const remembered = useSyncExternalStore(noSubscribe, getRememberedEmail, () => null);
   const [isPending, setIsPending] = useState(false);
   const [formError, setFormError] = useState<string | null>(
     error === "CredentialsSignin"
@@ -40,6 +47,7 @@ export function LoginForm({
     const data = new FormData(e.currentTarget);
     const email = data.get("email") as string;
     const password = data.get("password") as string;
+    const remember = data.get("remember") === "on";
 
     const res = await signInWithPassword(email, password);
     if (!res.ok) {
@@ -47,6 +55,7 @@ export function LoginForm({
       setIsPending(false);
       return;
     }
+    updateRememberedEmail(email, remember);
     // Nada de lo guardado antes de entrar sirve (p. ej. /api/me en 401)
     queryClient.clear();
     router.push(safeCallback(callbackUrl));
@@ -54,7 +63,9 @@ export function LoginForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    // key: al hidratar llega el correo guardado y los campos se montan de
+    // nuevo con él (defaultValue y autoFocus solo cuentan al montar)
+    <form key={remembered ?? ""} onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="email">Email</Label>
         <Input
@@ -64,6 +75,7 @@ export function LoginForm({
           required
           autoComplete="email"
           placeholder="tu@email.com"
+          defaultValue={remembered ?? undefined}
         />
       </div>
       <div className="space-y-2">
@@ -82,7 +94,16 @@ export function LoginForm({
           required
           autoComplete="current-password"
           placeholder="••••••••"
+          // Con el correo ya puesto solo falta la contraseña
+          autoFocus={remembered !== null}
         />
+      </div>
+
+      <div className="flex items-center gap-2">
+        <Checkbox id="remember" name="remember" defaultChecked={remembered !== null} />
+        <Label htmlFor="remember" className="text-sm font-normal">
+          Recordar mi correo
+        </Label>
       </div>
 
       {formError && (
