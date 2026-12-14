@@ -2,11 +2,11 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, Server, TriangleAlert } from "lucide-react";
+import { Loader2, Server } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { checkServer, getServerUrl, isInsecureServer, parseServerUrl } from "@/lib/native/server";
+import { checkServer, getServerUrl, parseServerUrl } from "@/lib/native/server";
 import { changeServer } from "@/lib/session";
 
 /**
@@ -63,11 +63,6 @@ export function ServerPicker() {
         <span className="truncate" title={current}>
           {new URL(current).host}
         </span>
-        {isInsecureServer(current) && (
-          <span title="Conexión sin cifrar (http)">
-            <TriangleAlert className="h-3 w-3 shrink-0 text-amber-500" />
-          </span>
-        )}
         <span aria-hidden>·</span>
         <button
           type="button"
@@ -100,12 +95,6 @@ export function ServerPicker() {
           La dirección de tu instalación de Finanzas Personales.
         </p>
       </div>
-      {parsed.ok && isInsecureServer(parsed.url) && (
-        <p className="flex gap-2 text-xs text-amber-500">
-          <TriangleAlert className="h-4 w-4 shrink-0" />
-          Con http:// tu contraseña y tus datos viajan sin cifrar. Úsalo solo en tu red de confianza.
-        </p>
-      )}
       {error && (
         <div className="rounded-md border border-destructive/20 bg-destructive/10 p-2 text-xs text-destructive">
           {error}

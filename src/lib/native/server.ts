@@ -9,6 +9,9 @@ import { timeoutSignal } from "@/lib/api/timeout-signal";
 
 const STORAGE_KEY = "finanzas.server-url";
 
+/** Únicos hosts que pueden usar http://: esta computadora, para desarrollo */
+const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
+
 export type ParsedServer = { ok: true; url: string } | { ok: false; error: string };
 
 /** Normaliza lo que escribió el usuario: https:// por defecto, sin / final */
@@ -21,19 +24,21 @@ export function parseServerUrl(input: string): ParsedServer {
   } catch {
     return { ok: false, error: "La dirección no es válida" };
   }
+  if (url.protocol === "http:" && !LOCAL_HOSTS.includes(url.hostname)) {
+    // La contraseña viajaría sin cifrar, y en macOS y Linux WebKit bloquea
+    // http desde la app (tauri:// cuenta como origen seguro)
+    return {
+      ok: false,
+      error: "El servidor debe usar https://. http:// solo se acepta en esta computadora (localhost), para pruebas.",
+    };
+  }
   if (url.protocol !== "https:" && url.protocol !== "http:") {
-    return { ok: false, error: "La dirección debe empezar con https:// o http://" };
+    return { ok: false, error: "La dirección debe empezar con https://" };
   }
   if (url.username || url.password || url.search || url.hash) {
     return { ok: false, error: "Escribe solo la dirección, sin usuario ni parámetros" };
   }
   return { ok: true, url: `${url.origin}${url.pathname}`.replace(/\/+$/, "") };
-}
-
-/** http:// fuera de esta computadora: la contraseña viajaría sin cifrar */
-export function isInsecureServer(url: string): boolean {
-  const { protocol, hostname } = new URL(url);
-  return protocol === "http:" && !["localhost", "127.0.0.1", "[::1]"].includes(hostname);
 }
 
 const DEFAULT_SERVER = (() => {
@@ -45,7 +50,13 @@ const DEFAULT_SERVER = (() => {
 
 export function getServerUrl(): string | null {
   if (typeof window === "undefined") return DEFAULT_SERVER;
-  return window.localStorage.getItem(STORAGE_KEY) ?? DEFAULT_SERVER;
+  const saved = window.localStorage.getItem(STORAGE_KEY);
+  if (saved === null) return DEFAULT_SERVER;
+  // Uno guardado que ya no se acepta (p. ej. http:// en la red) no vale, y
+  // tampoco se cae al sugerido: los tokens guardados son de ese servidor. El
+  // login vuelve a pedirlo y al elegir otro se cierra esa sesión.
+  const parsed = parseServerUrl(saved);
+  return parsed.ok ? parsed.url : null;
 }
 
 export function saveServerUrl(url: string): void {
