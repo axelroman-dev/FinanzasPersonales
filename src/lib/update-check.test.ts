@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isNewer, latestVersionFromTags, parseVersion } from "./update-check";
+import { isNewer, latestVersionFromTags, nextPageUrl, parseVersion } from "./update-check";
 
 describe("parseVersion", () => {
   it("acepta X.Y.Z con o sin v", () => {
@@ -17,20 +17,28 @@ describe("parseVersion", () => {
 describe("latestVersionFromTags", () => {
   it("elige la versión más alta, no la última subida", () => {
     const json = {
-      results: [
-        { name: "latest" },
-        { name: "0.18" },
-        { name: "0.9.0" },
-        { name: "0.18.0" },
-        { name: "0.17.4" },
-      ],
+      name: "axelroman-dev/finanzas-personales",
+      tags: ["latest", "0.18", "0.9.0", "0.18.0", "0.17.4"],
     };
     expect(latestVersionFromTags(json)).toBe("0.18.0");
   });
 
   it("null si la respuesta no trae versiones", () => {
-    expect(latestVersionFromTags({ results: [{ name: "latest" }] })).toBeNull();
+    expect(latestVersionFromTags({ tags: ["latest"] })).toBeNull();
     expect(latestVersionFromTags(null)).toBeNull();
+  });
+});
+
+describe("nextPageUrl", () => {
+  it("lee la página siguiente del header Link", () => {
+    expect(nextPageUrl('</v2/axelroman-dev/finanzas-personales/tags/list?last=0.9.0&n=1000>; rel="next"')).toBe(
+      "https://ghcr.io/v2/axelroman-dev/finanzas-personales/tags/list?last=0.9.0&n=1000"
+    );
+  });
+
+  it("null en la última página o si apunta fuera del registro", () => {
+    expect(nextPageUrl(null)).toBeNull();
+    expect(nextPageUrl('<https://otro.example/x>; rel="next"')).toBeNull();
   });
 });
 
