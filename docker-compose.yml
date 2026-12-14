@@ -6,7 +6,9 @@
 #
 # La imagen se construye y publica sola en GitHub Container Registry
 # (ghcr.io/axelroman-dev/finanzas-personales) vía GitHub Actions en cada release.
-# Para fijar una versión: IMAGE_TAG=0.2.0 en el .env (por defecto: latest).
+# Para fijar una versión: IMAGE_TAG=0.25.0 en el .env (por defecto: latest).
+# En ghcr.io hay versiones desde la 0.25.0; las anteriores solo están en
+# Docker Hub (axelromandev/finanzas-personales).
 #
 # Uso en el servidor:
 #   docker network create proxy   # si todavía no existe

@@ -4,7 +4,7 @@ App web para gestionar finanzas personales, construida con **Next.js 14 + Postgr
 
 Imagen pensada para uso personal / self-hosted.
 
-> **La imagen se mudó a GitHub Container Registry:** `ghcr.io/axelroman-dev/finanzas-personales`. Es pública, no hace falta `docker login`. Aquí en Docker Hub se publica por un tiempo más y luego deja de actualizarse.
+> **La imagen se mudó a GitHub Container Registry:** `ghcr.io/axelroman-dev/finanzas-personales`. Es pública, no hace falta `docker login`. Allá hay versiones desde la 0.25.0; aquí en Docker Hub siguen las anteriores, y las nuevas se publican por un tiempo más antes de dejar de actualizarse.
 
 ## Uso rápido
 
