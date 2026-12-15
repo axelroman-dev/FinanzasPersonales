@@ -10,6 +10,14 @@ Sacar a Next.js del papel de servidor. Al terminar:
 
 Cada fase es un PR que se puede fusionar y publicar por separado. La app funciona igual al final de cada una.
 
+## Estado actual y siguiente paso
+
+Actualizar esta sección con cada PR del plan.
+
+- **Hecho:** fase 0, fase 1 y fase 2 grupos 1–6. En `src/app/api` solo quedan `token`, `token/refresh`, `token/revoke`, `auth/[...nextauth]` y el comodín `[[...route]]`.
+- **Siguiente:** fase 2, grupo 7 (`token/*`, el login de las apps nativas), con la receta de la fase 1. Después del merge, probar a mano el login, la renovación y el cierre de sesión en el escritorio y en Android antes de seguir con la fase 3.
+- **Cómo se trabaja:** un PR por grupo contra `main`, cada uno con los tests de contrato en verde contra `next dev` y contra el build (`npm run build` + `.next/standalone/server.js`). Los tests de contrato no se cambian para que pasen. Solo se ajustan cuando se corrige a propósito un hallazgo de la fase 0, y eso se anota aquí.
+
 ## Punto de partida
 
 - 45 `route.ts` en `src/app/api` (unas 2 800 líneas). La lógica ya vive en `src/lib`.
