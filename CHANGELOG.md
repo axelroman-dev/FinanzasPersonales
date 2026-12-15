@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.0](https://github.com/axelroman-dev/FinanzasPersonales/compare/v0.25.0...v0.26.0) (2026-12-15)
+
+
+### Nuevas funciones
+
+* **auth:** recordar el correo en el login ([#114](https://github.com/axelroman-dev/FinanzasPersonales/issues/114)) ([56247ae](https://github.com/axelroman-dev/FinanzasPersonales/commit/56247ae47dcc75106f4dc7fc7c8952456d20c250))
+* **native:** app para Android ([#116](https://github.com/axelroman-dev/FinanzasPersonales/issues/116)) ([efc4473](https://github.com/axelroman-dev/FinanzasPersonales/commit/efc44738f8fc04fc844aa64e3bf341cebc996273))
+
 ## [0.25.0](https://github.com/axelroman-dev/FinanzasPersonales/compare/v0.24.0...v0.25.0) (2026-12-14)
 
 
