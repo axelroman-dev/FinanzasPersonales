@@ -23,7 +23,9 @@
     "setup": "npm install && npm run db:up && npm run prisma:generate && npm run prisma:migrate && npm run prisma:seed",
     "dev:native": "NEXT_PUBLIC_TARGET=native NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:3000} next dev -p 3200",
     "build:native": "NEXT_PUBLIC_TARGET=native next build",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "android:dev": "tauri android dev --config src-tauri/tauri.android-dev.conf.json",
+    "android:build": "tauri android build --apk"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
