@@ -37,14 +37,16 @@ type Identity = {
   mustChangePassword?: boolean;
 };
 
-async function currentIdentity(): Promise<Identity | null> {
+async function currentIdentity(requestHeaders: Headers): Promise<Identity | null> {
   // Apps nativas (Tauri): Authorization: Bearer <access token>
-  const token = bearerToken(await headers());
+  const token = bearerToken(requestHeaders);
   if (token) {
     const claims = await verifyAccessToken(token);
     return claims ? { id: claims.userId, authAt: claims.authAt } : null;
   }
-  // Web: la cookie del JWT de NextAuth
+  // Web: la cookie del JWT de NextAuth. auth() la lee de la petición en curso
+  // (next/headers); mientras Hono viva dentro de Next es la misma petición.
+  // Se va con NextAuth en la fase 3 del plan de migración.
   const session = await auth();
   if (!session?.user) return null;
   const u = session.user;
@@ -63,11 +65,13 @@ async function currentIdentity(): Promise<Identity | null> {
  * contraseña cambió después de iniciar sesión (así un cambio o
  * restablecimiento cierra las sesiones de otros dispositivos). Los tokens no
  * se invalidan solos, así que `isActive`, `role` y `passwordChangedAt` se
- * leen de la DB en cada request (`cache` evita repetir la consulta dentro del
- * mismo request).
+ * leen de la DB en cada request.
+ *
+ * No memoriza: el que llama decide (`getCurrentUser` con `cache` de React en
+ * las rutas de Next; un memo en el contexto de la petición en Hono).
  */
-export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
-  const identity = await currentIdentity();
+export async function userFromHeaders(requestHeaders: Headers): Promise<SessionUser | null> {
+  const identity = await currentIdentity(requestHeaders);
   if (!identity) return null;
 
   const dbUser = await prisma.user.findUnique({
@@ -108,7 +112,15 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
     manualRatesAt: dbUser.manualRatesAt,
     onboardedAt: dbUser.onboardedAt,
   };
-});
+}
+
+/**
+ * Usuario de la sesión de la petición en curso (rutas de Next). `cache` evita
+ * repetir la consulta dentro del mismo request.
+ */
+export const getCurrentUser = cache(
+  async (): Promise<SessionUser | null> => userFromHeaders(await headers())
+);
 
 export async function requireUser(): Promise<SessionUser> {
   const user = await getCurrentUser();

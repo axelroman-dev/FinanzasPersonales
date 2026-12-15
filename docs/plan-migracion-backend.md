@@ -51,6 +51,16 @@ La red de seguridad de todo el plan: se escriben contra la API actual y deben se
 - `proxy.ts` sigue aplicando CORS y el filtro de auth mientras Hono viva dentro de Next. Sus reglas se portan a un middleware de Hono con sus propios tests, listo para la fase 5.
 - **Primer recurso:** `categories` y `categories/month-totals`. Sirve para validar el patrón completo antes de repetirlo.
 
+**Hecho.** Cómo quedó:
+
+- `src/server/app.ts`: la app (`basePath("/api")`) con 404 en JSON (`{error: "No encontrado"}`), 405 con `Allow` para un método no registrado (como Next) y `onError` → `500 {error: "Error del servidor"}`.
+- `src/server/middleware/session.ts`: `requireUser`/`requireAdmin` dejan el usuario en `c.var.user`. La sesión sale de `userFromHeaders` (`lib/auth.ts`, ya sin `next/headers` para el Bearer) y se memoriza en el contexto. `getCurrentUser` sigue igual para las rutas de Next que quedan.
+- `src/server/validate.ts`: `jsonBody(schema, {details?})`. No se usó `@hono/zod-validator`: el validador de Hono toma el body como `{}` si falta el `Content-Type`, y las rutas actuales leen el JSON siempre.
+- `src/server/middleware/cors.ts` y `api-gate.ts`: el CORS y el filtro de `proxy.ts`, con tests, sin montar todavía. Las listas de rutas públicas y permitidas durante el cambio de contraseña viven en `lib/api-access.ts` y las usan los dos.
+- Diferencias con el contrato anterior, todas en casos de error: un JSON mal formado responde 400 en vez de 500, y un usuario desactivado con token válido recibe 401 en vez de 500.
+
+**Para migrar un recurso** (fase 2): crear `src/server/routes/<recurso>.ts` con `requireUser`/`requireAdmin` y `jsonBody`, conservando los mensajes de error; registrarlo en `app.ts`; borrar sus `route.ts`; correr los tests de contrato contra `next dev` y contra el build.
+
 ## Fase 2: el resto de los recursos
 
 Un PR por grupo, ordenados de menos a más delicados:
