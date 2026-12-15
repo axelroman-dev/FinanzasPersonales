@@ -2,7 +2,10 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { methodNotAllowed } from "hono/method-not-allowed";
 import type { AppEnv } from "./env";
+import { accounts } from "./routes/accounts";
 import { categories } from "./routes/categories";
+import { subscriptions } from "./routes/subscriptions";
+import { wishlist } from "./routes/wishlist";
 
 /**
  * La API en Hono. Mientras viva dentro de Next la monta
@@ -16,7 +19,10 @@ export const app = new Hono<AppEnv>().basePath("/api");
 // Una ruta que existe con otro método: 405 con Allow, como en Next
 app.use(methodNotAllowed({ app }));
 
+app.route("/accounts", accounts);
 app.route("/categories", categories);
+app.route("/subscriptions", subscriptions);
+app.route("/wishlist", wishlist);
 
 app.notFound((c) => c.json({ error: "No encontrado" }, 404));
 
