@@ -5,6 +5,7 @@ import type { AppEnv } from "./env";
 import { accounts } from "./routes/accounts";
 import { attachments } from "./routes/attachments";
 import { categories } from "./routes/categories";
+import { reports } from "./routes/reports";
 import { subscriptions } from "./routes/subscriptions";
 import { transactions } from "./routes/transactions";
 import { wishlist } from "./routes/wishlist";
@@ -26,6 +27,8 @@ app.route("/attachments", attachments);
 app.route("/categories", categories);
 app.route("/subscriptions", subscriptions);
 app.route("/transactions", transactions);
+// dashboard, reports y rates
+app.route("/", reports);
 app.route("/wishlist", wishlist);
 
 app.notFound((c) => c.json({ error: "No encontrado" }, 404));
