@@ -121,6 +121,30 @@ describe("POST /api/transactions", () => {
     }
   });
 
+  it("cuenta, cuenta destino o categoría de otro usuario → 404", async () => {
+    const other = await loggedInUser();
+    const theirAccount = await createAccount(other.session);
+    const theirCategory = await subcategory(other.session, "EXPENSE");
+    const mine = await createAccount(user.session, { balance: 100 });
+    const cases: [Record<string, unknown>, string][] = [
+      [{ accountId: theirAccount, categoryId: expenseCat }, "Cuenta no encontrada"],
+      [{ type: "TRANSFER", accountId: mine, transferAccountId: theirAccount }, "Cuenta destino no encontrada"],
+      [{ accountId: mine, categoryId: theirCategory }, "Categoría no encontrada"],
+    ];
+    for (const [data, error] of cases) {
+      const res = await post(
+        "/api/transactions",
+        { type: "EXPENSE", amount: 1, date: today(), description: "x", ...data },
+        { session: user.session }
+      );
+      expect(res.status).toBe(404);
+      expect(res.body).toEqual({ error });
+    }
+    // Ninguna cuenta se movió
+    expect(await accountBalance(mine)).toBe(100);
+    expect(await accountBalance(theirAccount)).toBe(0);
+  });
+
   it("datos inválidos → 400 con details", async () => {
     const accountId = await createAccount(user.session);
     for (const body of [
