@@ -1,16 +1,26 @@
-import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 
-export const getRegistrationConfig = unstable_cache(
-  async () => {
-    const config = await prisma.appConfig.findUnique({
-      where: { id: "singleton" },
-    });
-    return config?.allowRegistration ?? false;
-  },
-  ["registration-config"],
-  { revalidate: 60, tags: ["registration-config"] }
-);
+/** Cuánto vale la configuración leída antes de volver a la base */
+const TTL_MS = 60_000;
+
+type Cached = { value: boolean; at: number };
+
+// En globalThis: Next puede cargar este módulo más de una vez (una copia por
+// ruta) y todas deben ver la misma configuración y la misma invalidación.
+// Un solo proceso, igual que rate-limit.ts.
+const store = globalThis as unknown as { registrationConfig?: Cached };
+
+/** ¿Está abierto el registro? Se cachea 60 s; setRegistrationConfig lo invalida. */
+export async function getRegistrationConfig(now: number = Date.now()): Promise<boolean> {
+  const cached = store.registrationConfig;
+  if (cached && now - cached.at < TTL_MS) return cached.value;
+  const config = await prisma.appConfig.findUnique({
+    where: { id: "singleton" },
+  });
+  const value = config?.allowRegistration ?? false;
+  store.registrationConfig = { value, at: now };
+  return value;
+}
 
 export async function setRegistrationConfig(
   allow: boolean,
@@ -25,7 +35,5 @@ export async function setRegistrationConfig(
       updatedById: adminId,
     },
   });
-  // Invalidar cache (expire: 0 = ya, no en segundo plano)
-  const { revalidateTag } = await import("next/cache");
-  revalidateTag("registration-config", { expire: 0 });
+  store.registrationConfig = undefined;
 }
