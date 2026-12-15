@@ -1,0 +1,108 @@
+# Plan: migrar el backend de Next.js a Hono
+
+## Objetivo
+
+Sacar a Next.js del papel de servidor. Al terminar:
+
+- **Backend:** Hono sobre Node + Prisma + `src/lib`, sin ninguna dependencia de Next.
+- **Frontend:** Next solo genera un export estático, el mismo para la web, el escritorio y Android. Hono sirve esos archivos y `/api`.
+- **Contrato de la API intacto:** mismas rutas, mismos códigos de estado, mismo JSON. El frontend no se entera, salvo el login web (fase 3).
+
+Cada fase es un PR que se puede fusionar y publicar por separado. La app funciona igual al final de cada una.
+
+## Punto de partida
+
+- 45 `route.ts` en `src/app/api` (unas 2 800 líneas). La lógica ya vive en `src/lib`.
+- Desde #106 las páginas no leen datos en el servidor: todo pasa por `/api`.
+- Lo que ata el backend a Next:
+  - `src/proxy.ts`: CORS, filtro de auth, rutas públicas, «debes cambiar la contraseña» y redirecciones de páginas.
+  - `src/instrumentation.ts`: admin del sistema, verificación del correo y cobros automáticos de suscripciones.
+  - `src/lib/auth.ts`: `headers()` de `next/headers`, `cache()` de React y `auth()` de NextAuth.
+  - `src/lib/api-route.ts`: `withUser`/`withAdmin` con `NextResponse`.
+  - `src/lib/admin.ts`: `unstable_cache`/`revalidateTag`.
+  - `src/auth.ts` + `api/auth/[...nextauth]` + `src/app/session-expired`: la sesión web por cookie (NextAuth v5 beta).
+- Los tests (vitest) son de `src/lib`. **No hay tests de las rutas.**
+
+## Fase 0: tests de contrato
+
+La red de seguridad de todo el plan: se escriben contra la API actual y deben seguir pasando, sin cambios, después de cada fase.
+
+- Tests HTTP contra un servidor corriendo (`API_URL`), con una base de datos de prueba y datos sembrados (un usuario, un admin, un usuario con `mustChangePassword`).
+- Por cada recurso: códigos de estado, forma del JSON (esquemas zod, no snapshots completos) y efectos (crear → listar → editar → borrar).
+- Transversales:
+  - 401 sin sesión, 403 para no-admin y `MUST_CHANGE_PASSWORD`.
+  - Preflight CORS.
+  - Las dos formas de sesión: Bearer y cookie.
+  - Subida de adjuntos (multipart), import y export.
+- CI: servicio de Postgres en `ci.yml`, más un job que levanta la app y corre los tests de contrato.
+
+## Fase 1: Hono dentro de Next y el primer recurso
+
+- Se agregan `hono` y `@hono/zod-validator`, y el código nuevo va en `src/server/`: la app Hono, las rutas por recurso y los middlewares.
+- Una ruta comodín `src/app/api/[[...route]]/route.ts` le entrega las peticiones a Hono. Next prioriza los `route.ts` específicos sobre el comodín, así que **un endpoint se migra borrando su `route.ts`** y lo que no se migró sigue igual.
+- `getCurrentUser` deja de depender de `next/headers`: recibe la petición (o sus headers), y el `cache()` de React pasa a un memo por petición en el contexto de Hono. Mientras convivan los dos mundos, la cookie de NextAuth se sigue leyendo con `auth()`.
+- `withUser`/`withAdmin` pasan a middlewares de Hono con las mismas respuestas: `401 {error: "Unauthorized"}`, `403 {error: "Forbidden"}` y `500 {error: "Error del servidor"}`.
+- `proxy.ts` sigue aplicando CORS y el filtro de auth mientras Hono viva dentro de Next. Sus reglas se portan a un middleware de Hono con sus propios tests, listo para la fase 5.
+- **Primer recurso:** `categories` y `categories/month-totals`. Sirve para validar el patrón completo antes de repetirlo.
+
+## Fase 2: el resto de los recursos
+
+Un PR por grupo, ordenados de menos a más delicados:
+
+1. `accounts`, `wishlist`, `subscriptions`
+2. `transactions`, `transactions/form-options`, adjuntos (`transactions/[id]/attachments`, `attachments/[id]`): multipart y archivos cifrados
+3. `dashboard`, `reports`, `rates`
+4. `me`, `profile/*` (incluye `profile/export`, `profile/clear`, `profile/delete`)
+5. `admin/*`: usuarios, ajustes, stats, export, mail-test, update. Aquí `unstable_cache` de `lib/admin.ts` pasa a un caché en memoria con invalidación explícita.
+6. Rutas públicas: `public/config`, `register/*`, `password/*`, `invite/accept`, `import`
+7. `token`, `token/refresh`, `token/revoke`: el login de las apps nativas. Va último porque, si se rompe, nadie entra.
+
+Al cerrar la fase solo queda en `src/app/api` el `[...nextauth]` de la web.
+
+## Fase 3: la web pasa a tokens y se elimina NextAuth
+
+- La web usa el mismo flujo que las apps: `POST /api/token` en el login.
+  - El **refresh token** va en una cookie `httpOnly`, `Secure`, `SameSite=Strict`, con `path=/api/token`. Así JavaScript no lo ve y solo viaja a la renovación.
+  - El **access token** vive en memoria. Al recargar la página se pide uno nuevo con la cookie.
+- En el cliente: un `AuthAdapter` para la web, junto al de `token-auth.ts`.
+- Las redirecciones de páginas de `proxy.ts` (`pageRules`) pasan al cliente, como ya funcionan en la app nativa, que no tiene `proxy`.
+- `session-expired` pasa a ser una acción del cliente: revocar, borrar la cookie e ir a `/login`.
+- Se borran `src/auth.ts`, `api/auth/[...nextauth]`, `next-auth` y `@auth/prisma-adapter`.
+- Variables de entorno: se mantienen los nombres actuales (`AUTH_SECRET`, `NEXTAUTH_URL` para los enlaces de correo) o se aceptan los viejos como alias. Un servidor existente no debe tener que cambiar su `.env`.
+- **Efecto visible:** las sesiones web abiertas se cierran una vez al actualizar. Hay que anotarlo en la release.
+
+## Fase 4: servidor propio
+
+- `src/server/index.ts` con `@hono/node-server`:
+  - Al arrancar hace lo que hoy hace `instrumentation.ts`: admin del sistema, aviso de adjuntos y correo, y cobros de suscripciones.
+  - Sirve el export estático (`serveStatic`) con la misma convención de `trailingSlash` y su 404, más `/api`.
+  - Aplica el middleware de CORS y auth de la fase 1.
+- Build: `esbuild` empaqueta el servidor en `dist/server.js`, con Prisma como externo.
+- Revisar `rate-limit.ts`: en memoria sirve mientras haya un solo proceso, igual que hoy.
+- **Docker:** la imagen corre `node dist/server.js` con el export estático al lado, en vez del `standalone` de Next. Se mantienen el puerto 3000, el healthcheck y las variables.
+- **Desarrollo:** `npm run dev` levanta el servidor (`tsx watch`, `:3000`) y `next dev` en paralelo. Falta decidir cómo llega `next dev` a la API: un proxy en desarrollo, o `NEXT_PUBLIC_API_URL` con CORS como ya hace `dev:native`. Ojo con la cookie del refresh entre puertos.
+
+## Fase 5: quitar el backend de Next
+
+- Se borran `src/app/api`, `src/proxy.ts`, `src/instrumentation.ts` y el `NextResponse` de `lib/api-route.ts`.
+- `next.config.js`: solo `output: "export"`. Desaparece el modo `standalone` y la diferencia web/nativa (`NEXT_PUBLIC_TARGET`): un solo build.
+- CI: un solo build del frontend, más el build y los tests de contrato del servidor.
+- README: desarrollo, Docker y variables.
+- Comprobar que `next` ya no aparezca en ningún import de `src/server` ni de `src/lib`.
+
+## Riesgos y cómo se cubren
+
+| Riesgo | Cobertura |
+|---|---|
+| Cambia sin querer un código de estado o un campo del JSON | Tests de contrato (fase 0) en cada PR. |
+| Login roto en la web o en las apps | Token al final de la fase 2. La fase 3 va en su propio PR y se prueba a mano en la web, el escritorio y Android. |
+| Cobros de suscripciones duplicados o perdidos al mover el arranque | Hay un solo punto de arranque en cada fase. Probarlo con la base de datos de desarrollo antes de publicar la fase 4. |
+| Un servidor en producción que no arranca tras actualizar | Variables compatibles y la imagen con el mismo puerto y volumen. Publicar la fase 4 como versión propia para poder volver a la anterior. |
+
+## Notas sobre el plan completo
+
+- **Orden:** primero el backend (este documento), después el frontend. Al terminar la fase 5, el frontend es solo una carpeta de estáticos que consume la API, y se puede reemplazar sin tocar el servidor.
+- **Frontend nuevo:** SvelteKit con `adapter-static` y `ssr = false` sobre Vite. Sería el mismo build para la web, el escritorio y Android. Con el HMR de Vite configurable (`TAURI_DEV_HOST`) se resuelve la falta de recarga en caliente en Android.
+- **Rediseño:** se hace junto con el cambio de framework, así no hay que copiar la interfaz actual. Primero un sistema de diseño (colores, tipografía, componentes) y las pantallas principales, pensando en móvil primero. Luego el esqueleto (auth, cliente de API, navegación) y después pantalla por pantalla, con la interfaz actual funcionando hasta lograr paridad.
+- **Tests e2e** (Playwright) de los flujos clave antes de cambiar el frontend, para validar la paridad.
+- **Lo que no cambia en todo el plan:** Prisma y el esquema, `src/lib`, Tauri (escritorio y Android) y el contrato de la API.
