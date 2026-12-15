@@ -45,3 +45,67 @@ jobs:
               run: npm run build:native
               env:
                   NEXT_TELEMETRY_DISABLED: 1
+
+    # Tests de contrato de la API (tests/contract): peticiones HTTP al servidor
+    # compilado, con su propia base de datos. Son la red de seguridad de la
+    # migración del backend (docs/plan-migracion-backend.md)
+    contract:
+        runs-on: ubuntu-latest
+        services:
+            postgres:
+                image: postgres:16-alpine
+                env:
+                    POSTGRES_USER: finanzas
+                    POSTGRES_PASSWORD: finanzas
+                    POSTGRES_DB: finanzas_test
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U finanzas -d finanzas_test"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+        env:
+            # El resto del entorno viene de tests/contract/server.env
+            DATABASE_URL: postgresql://finanzas:finanzas@localhost:5432/finanzas_test?schema=public
+            NEXT_TELEMETRY_DISABLED: 1
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up Node
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Generate Prisma client
+              run: npx prisma generate
+
+            - name: Migrate test database
+              run: npx prisma migrate deploy
+
+            - name: Build
+              run: npm run build
+
+            - name: Start server
+              run: |
+                  PORT=3100 HOSTNAME=127.0.0.1 \
+                    nohup node --env-file=tests/contract/server.env .next/standalone/server.js \
+                    > server.log 2>&1 &
+                  for i in $(seq 1 60); do
+                      curl -sf http://127.0.0.1:3100/api/public/config > /dev/null && exit 0
+                      sleep 1
+                  done
+                  cat server.log
+                  exit 1
+
+            - name: Contract tests
+              run: npm run test:contract
+
+            - name: Server log
+              if: failure()
+              run: cat server.log
