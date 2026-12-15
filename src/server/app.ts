@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import { methodNotAllowed } from "hono/method-not-allowed";
 import type { AppEnv } from "./env";
 import { accounts } from "./routes/accounts";
+import { admin } from "./routes/admin";
 import { attachments } from "./routes/attachments";
 import { categories } from "./routes/categories";
 import { me, profile } from "./routes/profile";
@@ -24,6 +25,7 @@ export const app = new Hono<AppEnv>().basePath("/api");
 app.use(methodNotAllowed({ app }));
 
 app.route("/accounts", accounts);
+app.route("/admin", admin);
 app.route("/attachments", attachments);
 app.route("/categories", categories);
 app.route("/me", me);

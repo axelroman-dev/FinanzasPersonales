@@ -181,11 +181,12 @@ describe("rutas de administración", () => {
     }
   );
 
-  // Hoy estas rutas usan requireAdmin(), que redirige en vez de responder 403
-  // (ver lib/auth.ts). El contrato que importa: no se aplica nada.
+  // Antes de Hono respondían 500 (o 307 en mail-test): el try/catch atrapaba
+  // la redirección de requireAdmin(). Ahora todas → 403 y no se aplica nada.
   it("un usuario normal no puede cambiar la configuración de registro", async () => {
     const res = await post("/api/admin/settings/registration", { allow: true }, { session: user.session });
-    expect(res.status).not.toBe(200);
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual({ error: "Forbidden" });
     const config = await prisma.appConfig.findUnique({ where: { id: "singleton" } });
     expect(config?.allowRegistration).toBe(false);
   });
@@ -197,22 +198,28 @@ describe("rutas de administración", () => {
       { name: "x", email, password: "12345678" },
       { session: user.session }
     );
-    expect(res.status).not.toBe(201);
+    expect(res.status).toBe(403);
     expect(await prisma.user.findUnique({ where: { email } })).toBeNull();
   });
 
   it("un usuario normal no puede modificar a otro", async () => {
     const other = await loggedInUser({ categories: false });
     const res = await post(`/api/admin/users/${other.id}/toggle-active`, undefined, { session: user.session });
-    expect(res.status).not.toBe(200);
+    expect(res.status).toBe(403);
     const db = await prisma.user.findUniqueOrThrow({ where: { id: other.id } });
     expect(db.isActive).toBe(true);
   });
 
   it("un usuario normal no puede exportar todo", async () => {
     const res = await get("/api/admin/export", { session: user.session });
-    expect(res.status).not.toBe(200);
+    expect(res.status).toBe(403);
     expect(res.headers.get("content-type")).not.toBe("application/zip");
+  });
+
+  it("un usuario normal no puede mandar el correo de prueba", async () => {
+    const res = await post("/api/admin/mail-test", { to: "x@contract.test" }, { session: user.session });
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual({ error: "Forbidden" });
   });
 });
 

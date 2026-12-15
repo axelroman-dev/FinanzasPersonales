@@ -38,7 +38,7 @@ La red de seguridad de todo el plan: se escriben contra la API actual y deben se
 
 **Hecho** en `tests/contract` (`npm run test:contract`, job `contract` de CI). Lo que los tests encontraron en la API actual y que conviene corregir al migrar (los tests lo documentan sin fijarlo):
 
-- Las rutas con `requireUser()`/`requireAdmin()` dentro de un `try/catch` atrapan el `redirect` y responden **500**. Pasa con un usuario normal en las de admin (y **307** a `/` en `admin/mail-test`) y con un usuario desactivado que aún tiene un token válido. Con los middlewares de Hono (fase 1) deben ser 401/403 como en `withUser`/`withAdmin`. Los tests solo exigen que no se aplique nada.
+- Las rutas con `requireUser()`/`requireAdmin()` dentro de un `try/catch` atrapan el `redirect` y responden **500**. Pasa con un usuario normal en las de admin (y **307** a `/` en `admin/mail-test`) y con un usuario desactivado que aún tiene un token válido. Con los middlewares de Hono (fase 1) deben ser 401/403 como en `withUser`/`withAdmin`. **Corregido** al migrar cada grupo; desde el grupo 5 (`admin/*`) los tests exigen 403.
 - El filtro `to=` de `GET /api/transactions` lee la fecha en UTC y luego pone 23:59 en hora local. Con el servidor en una zona detrás de UTC (p. ej. México) deja fuera el último día. En Docker (UTC) no se nota.
 - `POST /api/categories` permite dos principales con el mismo nombre: el índice único no considera iguales dos `parentId` nulos. Entre subcategorías sí responde 409.
 
@@ -69,7 +69,7 @@ Un PR por grupo, ordenados de menos a más delicados:
 2. `transactions`, `transactions/form-options`, adjuntos (`transactions/[id]/attachments`, `attachments/[id]`): multipart y archivos cifrados **(hecho)**
 3. `dashboard`, `reports`, `rates` **(hecho)**
 4. `me`, `profile/*` (incluye `profile/export`, `profile/clear`, `profile/delete`) **(hecho)**
-5. `admin/*`: usuarios, ajustes, stats, export, mail-test, update. Aquí `unstable_cache` de `lib/admin.ts` pasa a un caché en memoria con invalidación explícita.
+5. `admin/*`: usuarios, ajustes, stats, export, mail-test, update. Aquí `unstable_cache` de `lib/admin.ts` pasa a un caché en memoria con invalidación explícita. **(hecho)** El caché vive en `globalThis` para que lo compartan las rutas que siguen en Next.
 6. Rutas públicas: `public/config`, `register/*`, `password/*`, `invite/accept`, `import`
 7. `token`, `token/refresh`, `token/revoke`: el login de las apps nativas. Va último porque, si se rompe, nadie entra.
 
