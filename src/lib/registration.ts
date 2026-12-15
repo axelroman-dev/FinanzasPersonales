@@ -15,7 +15,7 @@ export const CODE_TTL_MS = 15 * 60 * 1000;
 export const RESEND_COOLDOWN_MS = 60 * 1000;
 export const MAX_ATTEMPTS = 5;
 
-type Result = { ok: true } | { ok: false; error: string; status: number };
+type Result = { ok: true } | { ok: false; error: string; status: 400 | 404 | 409 | 410 | 429 | 502 };
 
 /** Código de 6 dígitos (con ceros a la izquierda) */
 export function generateCode(): string {

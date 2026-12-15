@@ -70,7 +70,7 @@ Un PR por grupo, ordenados de menos a más delicados:
 3. `dashboard`, `reports`, `rates` **(hecho)**
 4. `me`, `profile/*` (incluye `profile/export`, `profile/clear`, `profile/delete`) **(hecho)**
 5. `admin/*`: usuarios, ajustes, stats, export, mail-test, update. Aquí `unstable_cache` de `lib/admin.ts` pasa a un caché en memoria con invalidación explícita. **(hecho)** El caché vive en `globalThis` para que lo compartan las rutas que siguen en Next.
-6. Rutas públicas: `public/config`, `register/*`, `password/*`, `invite/accept`, `import`
+6. Rutas públicas: `public/config`, `register/*`, `password/*`, `invite/accept`, `import` **(hecho)**
 7. `token`, `token/refresh`, `token/revoke`: el login de las apps nativas. Va último porque, si se rompe, nadie entra.
 
 Al cerrar la fase solo queda en `src/app/api` el `[...nextauth]` de la web.
