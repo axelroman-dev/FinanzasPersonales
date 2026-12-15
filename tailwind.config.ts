@@ -10,6 +10,13 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // Pantalla completa sin las barras del sistema (en la web es 100vh)
+      height: {
+        screen: "calc(100vh - var(--safe-top) - var(--safe-bottom))",
+      },
+      minHeight: {
+        screen: "calc(100vh - var(--safe-top) - var(--safe-bottom))",
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

@@ -345,7 +345,7 @@ export function Sidebar({
   return (
     <TooltipProvider delayDuration={0}>
       {/* Barra superior móvil */}
-      <header className="md:hidden sticky top-0 z-40 flex h-14 items-center justify-between border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <header className="md:hidden sticky top-[var(--safe-top)] z-40 flex h-14 items-center justify-between border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <Logo />
         <button
           onClick={() => setMobileOpen(true)}
@@ -360,7 +360,7 @@ export function Sidebar({
       <DialogPrimitive.Root open={mobileOpen} onOpenChange={setMobileOpen}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60 md:hidden data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-          <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r bg-background shadow-lg md:hidden duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left">
+          <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 flex w-72 pt-[var(--safe-top)] pb-[var(--safe-bottom)] max-w-[85vw] flex-col border-r bg-background shadow-lg md:hidden duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left">
             <DialogPrimitive.Title className="sr-only">Menú de navegación</DialogPrimitive.Title>
             <DialogPrimitive.Description className="sr-only">
               Secciones de la aplicación
@@ -382,7 +382,7 @@ export function Sidebar({
       {/* Sidebar de escritorio */}
       <aside
         className={cn(
-          "hidden md:flex h-screen shrink-0 flex-col border-r bg-card/50 sticky top-0 transition-[width] duration-200",
+          "hidden md:flex h-screen shrink-0 flex-col border-r bg-card/50 sticky top-[var(--safe-top)] transition-[width] duration-200",
           collapsed ? "w-16" : "w-64"
         )}
       >
