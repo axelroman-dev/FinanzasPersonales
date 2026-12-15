@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeAll } from "vitest";
 import { bearer, del, get, patch, post } from "./helpers/http";
-import { createAccount, loggedInUser, prisma, type LoggedIn } from "./helpers/fixtures";
+import { createAccount, login, loggedInUser, prisma, type LoggedIn } from "./helpers/fixtures";
 
 /**
  * Reglas transversales de acceso: sin sesión, token inválido, contraseña por
@@ -132,6 +132,10 @@ describe("contraseña por cambiar (mustChangePassword)", () => {
     expect(res.body).toEqual({ ok: true });
     const db = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     expect(db.mustChangePassword).toBe(false);
+
+    // Con una sesión nueva ya no hay restricción
+    const fresh = bearer((await login(user.email, "otra-contraseña-1")).accessToken);
+    expect((await get("/api/accounts", { session: fresh })).status).toBe(200);
   });
 });
 

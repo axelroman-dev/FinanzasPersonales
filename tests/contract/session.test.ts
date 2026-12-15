@@ -115,6 +115,13 @@ describe("POST /api/token/refresh", () => {
     const res = await post("/api/token/refresh", { refreshToken: user.tokens.refreshToken });
     expect(res.status).toBe(401);
   });
+
+  it("si el usuario se desactiva, el refresh ya no sirve", async () => {
+    const user = await loggedInUser();
+    await prisma.user.update({ where: { id: user.id }, data: { isActive: false } });
+    const res = await post("/api/token/refresh", { refreshToken: user.tokens.refreshToken });
+    expect(res.status).toBe(401);
+  });
 });
 
 describe("POST /api/token/revoke", () => {

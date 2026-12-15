@@ -3,7 +3,7 @@ import { unzipSync, strFromU8 } from "fflate";
 import { get, post } from "./helpers/http";
 import { createUser, loggedInUser, prisma, systemAdminSession, uniqueEmail, type LoggedIn } from "./helpers/fixtures";
 import type { Session } from "./helpers/http";
-import { adminSettings, adminStats, adminUsers } from "./helpers/schemas";
+import { adminSettings, adminStats, adminUsers, importPreview } from "./helpers/schemas";
 
 /** El servidor de prueba no tiene correo: las invitaciones no aplican */
 
@@ -58,6 +58,11 @@ describe("GET /api/admin/*", () => {
     const data = JSON.parse(strFromU8(unzipSync(res.bytes)["datos.json"]));
     expect(data.scope).toBe("global");
     expect(Array.isArray(data.users)).toBe(true);
+
+    // El mismo respaldo se puede previsualizar como import global
+    const preview = await post("/api/import?mode=preview", { json: data, isGlobal: true }, { session: admin.session });
+    expect(preview.status).toBe(200);
+    expect(importPreview.parse(preview.body)).toMatchObject({ scope: "global", errors: [] });
   });
 });
 
