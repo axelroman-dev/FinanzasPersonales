@@ -65,7 +65,7 @@ La red de seguridad de todo el plan: se escriben contra la API actual y deben se
 
 Un PR por grupo, ordenados de menos a más delicados:
 
-1. `accounts`, `wishlist`, `subscriptions`
+1. `accounts`, `wishlist`, `subscriptions` **(hecho)**
 2. `transactions`, `transactions/form-options`, adjuntos (`transactions/[id]/attachments`, `attachments/[id]`): multipart y archivos cifrados
 3. `dashboard`, `reports`, `rates`
 4. `me`, `profile/*` (incluye `profile/export`, `profile/clear`, `profile/delete`)
