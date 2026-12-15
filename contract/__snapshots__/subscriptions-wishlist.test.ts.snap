@@ -1,0 +1,139 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`lista de deseos > crear y listar > creado 1`] = `
+{
+  "createdAt": "string",
+  "currency": "string",
+  "id": "string",
+  "name": "string",
+  "previousPrice": "null",
+  "price": "string",
+  "priceUpdatedAt": "string",
+  "purchasedAt": "null",
+  "targetPrice": "string",
+  "updatedAt": "string",
+  "url": "string",
+  "userId": "string",
+}
+`;
+
+exports[`lista de deseos > crear y listar > lista 1`] = `
+{
+  "items": [
+    {
+      "currency": "string",
+      "id": "string",
+      "name": "string",
+      "previousPrice": "null",
+      "price": "number",
+      "priceUpdatedAt": "string",
+      "purchased": "boolean",
+      "targetPrice": "number",
+      "url": "string",
+    },
+  ],
+  "rates": {
+    "base": "string",
+    "fetchedAt": "null",
+    "missing": "[]",
+    "provider": "string",
+  },
+  "summary": {
+    "atTargetCount": "number",
+    "pendingCount": "number",
+    "total": "number",
+  },
+}
+`;
+
+exports[`lista de deseos > un precio nuevo guarda el anterior 1`] = `
+{
+  "createdAt": "string",
+  "currency": "string",
+  "id": "string",
+  "name": "string",
+  "previousPrice": "string",
+  "price": "string",
+  "priceUpdatedAt": "string",
+  "purchasedAt": "null",
+  "targetPrice": "null",
+  "updatedAt": "string",
+  "url": "string",
+  "userId": "string",
+}
+`;
+
+exports[`suscripciones > crear y listar > creada 1`] = `
+{
+  "accountId": "string",
+  "amount": "string",
+  "billingDay": "number",
+  "billingMonth": "null",
+  "categoryId": "string",
+  "createdAt": "string",
+  "currency": "string",
+  "frequency": "string",
+  "id": "string",
+  "isActive": "boolean",
+  "name": "string",
+  "nextChargeAt": "null",
+  "updatedAt": "string",
+  "userId": "string",
+}
+`;
+
+exports[`suscripciones > crear y listar > lista 1`] = `
+{
+  "rates": {
+    "base": "string",
+    "fetchedAt": "null",
+    "missing": "[]",
+    "provider": "string",
+  },
+  "realBalance": "number",
+  "subscriptions": [
+    {
+      "accountCurrency": "string",
+      "accountId": "string",
+      "accountName": "string",
+      "accountRate": "number",
+      "amount": "number",
+      "billingDay": "number",
+      "billingMonth": "null",
+      "categoryId": "string",
+      "categoryLabel": "string",
+      "currency": "string",
+      "frequency": "string",
+      "id": "string",
+      "isActive": "boolean",
+      "monthStatus": "string",
+      "name": "string",
+      "nextChargeAt": "string",
+    },
+  ],
+  "summary": {
+    "activeTotal": "number",
+    "paidTotal": "number",
+    "pendingTotal": "number",
+  },
+}
+`;
+
+exports[`suscripciones > editar 1`] = `
+{
+  "accountId": "string",
+  "amount": "string",
+  "billingDay": "number",
+  "billingMonth": "null",
+  "categoryId": "string",
+  "createdAt": "string",
+  "currency": "string",
+  "frequency": "string",
+  "id": "string",
+  "isActive": "boolean",
+  "name": "string",
+  "nextChargeAt": "string",
+  "updatedAt": "string",
+  "userId": "string",
+}
+`;

@@ -1,0 +1,8 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`GET /api/public/config > opciones de las páginas sin sesión 1`] = `
+{
+  "allowRegistration": "boolean",
+  "canResetPassword": "boolean",
+}
+`;

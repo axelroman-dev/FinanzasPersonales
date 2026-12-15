@@ -1,0 +1,84 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`DELETE /api/categories/:id > 409 si tiene movimientos (suyos o de sus subcategorías) 1`] = `
+{
+  "error": "string",
+  "usageCount": "number",
+}
+`;
+
+exports[`GET /api/categories > devuelve el árbol de categorías 1`] = `
+[
+  {
+    "children": [
+      {
+        "children": "[]",
+        "color": "string",
+        "icon": "string",
+        "id": "string",
+        "kind": "string",
+        "name": "string",
+        "parentId": "string",
+        "usageCount": "number",
+      },
+    ],
+    "color": "string",
+    "icon": "string",
+    "id": "string",
+    "kind": "string",
+    "name": "string",
+    "parentId": "null",
+    "usageCount": "number",
+  },
+]
+`;
+
+exports[`GET /api/categories/month-totals > totales del mes por categoría 1`] = `
+{
+  "byParent": {
+    "<id>": "number",
+  },
+  "bySubcategory": [
+    {
+      "byType": {
+        "EXPENSE": "number",
+        "INCOME": "number",
+      },
+      "color": "string",
+      "count": "number",
+      "parentId": "string",
+      "subcategoryId": "string",
+      "subcategoryName": "string",
+      "total": "number",
+    },
+  ],
+}
+`;
+
+exports[`PATCH /api/categories/:id > cambiar el color de una principal lo propaga a sus subcategorías 1`] = `
+{
+  "color": "string",
+  "createdAt": "string",
+  "icon": "null",
+  "id": "string",
+  "kind": "string",
+  "name": "string",
+  "parentId": "null",
+  "updatedAt": "string",
+  "userId": "string",
+}
+`;
+
+exports[`POST /api/categories > crea una categoría principal 1`] = `
+{
+  "color": "string",
+  "createdAt": "string",
+  "icon": "null",
+  "id": "string",
+  "kind": "string",
+  "name": "string",
+  "parentId": "null",
+  "updatedAt": "string",
+  "userId": "string",
+}
+`;

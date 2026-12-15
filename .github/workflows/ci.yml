@@ -45,3 +45,45 @@ jobs:
               run: npm run build:native
               env:
                   NEXT_TELEMETRY_DISABLED: 1
+
+    # Tests de contrato de la API (contract/): HTTP contra el servidor real,
+    # con su propia base de datos. Ver contract/README.md
+    contract:
+        runs-on: ubuntu-latest
+        services:
+            postgres:
+                image: postgres:16-alpine
+                env:
+                    POSTGRES_USER: finanzas
+                    POSTGRES_PASSWORD: finanzas
+                    POSTGRES_DB: finanzas
+                ports:
+                    - 5433:5432
+                options: >-
+                    --health-cmd "pg_isready -U finanzas -d finanzas"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up Node
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Generate Prisma client
+              run: npx prisma generate
+
+            - name: Build
+              run: npm run build
+              env:
+                  NEXT_TELEMETRY_DISABLED: 1
+
+            - name: Tests de contrato
+              run: npm run test:contract

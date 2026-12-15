@@ -1,0 +1,17 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`POST /api/token (login de las apps) > devuelve el par de tokens 1`] = `
+{
+  "accessToken": "string",
+  "expiresIn": "number",
+  "refreshToken": "string",
+}
+`;
+
+exports[`POST /api/token/refresh > cambia el refresh token por un par nuevo y el anterior deja de valer 1`] = `
+{
+  "accessToken": "string",
+  "expiresIn": "number",
+  "refreshToken": "string",
+}
+`;

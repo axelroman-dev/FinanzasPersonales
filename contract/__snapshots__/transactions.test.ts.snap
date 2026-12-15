@@ -1,0 +1,237 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`GET /api/transactions > lista los movimientos con filtros 1`] = `
+[
+  {
+    "accountId": "string",
+    "accountName": "string",
+    "amount": "number",
+    "attachmentCount": "number",
+    "category": "null",
+    "categoryColor": "string",
+    "categoryIcon": "string",
+    "categoryId": "string",
+    "categoryName": "string",
+    "currency": "string",
+    "date": "string",
+    "description": "string",
+    "id": "string",
+    "isAdjustment": "boolean",
+    "isCardPayment": "boolean",
+    "isInitialBalance": "boolean",
+    "isMsi": "boolean",
+    "msiInstallments": "null",
+    "msiParentId": "null",
+    "original": "null",
+    "subscriptionName": "null",
+    "transferAccountId": "null",
+    "transferAccountName": "null",
+    "type": "string",
+  },
+]
+`;
+
+exports[`GET /api/transactions/form-options > lo que necesita el formulario 1`] = `
+{
+  "accounts": [
+    {
+      "balance": "number",
+      "currency": "string",
+      "id": "string",
+      "name": "string",
+      "type": "string",
+    },
+  ],
+  "attachmentsEnabled": "boolean",
+  "categories": [
+    {
+      "children": [
+        {
+          "children": "[]",
+          "color": "string",
+          "icon": "string",
+          "id": "string",
+          "kind": "string",
+          "name": "string",
+          "parentId": "string",
+          "usageCount": "number",
+        },
+      ],
+      "color": "string",
+      "icon": "string",
+      "id": "string",
+      "kind": "string",
+      "name": "string",
+      "parentId": "null",
+      "usageCount": "number",
+    },
+  ],
+  "creditAccounts": [
+    {
+      "creditLimit": "null",
+      "id": "string",
+      "name": "string",
+    },
+  ],
+  "currencies": [
+    "string",
+  ],
+  "descriptions": [
+    "string",
+  ],
+  "rates": {
+    "MXN": "number",
+    "USD": "number",
+  },
+}
+`;
+
+exports[`PATCH /api/transactions/:id > cambiar el monto ajusta el balance 1`] = `
+{
+  "accountId": "string",
+  "amount": "string",
+  "category": "null",
+  "categoryId": "string",
+  "createdAt": "string",
+  "date": "string",
+  "description": "string",
+  "exchangeRate": "null",
+  "id": "string",
+  "isMsi": "boolean",
+  "msiInstallments": "null",
+  "msiParentId": "null",
+  "msiTotalAmount": "null",
+  "originalAmount": "null",
+  "originalCurrency": "null",
+  "subscriptionId": "null",
+  "transferAccountId": "null",
+  "type": "string",
+  "updatedAt": "string",
+  "userId": "string",
+}
+`;
+
+exports[`POST /api/transactions > MSI en tarjeta de crédito 1`] = `
+{
+  "children": [
+    {
+      "accountId": "string",
+      "amount": "string",
+      "category": "null",
+      "categoryId": "string",
+      "createdAt": "string",
+      "date": "string",
+      "description": "string",
+      "exchangeRate": "null",
+      "id": "string",
+      "isMsi": "boolean",
+      "msiInstallments": "number",
+      "msiParentId": "string",
+      "msiTotalAmount": "string",
+      "originalAmount": "null",
+      "originalCurrency": "null",
+      "subscriptionId": "null",
+      "transferAccountId": "null",
+      "type": "string",
+      "updatedAt": "string",
+      "userId": "string",
+    },
+  ],
+  "parent": {
+    "accountId": "string",
+    "amount": "string",
+    "category": "null",
+    "categoryId": "string",
+    "createdAt": "string",
+    "date": "string",
+    "description": "string",
+    "exchangeRate": "null",
+    "id": "string",
+    "isMsi": "boolean",
+    "msiInstallments": "number",
+    "msiParentId": "null",
+    "msiTotalAmount": "string",
+    "originalAmount": "null",
+    "originalCurrency": "null",
+    "subscriptionId": "null",
+    "transferAccountId": "null",
+    "type": "string",
+    "updatedAt": "string",
+    "userId": "string",
+  },
+}
+`;
+
+exports[`POST /api/transactions > en otra moneda: convierte con el tipo de cambio 1`] = `
+{
+  "accountId": "string",
+  "amount": "string",
+  "category": "null",
+  "categoryId": "string",
+  "createdAt": "string",
+  "date": "string",
+  "description": "string",
+  "exchangeRate": "string",
+  "id": "string",
+  "isMsi": "boolean",
+  "msiInstallments": "null",
+  "msiParentId": "null",
+  "msiTotalAmount": "null",
+  "originalAmount": "string",
+  "originalCurrency": "string",
+  "subscriptionId": "null",
+  "transferAccountId": "null",
+  "type": "string",
+  "updatedAt": "string",
+  "userId": "string",
+}
+`;
+
+exports[`POST /api/transactions > gasto: resta del balance 1`] = `
+{
+  "accountId": "string",
+  "amount": "string",
+  "category": "null",
+  "categoryId": "string",
+  "createdAt": "string",
+  "date": "string",
+  "description": "string",
+  "exchangeRate": "null",
+  "id": "string",
+  "isMsi": "boolean",
+  "msiInstallments": "null",
+  "msiParentId": "null",
+  "msiTotalAmount": "null",
+  "originalAmount": "null",
+  "originalCurrency": "null",
+  "subscriptionId": "null",
+  "transferAccountId": "null",
+  "type": "string",
+  "updatedAt": "string",
+  "userId": "string",
+}
+`;
+
+exports[`adjuntos > subir, listar, descargar y borrar > lista 1`] = `
+[
+  {
+    "createdAt": "string",
+    "id": "string",
+    "mimeType": "string",
+    "originalName": "string",
+    "size": "number",
+  },
+]
+`;
+
+exports[`adjuntos > subir, listar, descargar y borrar > subida 1`] = `
+[
+  {
+    "createdAt": "string",
+    "id": "string",
+    "mimeType": "string",
+    "originalName": "string",
+    "size": "number",
+  },
+]
+`;

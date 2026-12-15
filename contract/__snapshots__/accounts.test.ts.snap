@@ -1,0 +1,98 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`DELETE /api/accounts/:id > ?check=true informa el uso sin borrar 1`] = `
+{
+  "ownTxCount": "number",
+  "subCount": "number",
+  "transferCount": "number",
+  "txCount": "number",
+}
+`;
+
+exports[`DELETE /api/accounts/:id > 409 si tiene movimientos, sin ?force 1`] = `
+{
+  "error": "string",
+  "message": "string",
+  "ownTxCount": "number",
+  "subCount": "number",
+  "transferCount": "number",
+  "txCount": "number",
+}
+`;
+
+exports[`DELETE /api/accounts/:id > con ?force=true borra la cuenta y sus movimientos, y la otra cuenta conserva su mitad de la transferencia 1`] = `
+{
+  "convertedTransfers": "number",
+  "deletedSubs": "number",
+  "deletedTxs": "number",
+  "ok": "boolean",
+}
+`;
+
+exports[`GET /api/accounts > lista las cuentas del usuario 1`] = `
+[
+  {
+    "balance": "number",
+    "creditLimit": "null",
+    "currency": "string",
+    "currencyLocked": "boolean",
+    "cutoffDay": "null",
+    "id": "string",
+    "includeInBalance": "boolean",
+    "name": "string",
+    "paymentDay": "null",
+    "type": "string",
+  },
+]
+`;
+
+exports[`PATCH /api/accounts/:id > cambia los datos 1`] = `
+{
+  "balance": "string",
+  "createdAt": "string",
+  "creditLimit": "null",
+  "currency": "string",
+  "cutoffDay": "null",
+  "id": "string",
+  "includeInBalance": "boolean",
+  "name": "string",
+  "paymentDay": "null",
+  "type": "string",
+  "updatedAt": "string",
+  "userId": "string",
+}
+`;
+
+exports[`POST /api/accounts > crea la cuenta con el balance inicial como movimiento 1`] = `
+{
+  "balance": "string",
+  "createdAt": "string",
+  "creditLimit": "null",
+  "currency": "string",
+  "cutoffDay": "null",
+  "id": "string",
+  "includeInBalance": "boolean",
+  "name": "string",
+  "paymentDay": "null",
+  "type": "string",
+  "updatedAt": "string",
+  "userId": "string",
+}
+`;
+
+exports[`POST /api/accounts > tarjeta de crédito con límite y días de corte y pago 1`] = `
+{
+  "balance": "string",
+  "createdAt": "string",
+  "creditLimit": "string",
+  "currency": "string",
+  "cutoffDay": "number",
+  "id": "string",
+  "includeInBalance": "boolean",
+  "name": "string",
+  "paymentDay": "number",
+  "type": "string",
+  "updatedAt": "string",
+  "userId": "string",
+}
+`;

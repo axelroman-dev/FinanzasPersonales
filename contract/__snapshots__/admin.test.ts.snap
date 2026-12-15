@@ -1,0 +1,90 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`GET /api/admin/export > zip con los datos de todos; se puede previsualizar como import global 1`] = `
+{
+  "attachmentsDisabled": "boolean",
+  "duplicates": {
+    "accounts": [
+      "string",
+    ],
+    "categories": [
+      {
+        "name": "string",
+        "parentName": "null",
+      },
+    ],
+    "subscriptions": "[]",
+  },
+  "errors": "[]",
+  "scope": "string",
+  "totalAccounts": "number",
+  "totalAttachments": "number",
+  "totalCategories": "number",
+  "totalSubscriptions": "number",
+  "totalTransactions": "number",
+  "users": [
+    {
+      "email": "string",
+      "exists": "boolean",
+      "name": "string",
+      "totalAccounts": "number",
+      "totalTransactions": "number",
+    },
+  ],
+}
+`;
+
+exports[`POST /api/admin/users/create > con contraseña temporal: debe cambiarla al entrar 1`] = `
+{
+  "inviteSent": "boolean",
+  "invited": "boolean",
+  "ok": "boolean",
+  "user": {
+    "email": "string",
+    "id": "string",
+    "name": "string",
+    "role": "string",
+  },
+}
+`;
+
+exports[`lecturas de admin > GET /api/admin/settings 1`] = `
+{
+  "allowRegistration": "boolean",
+  "mail": "null",
+  "mailTestDefaultTo": "string",
+  "updated": "null",
+}
+`;
+
+exports[`lecturas de admin > GET /api/admin/stats 1`] = `
+{
+  "accounts": "number",
+  "activeUsers": "number",
+  "subscriptions": "number",
+  "transactions": "number",
+  "users": "number",
+}
+`;
+
+exports[`lecturas de admin > GET /api/admin/users 1`] = `
+{
+  "canEmail": "boolean",
+  "users": [
+    {
+      "accounts": "number",
+      "createdAt": "string",
+      "email": "string",
+      "id": "string",
+      "invitePending": "boolean",
+      "isActive": "boolean",
+      "isSelf": "boolean",
+      "isSystem": "boolean",
+      "mustChangePassword": "boolean",
+      "name": "string",
+      "role": "string",
+      "transactions": "number",
+    },
+  ],
+}
+`;

@@ -1,0 +1,4 @@
+{
+  "//": "Los tests de contrato son ESM (los carga vitest con Node)",
+  "type": "module"
+}

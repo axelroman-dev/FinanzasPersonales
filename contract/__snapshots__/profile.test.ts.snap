@@ -1,0 +1,95 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`/api/profile/currencies > GET: lo que necesita el formulario de monedas 1`] = `
+{
+  "defaultProvider": "string",
+  "hasBanxicoToken": "boolean",
+  "inUse": "[]",
+  "initialManualRates": {
+    "base": "string",
+    "rates": {
+      "USD": "number",
+    },
+  },
+  "initialPrimary": "string",
+  "initialProvider": "string",
+  "initialSecondary": [
+    "string",
+  ],
+  "initialUrl": "null",
+  "serverBanxicoToken": "boolean",
+}
+`;
+
+exports[`/api/profile/currencies > PATCH con tipos de cambio manuales 1`] = `
+{
+  "hasBanxicoToken": "boolean",
+  "primaryCurrency": "string",
+  "ratesProvider": "string",
+  "ratesProviderUrl": "null",
+  "secondaryCurrencies": [
+    "string",
+  ],
+  "warning": "null",
+}
+`;
+
+exports[`GET /api/me > datos del usuario de la sesión 1`] = `
+{
+  "currencies": [
+    "string",
+  ],
+  "email": "string",
+  "id": "string",
+  "isSystem": "boolean",
+  "mustChangePassword": "boolean",
+  "name": "string",
+  "onboarded": "boolean",
+  "primaryCurrency": "string",
+  "role": "string",
+}
+`;
+
+exports[`GET /api/profile/export y POST /api/import > exporta un zip y se puede volver a importar > apply 1`] = `
+{
+  "attachments": "number",
+  "created": "number",
+  "ok": "boolean",
+  "skipped": "number",
+  "updated": "number",
+}
+`;
+
+exports[`GET /api/profile/export y POST /api/import > exporta un zip y se puede volver a importar > preview 1`] = `
+{
+  "attachmentsDisabled": "boolean",
+  "duplicates": {
+    "accounts": [
+      "string",
+    ],
+    "categories": [
+      {
+        "name": "string",
+        "parentName": "null",
+      },
+    ],
+    "subscriptions": "[]",
+  },
+  "errors": "[]",
+  "scope": "string",
+  "totalAccounts": "number",
+  "totalAttachments": "number",
+  "totalCategories": "number",
+  "totalSubscriptions": "number",
+  "totalTransactions": "number",
+}
+`;
+
+exports[`PATCH /api/profile > cambia el nombre 1`] = `
+{
+  "email": "string",
+  "id": "string",
+  "name": "string",
+  "role": "string",
+}
+`;

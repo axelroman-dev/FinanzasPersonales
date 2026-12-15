@@ -1,0 +1,100 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`GET /api/dashboard > balance, flujo del mes y próximos eventos 1`] = `
+{
+  "balance": {
+    "accountSubtotals": {
+      "CREDIT": "number",
+      "DEBIT": "number",
+      "SAVINGS": "number",
+      "VOUCHER": "number",
+    },
+    "cashAvailable": "number",
+    "creditUsagePercent": "number",
+    "creditUsed": "number",
+    "msiMonthlyTotal": "number",
+    "realBalance": "number",
+    "subscriptionsPending": "number",
+  },
+  "events": [
+    {
+      "accountId": "string",
+      "accountName": "string",
+      "date": "string",
+      "daysUntil": "number",
+      "type": "string",
+    },
+  ],
+  "flow": [
+    {
+      "day": "number",
+      "expense": "number",
+      "expenseCum": "number",
+      "income": "number",
+      "incomeCum": "number",
+    },
+  ],
+  "rates": {
+    "base": "string",
+    "fetchedAt": "string",
+    "missing": "[]",
+    "provider": "string",
+  },
+  "unrecorded": {
+    "count": "number",
+    "net": "number",
+  },
+}
+`;
+
+exports[`GET /api/rates > tipos de cambio a la moneda principal 1`] = `
+{
+  "base": "string",
+  "provider": "string",
+  "rates": [
+    {
+      "fetchedAt": "string",
+      "quote": "string",
+      "rate": "number",
+    },
+  ],
+}
+`;
+
+exports[`GET /api/reports > reporte entre dos fechas 1`] = `
+{
+  "expenses": [
+    {
+      "categoryId": "string",
+      "categoryName": "string",
+      "children": [
+        {
+          "categoryId": "string",
+          "categoryName": "string",
+          "color": "string",
+          "count": "number",
+          "isRootOnly": "boolean",
+          "percent": "number",
+          "total": "number",
+        },
+      ],
+      "color": "string",
+      "count": "number",
+      "icon": "string",
+      "percent": "number",
+      "total": "number",
+    },
+  ],
+  "incomes": "[]",
+  "rates": {
+    "base": "string",
+    "fetchedAt": "null",
+    "missing": "[]",
+    "provider": "string",
+  },
+  "unrecorded": {
+    "count": "number",
+    "net": "number",
+  },
+}
+`;
