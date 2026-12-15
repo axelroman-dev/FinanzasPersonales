@@ -120,6 +120,13 @@ npm run db:down      # Detener PostgreSQL
 npm run db:reset     # Reset completo (BORRA DATOS)
 npm test             # Tests unitarios (Vitest)
 
+# ── Tests de contrato de la API (tests/contract) ──
+# Base aparte, una sola vez (con npm run db:up):
+#   docker exec finanzas-dev-postgres createdb -U finanzas finanzas_test
+#   DATABASE_URL=postgresql://finanzas:finanzas@localhost:5433/finanzas_test npx prisma migrate deploy
+npm run test:contract:server  # Servidor de prueba en :3100 (entorno de tests/contract/server.env)
+npm run test:contract         # Tests HTTP contra ese servidor (API_URL para usar otro)
+
 # ── Producción (Docker) ──
 npm run prod:up      # Descargar la imagen + levantar (docker-compose.yml)
 npm run prod:down    # Detener stack
@@ -324,7 +331,7 @@ gh pr merge --squash --delete-branch
 
 | Workflow | Cuándo corre | Qué hace |
 |---|---|---|
-| `ci.yml` | En cada PR hacia `main` | `npm ci` → `prisma generate` → `tsc --noEmit` → `npm test` → `next build` |
+| `ci.yml` | En cada PR hacia `main` | `check`: `npm ci` → `prisma generate` → `tsc --noEmit` → `npm test` → `next build`. `contract`: Postgres de prueba → `next build` → levanta el servidor → `npm run test:contract` |
 | `release.yml` | Al mergear a `main` | Mantiene el PR de release; al mergear ese PR crea el tag, el GitHub Release y publica la imagen en GitHub Container Registry (y, durante la transición, en Docker Hub) |
 
 ## Versionado
