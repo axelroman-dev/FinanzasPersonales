@@ -2,20 +2,12 @@ import { auth } from "@/auth";
 import { NextResponse } from "next/server";
 import { bearerToken, verifyAccessToken } from "@/lib/access-token";
 import { allowedOrigins, corsHeaders } from "@/lib/cors";
+import { isAllowedDuringPasswordChange, isPublicApiPath } from "@/lib/api-access";
 
 const PUBLIC_PATHS = ["/login", "/register", "/forgot-password", "/reset-password", "/invite"];
 const CHANGE_PASSWORD_PATH = "/change-password";
 // Cierra la sesión de usuarios desactivados/eliminados (ver lib/auth.ts)
 const SESSION_EXPIRED_PATH = "/session-expired";
-
-// APIs que el usuario puede llamar incluso si debe cambiar contraseña
-// (porque son justamente para eso: cambiar contraseña, actualizar perfil)
-const ALLOWED_DURING_PASSWORD_CHANGE = [
-  "/api/profile/password",
-  "/api/profile",
-  // El cliente necesita saber quién es (y que debe cambiar la contraseña)
-  "/api/me",
-];
 
 export default auth(async (req) => {
   const path = req.nextUrl.pathname;
@@ -33,10 +25,6 @@ export default auth(async (req) => {
 
 type ProxyRequest = Parameters<Parameters<typeof auth>[0]>[0];
 
-function isAllowedDuringChange(path: string): boolean {
-  return ALLOWED_DURING_PASSWORD_CHANGE.some((p) => path === p || path.startsWith(`${p}/`));
-}
-
 /**
  * La API responde con JSON en vez de redirigir: un fetch (o la app de Tauri)
  * no sabe qué hacer con la página de login. Cada endpoint vuelve a revisar la
@@ -44,19 +32,7 @@ function isAllowedDuringChange(path: string): boolean {
  */
 async function apiRules(req: ProxyRequest): Promise<NextResponse> {
   const path = req.nextUrl.pathname;
-  const isPublic =
-    path.startsWith("/api/auth") ||
-    // Login y renovación de las apps nativas
-    path === "/api/token" ||
-    path.startsWith("/api/token/") ||
-    // Registro y su verificación por código
-    path === "/api/register" ||
-    path.startsWith("/api/register/") ||
-    // Recuperar contraseña y aceptar invitación
-    path.startsWith("/api/password/") ||
-    path.startsWith("/api/invite/") ||
-    path.startsWith("/api/public/");
-  if (isPublic) return NextResponse.next();
+  if (isPublicApiPath(path)) return NextResponse.next();
 
   // Apps nativas: token Bearer. Web: cookie de NextAuth
   const token = bearerToken(req.headers);
@@ -72,7 +48,7 @@ async function apiRules(req: ProxyRequest): Promise<NextResponse> {
   if (!isLoggedIn) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  if (mustChange && !isAllowedDuringChange(path)) {
+  if (mustChange && !isAllowedDuringPasswordChange(path)) {
     return NextResponse.json(
       { error: "Debes cambiar tu contraseña", code: "MUST_CHANGE_PASSWORD" },
       { status: 403 }
