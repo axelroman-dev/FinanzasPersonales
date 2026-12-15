@@ -15,8 +15,12 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+
 # Llavero del sistema: Keychain (macOS/iOS), Credential Manager (Windows),
-# Secret Service (Linux: GNOME Keyring, KWallet)
+# Secret Service (Linux: GNOME Keyring, KWallet). En Android keyring no tiene
+# almacén (usaría uno en memoria): ahí la sesión va a un archivo privado de la
+# app (ver src/lib.rs).
+[target.'cfg(not(target_os = "android"))'.dependencies]
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
 
 [profile.release]
