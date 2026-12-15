@@ -76,6 +76,18 @@ describe("jsonBody", () => {
     expect(body.error).toBe("Datos inválidos");
     expect(body.details.name._errors.length).toBeGreaterThan(0);
   });
+
+  it("error: mensaje propio a partir de los problemas del esquema", async () => {
+    const custom = new Hono().post(
+      "/",
+      jsonBody(schema, { error: (issues) => (issues.length ? `campo ${String(issues[0].path[0])}` : "no es JSON") }),
+      (c) => c.json({ ok: true })
+    );
+    const invalid = await custom.request("/", { method: "POST", body: JSON.stringify({ name: "" }) });
+    expect(await invalid.json()).toEqual({ error: "campo name" });
+    const broken = await custom.request("/", { method: "POST", body: "{no" });
+    expect(await broken.json()).toEqual({ error: "no es JSON" });
+  });
 });
 
 describe("app", () => {

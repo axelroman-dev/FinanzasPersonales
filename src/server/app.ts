@@ -5,6 +5,7 @@ import type { AppEnv } from "./env";
 import { accounts } from "./routes/accounts";
 import { attachments } from "./routes/attachments";
 import { categories } from "./routes/categories";
+import { me, profile } from "./routes/profile";
 import { reports } from "./routes/reports";
 import { subscriptions } from "./routes/subscriptions";
 import { transactions } from "./routes/transactions";
@@ -25,6 +26,8 @@ app.use(methodNotAllowed({ app }));
 app.route("/accounts", accounts);
 app.route("/attachments", attachments);
 app.route("/categories", categories);
+app.route("/me", me);
+app.route("/profile", profile);
 app.route("/subscriptions", subscriptions);
 app.route("/transactions", transactions);
 // dashboard, reports y rates
