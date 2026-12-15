@@ -3,8 +3,10 @@ import { HTTPException } from "hono/http-exception";
 import { methodNotAllowed } from "hono/method-not-allowed";
 import type { AppEnv } from "./env";
 import { accounts } from "./routes/accounts";
+import { attachments } from "./routes/attachments";
 import { categories } from "./routes/categories";
 import { subscriptions } from "./routes/subscriptions";
+import { transactions } from "./routes/transactions";
 import { wishlist } from "./routes/wishlist";
 
 /**
@@ -20,8 +22,10 @@ export const app = new Hono<AppEnv>().basePath("/api");
 app.use(methodNotAllowed({ app }));
 
 app.route("/accounts", accounts);
+app.route("/attachments", attachments);
 app.route("/categories", categories);
 app.route("/subscriptions", subscriptions);
+app.route("/transactions", transactions);
 app.route("/wishlist", wishlist);
 
 app.notFound((c) => c.json({ error: "No encontrado" }, 404));
