@@ -4,7 +4,7 @@ App web para gestionar finanzas personales con **Next.js 14 + PostgreSQL**.
 
 ## Características principales
 
-- 🔐 **Auth multi-usuario** con NextAuth (email + password, bcrypt)
+- 🔐 **Auth multi-usuario** con tokens (email + password, bcrypt; access token corto y refresh token renovable)
 - 👤 **Panel admin** para gestionar usuarios y configuración
 - 💰 **Dashboard** con balance real (dinero disponible − deudas − compromisos del mes)
 - 🏦 **Cuentas**: débito, crédito (con límite, % de uso, fechas de corte/pago), ahorro, vales de despensa
@@ -21,7 +21,7 @@ App web para gestionar finanzas personales con **Next.js 14 + PostgreSQL**.
 - Next.js 14 (App Router) + TypeScript
 - PostgreSQL 16 vía Docker
 - Prisma ORM
-- NextAuth v5 (Auth.js)
+- Hono para la API (`src/server`), montado dentro de Next mientras dura la migración
 - shadcn/ui + Tailwind CSS (modo oscuro minimalista)
 - React Hook Form + Zod
 - Recharts
@@ -152,7 +152,7 @@ npm run setup        # install + db + migrate + seed
 
 La app nativa es la misma interfaz, compilada como sitio estático (`npm run build:native`) y empaquetada con [Tauri](https://tauri.app) en `src-tauri/`. No lleva base de datos: habla por HTTP con tu servidor (el de Docker), así que los datos son los mismos que en la web.
 
-- **Sesión:** en lugar de la cookie usa tokens (`/api/token`): un access token de 15 minutos y un refresh token de 30 días que se renueva solo y se guarda en el llavero del sistema (Keychain, Credential Manager o Secret Service). En Android, que no tiene llavero para apps, va a un archivo en los datos privados de la app (solo ella lo puede leer) y las copias de seguridad están desactivadas para que no salga del teléfono.
+- **Sesión:** tokens (`/api/token`), igual que la web: un access token de 15 minutos y un refresh token de 30 días que se renueva solo. En la web el refresh token va en una cookie httpOnly que solo viaja a `/api/token`; en la app se guarda en el llavero del sistema (Keychain, Credential Manager o Secret Service). En Android, que no tiene llavero para apps, va a un archivo en los datos privados de la app (solo ella lo puede leer) y las copias de seguridad están desactivadas para que no salga del teléfono.
 - **Servidor:** se elige en la pantalla de inicio de sesión (como el servidor propio de Bitwarden) y se puede cambiar con «Cambiar»; al cambiarlo se cierra la sesión del anterior. Antes de guardarlo la app comprueba que ahí haya un servidor de Finanzas Personales que la acepte. Debe usar `https://`: `http://` solo se acepta en `localhost`, para desarrollo (además de que la contraseña viajaría sin cifrar, en macOS y Linux el WebView bloquea `http://` desde la app). Para probar desde otro equipo o el celular, sirve el servidor con HTTPS, por ejemplo con un proxy como Caddy o con Tailscale. `NEXT_PUBLIC_API_URL` al compilar es solo la dirección sugerida.
 - **CORS:** el servidor debe aceptar el origen de la app en `CORS_ORIGINS`: `tauri://localhost` (Linux y macOS) y `http://tauri.localhost` (Windows y Android).
 
@@ -251,15 +251,14 @@ src/
 │   └── shared/               # Sidebar, providers
 ├── lib/
 │   ├── db.ts                 # Cliente Prisma
-│   ├── auth.ts               # Helpers de auth
+│   ├── auth.ts               # Usuario de la sesión (token Bearer)
 │   ├── admin.ts              # Config global
 │   ├── balance.ts            # Cálculo del balance real
 │   ├── msi.ts                # Lógica de MSI
 │   ├── categories.ts         # Categorías por defecto
 │   ├── export-import.ts      # Exportar / importar datos
 │   └── utils.ts
-├── auth.ts                   # Configuración de NextAuth
-└── proxy.ts                  # Protección de rutas
+└── server/                   # La API en Hono: rutas y middlewares (CORS, sesión)
 ```
 
 ## Fórmula del balance real

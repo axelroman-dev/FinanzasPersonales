@@ -138,3 +138,78 @@ describe("createTokenAuth", () => {
     expect(storage.value).toBeNull();
   });
 });
+
+describe("createTokenAuth en la web (refresh token en cookie)", () => {
+  type Call = [string, RequestInit];
+
+  function webAuth(responses: Response[], lock?: (fn: () => Promise<unknown>) => Promise<unknown>) {
+    const storage = memoryStorage();
+    const fetchMock = vi.fn<(...args: Call) => Promise<Response>>(async () => responses.shift() ?? json(500, {}));
+    const auth = createTokenAuth({
+      baseUrl: "",
+      storage,
+      refreshCookie: true,
+      onSessionLost: () => {},
+      fetch: fetchMock as unknown as typeof fetch,
+      now: () => 0,
+      ...(lock && { lock: lock as never }),
+    });
+    return { auth, storage, fetchMock };
+  }
+
+  const headersOf = (init: RequestInit) => init.headers as Record<string, string>;
+
+  it("login manda el encabezado de la web con la cookie y guarda solo el access token", async () => {
+    const { auth, storage, fetchMock } = webAuth([json(200, { accessToken: "a1", expiresIn: 900 })]);
+    expect(await auth.login("a@b.c", "x")).toEqual({ ok: true });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/token");
+    expect(headersOf(init)["X-Web-Session"]).toBe("1");
+    expect(init.credentials).toBe("same-origin");
+    expect(storage.value).toEqual({ accessToken: "a1", refreshToken: "", expiresAt: 900_000 });
+  });
+
+  it("recién cargada, pide el access token con la cookie", async () => {
+    const { auth, fetchMock } = webAuth([json(200, { accessToken: "a1", expiresIn: 900 })]);
+    expect(await auth.getAccessToken()).toBe("a1");
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/token/refresh");
+    expect(init.body).toBe("{}");
+    expect(headersOf(init)["X-Web-Session"]).toBe("1");
+    // Ya en memoria: no vuelve a pedirlo
+    expect(await auth.getAccessToken()).toBe("a1");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("sin cookie válida no vuelve a intentarlo hasta el próximo login", async () => {
+    const { auth, fetchMock } = webAuth([
+      json(401, { error: "Sesión vencida" }),
+      json(200, { accessToken: "a1", expiresIn: 900 }),
+    ]);
+    expect(await auth.getAccessToken()).toBeNull();
+    expect(await auth.getAccessToken()).toBeNull();
+    expect(await auth.refresh()).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await auth.login("a@b.c", "x");
+    expect(await auth.getAccessToken()).toBe("a1");
+  });
+
+  it("renueva dentro del candado entre pestañas", async () => {
+    const lock = vi.fn((fn: () => Promise<unknown>) => fn());
+    const { auth } = webAuth([json(200, { accessToken: "a1", expiresIn: 900 })], lock);
+    await auth.refresh();
+    expect(lock).toHaveBeenCalledTimes(1);
+  });
+
+  it("logout anula la sesión de la cookie aunque no haya token en memoria", async () => {
+    const { auth, fetchMock } = webAuth([json(200, { ok: true })]);
+    await auth.logout();
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/token/revoke");
+    expect(init.body).toBe("{}");
+    expect(headersOf(init)["X-Web-Session"]).toBe("1");
+    // Después del logout no intenta renovar
+    expect(await auth.getAccessToken()).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});

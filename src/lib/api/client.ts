@@ -1,8 +1,8 @@
 /**
- * Cliente de la API para el navegador. En la web la API está en el mismo
- * origen y la sesión es la cookie de NextAuth. Una app nativa (Tauri) apunta
- * al servidor que eligió el usuario (setApiBase) y conecta un AuthAdapter
- * (ver token-auth.ts) que pone el token Bearer y lo renueva.
+ * Cliente de la API para el navegador. La sesión es un token Bearer que
+ * pone el AuthAdapter (ver lib/session y token-auth.ts), igual en la web que
+ * en las apps nativas. En la web la API está en el mismo origen; una app
+ * nativa apunta al servidor que eligió el usuario (setApiBase).
  */
 
 /** Origen de la API; "" = el mismo de la página (la web) */
@@ -67,8 +67,9 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
       return await fetch(apiUrl(path), {
         ...init,
         headers,
-        // Con token no hacen falta cookies (y otro origen no debe recibirlas)
-        credentials: authAdapter ? "omit" : "same-origin",
+        // La sesión va en el token: la API no necesita cookies (y otro origen
+        // no debe recibirlas)
+        credentials: "omit",
       });
     } catch (err) {
       // Sin red, servidor caído o CORS: el navegador solo dice "Failed to
@@ -87,14 +88,7 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
 
 function onUnauthorized(): void {
   if (typeof window === "undefined") return;
-  if (authAdapter) {
-    authAdapter.onSessionLost();
-    return;
-  }
-  // Web: cookie inválida o usuario desactivado; cerrar la sesión (ver lib/auth).
-  // Es un route handler, no una página: hace falta una navegación completa
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.href = "/session-expired";
+  authAdapter?.onSessionLost();
 }
 
 /** GET que devuelve el JSON o lanza ApiError (para TanStack Query) */

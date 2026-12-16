@@ -16,12 +16,10 @@ const noSubscribe = () => () => {};
 
 export function LoginForm({
   callbackUrl,
-  error,
   allowRegistration,
   canResetPassword,
 }: {
   callbackUrl?: string;
-  error?: string;
   allowRegistration: boolean;
   /** Hay correo configurado: se puede recuperar la contraseña */
   canResetPassword: boolean;
@@ -31,13 +29,7 @@ export function LoginForm({
   // En el HTML prerenderizado no hay localStorage: null hasta hidratar
   const remembered = useSyncExternalStore(noSubscribe, getRememberedEmail, () => null);
   const [isPending, setIsPending] = useState(false);
-  const [formError, setFormError] = useState<string | null>(
-    error === "CredentialsSignin"
-      ? "Credenciales inválidas"
-      : error === "inactive"
-        ? "Tu sesión se cerró porque la cuenta fue desactivada o eliminada"
-        : null
-  );
+  const [formError, setFormError] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -129,6 +121,6 @@ export function LoginForm({
 }
 
 /** Solo rutas de la propia app: callbackUrl viene de la URL */
-function safeCallback(url: string | undefined): string {
+export function safeCallback(url: string | undefined): string {
   return url && url.startsWith("/") && !url.startsWith("//") ? url : "/";
 }

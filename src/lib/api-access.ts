@@ -1,7 +1,6 @@
 /**
  * Qué rutas de /api se llaman sin sesión y cuáles se permiten mientras el
- * usuario debe cambiar su contraseña. Las comparten src/proxy.ts y el
- * middleware de Hono (src/server/middleware/api-gate.ts).
+ * usuario debe cambiar su contraseña (ver src/server/middleware/api-gate.ts).
  */
 
 function matches(path: string, prefix: string): boolean {
@@ -9,9 +8,7 @@ function matches(path: string, prefix: string): boolean {
 }
 
 const PUBLIC_API = [
-  // Sesión web de NextAuth
-  "/api/auth",
-  // Login y renovación de las apps nativas
+  // Login, renovación y cierre de sesión (web y apps nativas)
   "/api/token",
   // Registro y su verificación por código
   "/api/register",

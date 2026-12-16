@@ -15,8 +15,8 @@ import { getServerUrl } from "@/lib/native/server";
 
 /**
  * Marco de la app (menú lateral y contenido). Lee el usuario de la API, así
- * que funciona igual con la cookie de la web que con el token de las apps
- * nativas, y manda a la bienvenida o al cambio de contraseña si hace falta.
+ * que funciona igual en la web que en las apps nativas, y manda a la
+ * bienvenida o al cambio de contraseña si hace falta.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();

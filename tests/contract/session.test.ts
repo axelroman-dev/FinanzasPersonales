@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { API_URL, bearer, get, post, randomIp, type Session } from "./helpers/http";
+import { API_URL, bearer, get, post, randomIp } from "./helpers/http";
 import { createUser, login, loggedInUser, prisma } from "./helpers/fixtures";
 import { errorBody, me, okBody, tokenPair } from "./helpers/schemas";
 
 /**
- * Las dos formas de sesión: tokens (apps nativas, /api/token) y la cookie de
- * NextAuth (web). La de cookie cambia a propósito en la fase 3 del plan.
+ * La sesión con tokens (/api/token): las apps nativas mandan el refresh token
+ * en el cuerpo; la web, en una cookie (desde la fase 3 del plan, que
+ * reemplazó la cookie de NextAuth).
  */
 
 describe("POST /api/token (login de las apps)", () => {
@@ -143,66 +144,138 @@ describe("POST /api/token/revoke", () => {
 });
 
 /**
- * Login web por cookie (NextAuth). En la fase 3 la web pasa a tokens y estos
- * tests se reemplazan por los de la cookie del refresh token.
+ * Sesión de la web (fase 3): el mismo /api/token con el encabezado
+ * X-Web-Session. El refresh token va en una cookie httpOnly limitada a
+ * /api/token y nunca en el cuerpo; la API se usa con el access token.
  */
-async function cookieLogin(email: string, password: string): Promise<Session | null> {
-  const ip = randomIp();
-  const csrfRes = await fetch(`${API_URL}/api/auth/csrf`, { headers: { "X-Forwarded-For": ip } });
-  const { csrfToken } = (await csrfRes.json()) as { csrfToken: string };
-  // El proxy y la ruta ponen cada uno su cookie de CSRF: vale la última
-  const jar = new Map<string, string>();
-  for (const c of csrfRes.headers.getSetCookie()) {
-    const pair = c.split(";")[0];
-    jar.set(pair.slice(0, pair.indexOf("=")), pair);
-  }
-  const csrfCookies = [...jar.values()];
+const WEB = { "X-Web-Session": "1" };
 
-  const res = await fetch(`${API_URL}/api/auth/callback/credentials`, {
-    method: "POST",
-    redirect: "manual",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      Cookie: csrfCookies.join("; "),
-      "X-Forwarded-For": ip,
-    },
-    body: new URLSearchParams({ csrfToken, email, password, callbackUrl: API_URL }),
-  });
-  const session = res.headers
-    .getSetCookie()
-    .map((c) => c.split(";")[0])
-    .find((c) => /^(__Secure-)?authjs\.session-token=/.test(c));
-  return session ? { headers: { Cookie: session } } : null;
+/** La cookie del refresh token que puso la respuesta, con sus atributos */
+function refreshCookie(headers: Headers): { pair: string; attrs: string } | null {
+  const raw = headers.getSetCookie().find((c) => c.startsWith("finanzas_refresh="));
+  if (!raw) return null;
+  const [pair, ...attrs] = raw.split(";").map((p) => p.trim());
+  return { pair, attrs: attrs.join("; ").toLowerCase() };
 }
 
-describe("sesión web por cookie (NextAuth)", () => {
-  it("con la cookie se accede a la API", async () => {
+async function webLogin(email: string, password: string) {
+  const res = await post("/api/token", { email, password }, { headers: WEB });
+  return { res, cookie: refreshCookie(res.headers) };
+}
+
+describe("sesión web (refresh token en cookie)", () => {
+  it("el login entrega el access token y pone la cookie, sin el refresh token en el cuerpo", async () => {
     const user = await createUser();
-    const session = await cookieLogin(user.email, user.password);
-    expect(session).not.toBeNull();
-    const res = await get("/api/me", { session: session! });
+    const { res, cookie } = await webLogin(user.email, user.password);
     expect(res.status).toBe(200);
-    expect(me.parse(res.body).email).toBe(user.email);
-    expect((await get("/api/accounts", { session: session! })).status).toBe(200);
+    expect(Object.keys(res.body).sort()).toEqual(["accessToken", "expiresIn"]);
+    expect(res.body.expiresIn).toBe(900);
+    expect(cookie).not.toBeNull();
+    expect(cookie!.attrs).toContain("httponly");
+    expect(cookie!.attrs).toContain("samesite=strict");
+    expect(cookie!.attrs).toContain("path=/api/token");
+    expect(cookie!.attrs).toMatch(/max-age=2592000/);
+    // Sin HTTPS (este servidor de prueba) no es Secure; detrás de un proxy con HTTPS, sí
+    expect(cookie!.attrs).not.toContain("secure");
+
+    const me1 = await get("/api/me", { session: bearer(res.body.accessToken) });
+    expect(me1.status).toBe(200);
+    expect(me.parse(me1.body).email).toBe(user.email);
   });
 
-  it("credenciales incorrectas: sin cookie de sesión", async () => {
+  it("detrás de un proxy con HTTPS la cookie es Secure", async () => {
     const user = await createUser();
-    expect(await cookieLogin(user.email, "incorrecta")).toBeNull();
+    const res = await post(
+      "/api/token",
+      { email: user.email, password: user.password },
+      { headers: { ...WEB, "X-Forwarded-Proto": "https" } }
+    );
+    expect(refreshCookie(res.headers)!.attrs).toContain("secure");
   });
 
-  it("con contraseña por cambiar → 403 MUST_CHANGE_PASSWORD", async () => {
+  it("credenciales incorrectas → 401 sin cookie", async () => {
+    const user = await createUser();
+    const { res, cookie } = await webLogin(user.email, "incorrecta");
+    expect(res.status).toBe(401);
+    expect(cookie).toBeNull();
+  });
+
+  it("la renovación usa la cookie, la cambia y la anterior deja de valer", async () => {
+    const user = await createUser();
+    const { cookie } = await webLogin(user.email, user.password);
+    const res = await post("/api/token/refresh", {}, { headers: { ...WEB, Cookie: cookie!.pair } });
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.body).sort()).toEqual(["accessToken", "expiresIn"]);
+    const next = refreshCookie(res.headers);
+    expect(next!.pair).not.toBe(cookie!.pair);
+    expect((await get("/api/me", { session: bearer(res.body.accessToken) })).status).toBe(200);
+
+    // Reusar la anterior anula la sesión (y borra la cookie)
+    const reused = await post("/api/token/refresh", {}, { headers: { ...WEB, Cookie: cookie!.pair } });
+    expect(reused.status).toBe(401);
+    errorBody.parse(reused.body);
+    expect(refreshCookie(reused.headers)!.attrs).toMatch(/max-age=0/);
+    const after = await post("/api/token/refresh", {}, { headers: { ...WEB, Cookie: next!.pair } });
+    expect(after.status).toBe(401);
+  });
+
+  it("renovación sin cookie → 401", async () => {
+    const res = await post("/api/token/refresh", {}, { headers: WEB });
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ error: "Sesión vencida" });
+  });
+
+  it("sin el encabezado de la web la cookie no cuenta: rige el contrato de las apps", async () => {
+    const user = await createUser();
+    const { cookie } = await webLogin(user.email, user.password);
+    const res = await post("/api/token/refresh", {}, { headers: { Cookie: cookie!.pair } });
+    expect(res.status).toBe(400);
+  });
+
+  it("la cookie sola no da acceso a la API", async () => {
+    const user = await createUser();
+    const { cookie } = await webLogin(user.email, user.password);
+    expect((await get("/api/me", { headers: { Cookie: cookie!.pair } })).status).toBe(401);
+  });
+
+  it("el cierre de sesión anula la sesión y borra la cookie", async () => {
+    const user = await createUser();
+    const { cookie } = await webLogin(user.email, user.password);
+    const res = await post("/api/token/revoke", {}, { headers: { ...WEB, Cookie: cookie!.pair } });
+    expect(res.status).toBe(200);
+    okBody.parse(res.body);
+    expect(refreshCookie(res.headers)!.attrs).toMatch(/max-age=0/);
+    const refresh = await post("/api/token/refresh", {}, { headers: { ...WEB, Cookie: cookie!.pair } });
+    expect(refresh.status).toBe(401);
+  });
+
+  it("cerrar sesión sin cookie responde igual", async () => {
+    const res = await post("/api/token/revoke", {}, { headers: WEB });
+    expect(res.status).toBe(200);
+    okBody.parse(res.body);
+  });
+
+  it("con contraseña por cambiar el access token da 403 MUST_CHANGE_PASSWORD", async () => {
     const user = await createUser({ mustChangePassword: true });
-    const session = await cookieLogin(user.email, user.password);
-    const res = await get("/api/accounts", { session: session! });
-    expect(res.status).toBe(403);
-    expect(res.body.code).toBe("MUST_CHANGE_PASSWORD");
+    const { res } = await webLogin(user.email, user.password);
+    const accounts = await get("/api/accounts", { session: bearer(res.body.accessToken) });
+    expect(accounts.status).toBe(403);
+    expect(accounts.body.code).toBe("MUST_CHANGE_PASSWORD");
   });
 
-  it("usuario desactivado después del login → 401", async () => {
+  it("si el usuario se desactiva, la cookie ya no renueva", async () => {
     const user = await createUser();
-    const session = await cookieLogin(user.email, user.password);
+    const { cookie } = await webLogin(user.email, user.password);
     await prisma.user.update({ where: { id: user.id }, data: { isActive: false } });
-    expect((await get("/api/me", { session: session! })).status).toBe(401);
+    const res = await post("/api/token/refresh", {}, { headers: { ...WEB, Cookie: cookie!.pair } });
+    expect(res.status).toBe(401);
+  });
+});
+
+describe("NextAuth ya no existe", () => {
+  it("sus rutas no responden como públicas", async () => {
+    for (const path of ["/api/auth/session", "/api/auth/csrf"]) {
+      expect((await get(path)).status, path).toBe(401);
+    }
   });
 });

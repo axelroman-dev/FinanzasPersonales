@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { methodNotAllowed } from "hono/method-not-allowed";
 import type { AppEnv } from "./env";
+import { apiGate } from "./middleware/api-gate";
+import { cors } from "./middleware/cors";
 import { accounts } from "./routes/accounts";
 import { admin } from "./routes/admin";
 import { attachments } from "./routes/attachments";
@@ -17,12 +19,14 @@ import { wishlist } from "./routes/wishlist";
 
 /**
  * La API en Hono. Mientras viva dentro de Next la monta
- * src/app/api/[[...route]]/route.ts, y src/proxy.ts sigue aplicando CORS y el
- * filtro de auth antes de llegar aquí. Los route.ts de Next que quedan tienen
- * prioridad sobre el comodín: un endpoint se migra borrando el suyo y
- * registrándolo aquí.
+ * src/app/api/[[...route]]/route.ts, que le entrega todo /api.
  */
 export const app = new Hono<AppEnv>().basePath("/api");
+
+// Antes que todo: CORS de las apps nativas (también
+// en los errores) y el filtro de sesión (401 / 403 MUST_CHANGE_PASSWORD)
+app.use(cors());
+app.use(apiGate());
 
 // Una ruta que existe con otro método: 405 con Allow, como en Next
 app.use(methodNotAllowed({ app }));
@@ -48,7 +52,6 @@ app.notFound((c) => c.json({ error: "No encontrado" }, 404));
 
 app.onError((error, c) => {
   if (error instanceof HTTPException) return error.getResponse();
-  // Igual que withUser en lib/api-route
   console.error("API error:", error);
   return c.json({ error: "Error del servidor" }, 500);
 });

@@ -91,15 +91,30 @@ describe("jsonBody", () => {
 });
 
 describe("app", () => {
+  // El filtro de sesión (api-gate) va primero: sin un token válido, 401
+  async function bearer() {
+    vi.stubEnv("NEXTAUTH_SECRET", "test-secret");
+    const { signAccessToken } = await import("@/lib/access-token");
+    const token = await signAccessToken({ userId: "u1", role: "USER", mustChangePassword: false, authAt: Date.now() });
+    return { Authorization: `Bearer ${token}` };
+  }
+
+  it("sin token, cualquier ruta no pública → 401 (antes que 404 o 405)", async () => {
+    for (const [path, method] of [["/api/no-existe", "GET"], ["/api/categories", "PUT"]]) {
+      const res = await app.request(path, { method });
+      expect(res.status, path).toBe(401);
+    }
+  });
+
   it("ruta desconocida → 404 en JSON", async () => {
-    const res = await app.request("/api/no-existe");
+    const res = await app.request("/api/no-existe", { headers: await bearer() });
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: "No encontrado" });
   });
 
   it("método no registrado en una ruta existente → 405 con Allow", async () => {
     userFromHeaders.mockResolvedValue(user());
-    const res = await app.request("/api/categories", { method: "PUT" });
+    const res = await app.request("/api/categories", { method: "PUT", headers: await bearer() });
     expect(res.status).toBe(405);
     expect(res.headers.get("allow")).toContain("POST");
   });

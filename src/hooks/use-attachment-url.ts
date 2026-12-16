@@ -1,19 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { apiFetch, apiUrl } from "@/lib/api/client";
-import { IS_NATIVE } from "@/lib/platform";
+import { apiFetch } from "@/lib/api/client";
 
 /**
- * URL para mostrar o abrir un recibo. En la web basta la de la API (la
- * cookie viaja sola); en las apps nativas hay que pedirlo con el token y
- * mostrarlo desde memoria (blob:).
+ * URL para mostrar o abrir un recibo. La API pide el token Bearer, que un
+ * <img> o un enlace no mandan: se pide con apiFetch y se muestra desde
+ * memoria (blob:).
  */
 export function useAttachmentUrl(id: string): string | null {
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!IS_NATIVE) return;
     let url: string | null = null;
     let cancelled = false;
     apiFetch(`/api/attachments/${id}`)
@@ -30,10 +28,5 @@ export function useAttachmentUrl(id: string): string | null {
     };
   }, [id]);
 
-  return IS_NATIVE ? blobUrl : apiUrl(`/api/attachments/${id}`);
-}
-
-/** Enlace de descarga: en la web pide al servidor el archivo como adjunto */
-export function downloadUrl(url: string): string {
-  return url.startsWith("blob:") ? url : `${url}?download=1`;
+  return blobUrl;
 }
