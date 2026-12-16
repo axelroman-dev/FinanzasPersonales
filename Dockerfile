@@ -16,7 +16,7 @@ COPY prisma ./prisma
 RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
 # ─────────────────────────────────────────────────────────────
-# Stage 2: builder — compilar Next.js
+# Stage 2: builder — compilar la web y el servidor
 # ─────────────────────────────────────────────────────────────
 FROM node:24-alpine AS builder
 RUN apk add --no-cache openssl
@@ -33,8 +33,17 @@ ENV NODE_ENV=production
 # Generar cliente Prisma
 RUN npx prisma generate
 
-# Build de Next.js
+# Build: export estático de la web (.next-web) y servidor de Hono (dist)
 RUN npm run build
+
+# Dependencias que el servidor no empaqueta (binarios nativos: Prisma y
+# sharp) más lo que usa el start.sh (Prisma CLI y tsx para el seed), con las
+# versiones exactas instaladas
+RUN node -e 'const v=(n)=>require("./node_modules/"+n+"/package.json").version; \
+  const deps=Object.fromEntries(["@prisma/client","prisma","sharp","tsx"].map((n)=>[n,v(n)])); \
+  require("fs").mkdirSync("runtime"); \
+  const pkg=require("./package.json"); \
+  require("fs").writeFileSync("runtime/package.json", JSON.stringify({private:true,dependencies:deps,prisma:pkg.prisma}));'
 
 # ─────────────────────────────────────────────────────────────
 # Stage 3: runner — imagen final ligera (~180 MB)
@@ -46,28 +55,28 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
-ENV HOSTNAME=0.0.0.0
+ENV LISTEN_HOST=0.0.0.0
+ENV STATIC_DIR=/app/web
 
 # Crear usuario no-root
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
 
+# Dependencias de ejecución primero: cambian poco y la capa queda en caché.
+# El cliente de Prisma se genera aquí y queda a nombre de nextjs porque el
+# start.sh lo vuelve a generar al arrancar
+COPY --from=builder --chown=nextjs:nodejs /app/runtime/package.json ./package.json
+COPY --from=builder --chown=nextjs:nodejs /app/prisma/schema.prisma ./prisma/schema.prisma
+RUN npm install --omit=dev --no-audit --no-fund --no-package-lock \
+    && npx prisma generate \
+    && chown -R nextjs:nodejs node_modules/.prisma node_modules/@prisma \
+    && npm cache clean --force
+
 # Copiar solo lo necesario desde el builder
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/dist ./dist
+COPY --from=builder --chown=nextjs:nodejs /app/.next-web ./web
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=nextjs:nodejs /app/scripts ./scripts
-COPY --from=builder --chown=nextjs:nodejs /app/next.config.js ./
-COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json
-
-# Instalar dependencias mínimas para el start.sh: Prisma CLI + client + tsx
-# Solo --omit=dev, sin lockfile del proyecto (no los necesitamos)
-RUN npm install --no-save --omit=dev --no-audit --no-fund --prefer-offline \
-      @prisma/client@5.22.0 \
-      prisma@5.22.0 \
-      tsx@4.19.2 \
-    && npm cache clean --force
 
 # Asegurar permisos en scripts
 RUN chmod +x ./scripts/start.sh

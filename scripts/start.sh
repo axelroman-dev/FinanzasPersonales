@@ -43,8 +43,8 @@ if [ -f "prisma/seed.ts" ]; then
   npx prisma db seed || echo "  (seed omitido o ya aplicado)"
 fi
 
-echo "→ Iniciando servidor Next.js..."
+echo "→ Iniciando servidor..."
 echo "═══════════════════════════════════════════"
 
-# Iniciar Next.js (standalone server.js generado por output: 'standalone')
-exec node server.js
+# El servidor de Hono (dist/server.cjs): la API y la web (STATIC_DIR)
+exec node --enable-source-maps dist/server.cjs

@@ -1,23 +1,36 @@
-// CommonJS a propósito: el Dockerfile copia este archivo tal cual a la imagen
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { version } = require("./package.json");
 
-// Apps nativas (Tauri): export estático solo con las páginas. Las rutas de
-// la API (route.ts), el proxy y instrumentation quedan fuera porque
-// pageExtensions solo acepta .tsx. El servidor lo elige el usuario en el
-// login; NEXT_PUBLIC_API_URL, si se da, es solo la sugerencia inicial.
+/**
+ * Next solo genera las páginas: la API es el servidor de Hono (src/server).
+ *
+ * - `npm run build:web`: export estático de la web en .next-web, el que sirve
+ *   el servidor de Hono (STATIC_DIR). NEXT_OUTPUT=export.
+ * - `npm run build:native`: export estático de las apps nativas (Tauri) en
+ *   .next-native. NEXT_PUBLIC_TARGET=native. El servidor lo elige el usuario
+ *   en el login; NEXT_PUBLIC_API_URL, si se da, es solo la sugerencia inicial.
+ * - `next dev` con API_PROXY: le pasa /api al servidor de Hono (ver
+ *   scripts/dev.mjs), así la web y la API comparten origen como en producción.
+ *
+ * Sin ninguno de los dos, `next build` sigue generando el servidor
+ * standalone con la API dentro de Next. Se borra en la fase 5 del plan.
+ */
 const native = process.env.NEXT_PUBLIC_TARGET === "native";
+const webExport = process.env.NEXT_OUTPUT === "export";
+const apiProxy = process.env.API_PROXY;
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  ...(native
+  ...(native || webExport
     ? {
         output: "export",
+        // Solo las páginas: las rutas de la API (route.ts) e instrumentation
+        // quedan fuera porque no son .tsx
         pageExtensions: ["tsx"],
-        // Cada página como carpeta/index.html: así la sirve Tauri
+        // Cada página como carpeta/index.html
         trailingSlash: true,
-        // No pisar el .next de la web si las dos corren a la vez
-        distDir: ".next-native",
+        // Cada export en su carpeta: no se pisan si corren a la vez
+        distDir: native ? ".next-native" : ".next-web",
       }
     : { output: "standalone" }),
   // Versión de la app (la sube release-please en package.json), visible en el
@@ -30,11 +43,15 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  ...(!native && {
-    experimental: {
-      serverActions: {
-        bodySizeLimit: "2mb",
-      },
+  // Desarrollo: /api va al servidor de Hono. beforeFiles: antes que el
+  // comodín src/app/api/[[...route]], que todavía existe
+  ...(apiProxy && {
+    async rewrites() {
+      return {
+        beforeFiles: [{ source: "/api/:path*", destination: `${apiProxy}/api/:path*` }],
+        afterFiles: [],
+        fallback: [],
+      };
     },
   }),
 };

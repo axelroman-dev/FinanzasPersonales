@@ -1,6 +1,8 @@
 node_modules
 .next
 .next-native
+.next-web
+dist
 src-tauri
 .git
 .gitignore
