@@ -39,7 +39,7 @@ services:
         environment:
             # Base de datos (compone con DB_PASSWORD del .env)
             DATABASE_URL: postgresql://finanzas:${DB_PASSWORD:?DB_PASSWORD requerido en .env}@db:5432/finanzas?schema=public
-            # NextAuth
+            # Firma de los tokens de sesión y URL pública (enlaces de los correos)
             NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?NEXTAUTH_SECRET requerido en .env}
             NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
             # Contraseña del admin del sistema (admin@finanzas.local)

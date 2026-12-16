@@ -2,10 +2,9 @@ import { createMiddleware } from "hono/factory";
 import { allowedOrigins, corsHeaders } from "@/lib/cors";
 
 /**
- * CORS para las apps nativas (ver lib/cors), igual que src/proxy.ts: responde
- * el preflight de un origen permitido y agrega los encabezados a cualquier
- * respuesta, errores incluidos. Aún no se monta: dentro de Next lo hace el
- * proxy. Es para el servidor propio (fases 4 y 5 del plan de migración).
+ * CORS para las apps nativas (ver lib/cors): responde el preflight de un
+ * origen permitido y agrega los encabezados a cualquier respuesta, errores
+ * incluidos.
  */
 export function cors(origins: () => string[] = allowedOrigins) {
   return createMiddleware(async (c, next) => {

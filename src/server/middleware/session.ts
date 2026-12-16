@@ -4,7 +4,7 @@ import { userFromHeaders, type SessionUser } from "@/lib/auth";
 import type { AppEnv } from "../env";
 
 /**
- * Usuario de la sesión de esta petición (cookie de la web o token Bearer),
+ * Usuario de la sesión de esta petición (token Bearer),
  * consultado una sola vez por petición aunque lo pidan varios middlewares.
  */
 export async function currentUser(c: Context<AppEnv>): Promise<SessionUser | null> {
@@ -15,7 +15,7 @@ export async function currentUser(c: Context<AppEnv>): Promise<SessionUser | nul
   return user;
 }
 
-/** Sin sesión válida: 401 en JSON (igual que withUser en lib/api-route) */
+/** Sin sesión válida: 401 en JSON */
 export const requireUser = createMiddleware<AppEnv>(async (c, next) => {
   const user = await currentUser(c);
   if (!user) return c.json({ error: "Unauthorized" }, 401);

@@ -8,7 +8,7 @@ let browserQueryClient: QueryClient | undefined;
 function makeQueryClient() {
   return new QueryClient({
     defaultOptions: {
-      // Los 401 ya mandan a /session-expired; reintentar solo retrasa el error
+      // Un 401 ya manda al login; reintentar solo retrasa el error
       queries: { retry: 1 },
     },
   });

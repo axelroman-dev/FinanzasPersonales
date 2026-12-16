@@ -11,7 +11,7 @@ import {
 import { Download, FileText, Loader2, Paperclip } from "lucide-react";
 import type { AttachmentInfo } from "@/lib/attachment-rules";
 import { apiFetch } from "@/lib/api/client";
-import { downloadUrl, useAttachmentUrl } from "@/hooks/use-attachment-url";
+import { useAttachmentUrl } from "@/hooks/use-attachment-url";
 
 /** Clip con la cantidad de adjuntos; abre un visor con las fotos y los PDF */
 export function AttachmentsViewer({
@@ -121,7 +121,8 @@ function AttachmentCard({
           {a.originalName}
         </span>
         <a
-          href={downloadUrl(url)}
+          href={url}
+          download={a.originalName}
           className="shrink-0 text-muted-foreground hover:text-foreground"
           aria-label={`Descargar ${a.originalName}`}
         >

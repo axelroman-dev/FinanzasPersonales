@@ -7,8 +7,8 @@ export type CredentialsResult =
   | { ok: false; reason: "invalid" | "inactive" };
 
 /**
- * Revisa correo y contraseña. Lo usan el login web (NextAuth) y el de las
- * apps nativas (/api/token), para que las reglas sean las mismas.
+ * Revisa correo y contraseña para el login (/api/token), el mismo para la
+ * web y las apps nativas.
  */
 export async function verifyCredentials(
   email: string,

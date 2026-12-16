@@ -14,9 +14,9 @@ Cada fase es un PR que se puede fusionar y publicar por separado. La app funcion
 
 Actualizar esta sección con cada PR del plan.
 
-- **Hecho:** fase 0, fase 1 y fase 2 completa (grupos 1–7). En `src/app/api` solo quedan `auth/[...nextauth]` (la cookie de la web) y el comodín `[[...route]]`.
-- **Antes de seguir:** probar a mano en el escritorio y en Android, contra un servidor con este cambio, el login, la renovación del token (dejar la app abierta más de 15 minutos o borrar el access token) y el cierre de sesión.
-- **Siguiente:** fase 3 (la web pasa a tokens y se elimina NextAuth).
+- **Hecho:** fases 0 a 3. NextAuth ya no existe: la web usa los mismos tokens que las apps. En `src/app/api` solo queda el comodín `[[...route]]`, y `src/proxy.ts` se borró (CORS y el filtro de sesión ya corren en Hono).
+- **Antes de seguir:** probar a mano en la web el login, la recarga de la página (la sesión sigue), la renovación (más de 15 minutos), el cierre de sesión con dos pestañas abiertas y entrar a una página sin sesión (manda al login y vuelve después). Y repetir el login en el escritorio y en Android, que comparten `token-auth`.
+- **Siguiente:** fase 4 (servidor propio con `@hono/node-server`).
 - **Pendiente sin fase:** los dos hallazgos de la fase 0 que no se corrigieron al migrar (el filtro `to=` de `GET /api/transactions` y las categorías principales con el mismo nombre). Van en un PR propio, con su test de contrato ajustado y anotado aquí.
 - **Cómo se trabaja:** un PR por grupo contra `main`, cada uno con los tests de contrato en verde contra `next dev` y contra el build (`npm run build` + `.next/standalone/server.js`). Los tests de contrato no se cambian para que pasen. Solo se ajustan cuando se corrige a propósito un hallazgo de la fase 0, y eso se anota aquí.
 
@@ -97,6 +97,18 @@ Al cerrar la fase solo queda en `src/app/api` el `[...nextauth]` de la web.
 - Variables de entorno: se mantienen los nombres actuales (`AUTH_SECRET`, `NEXTAUTH_URL` para los enlaces de correo) o se aceptan los viejos como alias. Un servidor existente no debe tener que cambiar su `.env`.
 - **Efecto visible:** las sesiones web abiertas se cierran una vez al actualizar. Hay que anotarlo en la release.
 
+**Hecho.** Cómo quedó:
+
+- `/api/token`, `/api/token/refresh` y `/api/token/revoke` aceptan el encabezado `X-Web-Session: 1` (ver `lib/web-session.ts`). Con él, el refresh token va en la cookie `finanzas_refresh` (`httpOnly`, `SameSite=Strict`, `path=/api/token`, 30 días) y nunca en el cuerpo. Sin él, el contrato de las apps no cambia.
+  - `Secure` solo cuando la petición llega por HTTPS (`X-Forwarded-Proto` o la URL). Si se pusiera siempre, un servidor en la LAN por `http://` no podría guardar la cookie.
+  - El encabezado propio es además la defensa contra CSRF: desde otro origen obliga a un preflight, y CORS no lo permite.
+- Cliente: `token-auth.ts` tiene un modo web (`refreshCookie`). El access token vive en memoria y al cargar la página se pide con la cookie. Las pestañas renuevan de a una (`navigator.locks`), porque el refresh token es de un solo uso y reusarlo anula la sesión. Al cerrar sesión se avisa a las otras pestañas (`BroadcastChannel`).
+- Las redirecciones de `proxy.ts` pasaron al cliente: `AppShell` (contraseña por cambiar y bienvenida, como ya hacía), la sesión perdida manda a `/login?callbackUrl=…`, y el login con una sesión vigente manda a la app. Los recibos se muestran desde un `blob:` también en la web.
+- **Adelantado de la fase 5:** se borró `src/proxy.ts` y se montaron en Hono los middlewares de CORS y del filtro de sesión de la fase 1. El comodín también le entrega OPTIONS a Hono.
+- Se borraron `src/auth.ts`, `api/auth/[...nextauth]`, `session-expired`, `lib/api-route.ts`, `types/next-auth.d.ts`, `next-auth` y `@auth/prisma-adapter`. `lib/auth.ts` ya no importa nada de Next.
+- Las variables no cambian: `NEXTAUTH_SECRET` (o `AUTH_SECRET`) firma los tokens y `NEXTAUTH_URL` arma los enlaces de los correos.
+- **Tests de contrato:** se reemplazaron a propósito los de la cookie de NextAuth por los de la cookie del refresh token. Las rutas `/api/auth/*` ahora responden 401 como cualquier ruta no pública.
+
 ## Fase 4: servidor propio
 
 - `src/server/index.ts` con `@hono/node-server`:
@@ -110,7 +122,7 @@ Al cerrar la fase solo queda en `src/app/api` el `[...nextauth]` de la web.
 
 ## Fase 5: quitar el backend de Next
 
-- Se borran `src/app/api`, `src/proxy.ts`, `src/instrumentation.ts` y el `NextResponse` de `lib/api-route.ts`.
+- Se borran `src/app/api` y `src/instrumentation.ts` (`src/proxy.ts` y `lib/api-route.ts` ya se fueron en la fase 3).
 - `next.config.js`: solo `output: "export"`. Desaparece el modo `standalone` y la diferencia web/nativa (`NEXT_PUBLIC_TARGET`): un solo build.
 - CI: un solo build del frontend, más el build y los tests de contrato del servidor.
 - README: desarrollo, Docker y variables.
