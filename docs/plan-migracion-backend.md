@@ -116,6 +116,39 @@ Al cerrar la fase solo queda en `src/app/api` el `[...nextauth]` de la web.
 - README: desarrollo, Docker y variables.
 - Comprobar que `next` ya no aparezca en ningún import de `src/server` ni de `src/lib`.
 
+## Fase posterior: monorepo
+
+No es parte de la migración del backend: va después de la fase 5, cuando Hono ya corre como servidor aparte. Hacerlo antes de la fase 3 complicaría la migración en curso.
+
+**Estructura:**
+
+```
+apps/
+  api/        Hono + Prisma (lo que hoy es src/server y src/lib)
+  web/        el frontend estático (hoy Next; después SvelteKit)
+  desktop/    Tauri, que empaqueta el build de apps/web
+  mobile/     opcional, Flutter (ver más abajo)
+packages/
+  design-tokens/   la fuente única del diseño
+  api-client/      el cliente de la API generado
+tests/contract/    los tests de contrato, sin cambios
+```
+
+Los proyectos de JS se manejan con workspaces de npm o pnpm. Flutter, si llega, vive en el mismo repo con sus propias herramientas.
+
+**Orden:**
+
+1. **Mover sin cambiar nada:** `src/server` y `src/lib` a `apps/api`, el frontend a `apps/web` y `src-tauri` a `apps/desktop`. Ajustar CI, Docker y release-please. Los tests de contrato y los unitarios deben pasar igual.
+2. **Contrato en OpenAPI:** las rutas de Hono pasan a `@hono/zod-openapi`, que genera la especificación desde los mismos esquemas zod. De ahí sale `packages/api-client`, con el cliente tipado en TS para la web y, si hace falta, en Dart para Flutter.
+3. **Tokens de diseño:** `packages/design-tokens` guarda en un JSON (formato estándar de *design tokens*) los colores, la tipografía, los espacios, los radios y las sombras. Style Dictionary genera desde ahí las variables CSS y la configuración de Tailwind (y un `ThemeData` de Dart si hay Flutter). Junto a los tokens va un **`DESIGN.md`** con las reglas que un JSON no captura: formularios, diálogos o pantallas completas, estados vacíos y de error, textos y tono. Se menciona desde `AGENTS.md`/`CLAUDE.md` para que los agentes lo sigan. Este paso conviene hacerlo antes del rediseño (o como su primer paso), para que el diseño nuevo nazca en los tokens.
+
+**Móvil con Flutter (opcional):**
+
+- Se decide más adelante. Mientras tanto, Android sigue con Tauri (#116), con el mismo código de interfaz que la web y el escritorio.
+- **A favor:** sensación nativa, buen rendimiento, recarga en caliente en el teléfono y un camino más directo a iOS (que igual necesita macOS).
+- **En contra:** cada pantalla, función y arreglo de interfaz se escribe dos veces (Svelte y Dart), y se rehace lo que ya resuelve la app de Tauri (sesión segura, barras del sistema, teclado).
+- Con el monorepo, el cliente OpenAPI y los tokens listos, agregar `apps/mobile` no obliga a reestructurar nada.
+
 ## Riesgos y cómo se cubren
 
 | Riesgo | Cobertura |
@@ -127,7 +160,7 @@ Al cerrar la fase solo queda en `src/app/api` el `[...nextauth]` de la web.
 
 ## Notas sobre el plan completo
 
-- **Orden:** primero el backend (este documento), después el frontend. Al terminar la fase 5, el frontend es solo una carpeta de estáticos que consume la API, y se puede reemplazar sin tocar el servidor.
+- **Orden:** primero el backend (este documento), después el monorepo (fase posterior) y el frontend. Al terminar la fase 5, el frontend es solo una carpeta de estáticos que consume la API, y se puede reemplazar sin tocar el servidor.
 - **Frontend nuevo:** SvelteKit con `adapter-static` y `ssr = false` sobre Vite. Sería el mismo build para la web, el escritorio y Android. Con el HMR de Vite configurable (`TAURI_DEV_HOST`) se resuelve la falta de recarga en caliente en Android.
 - **Rediseño:** se hace junto con el cambio de framework, así no hay que copiar la interfaz actual. Primero un sistema de diseño (colores, tipografía, componentes) y las pantallas principales, pensando en móvil primero. Luego el esqueleto (auth, cliente de API, navegación) y después pantalla por pantalla, con la interfaz actual funcionando hasta lograr paridad.
 - **Tests e2e** (Playwright) de los flujos clave antes de cambiar el frontend, para validar la paridad.
