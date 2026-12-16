@@ -1,0 +1,42 @@
+// Desarrollo: el servidor de Hono (la API, con recarga al guardar) en
+// API_PORT y `next dev` (las páginas) en el puerto de la app, que le pasa /api
+// al de Hono (API_PROXY en next.config.js). Así la web y la API comparten
+// origen, como en producción, y la cookie del refresh token funciona igual.
+//
+//   npm run dev               # http://localhost:3000
+//   PORT=4000 npm run dev     # otro puerto para la app
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import path from "node:path";
+
+const root = path.resolve(import.meta.dirname, "..");
+// Next lee el .env solo; el servidor de Hono no: se carga aquí para los dos
+const envFile = path.join(root, ".env");
+if (existsSync(envFile)) process.loadEnvFile(envFile);
+
+const appPort = process.env.PORT ?? process.env.APP_PORT ?? "3000";
+const apiPort = process.env.API_PORT ?? "3001";
+const bin = (name) => path.join(root, "node_modules/.bin", name);
+
+const children = [
+  spawn(bin("tsx"), ["watch", "--clear-screen=false", "src/server/index.ts"], {
+    cwd: root,
+    stdio: "inherit",
+    env: { ...process.env, PORT: apiPort, LISTEN_HOST: "127.0.0.1", STATIC_DIR: "" },
+  }),
+  spawn(bin("next"), ["dev", "-p", appPort], {
+    cwd: root,
+    stdio: "inherit",
+    env: { ...process.env, API_PROXY: `http://127.0.0.1:${apiPort}` },
+  }),
+];
+
+let exiting = false;
+function stop(code = 0) {
+  if (exiting) return;
+  exiting = true;
+  for (const child of children) child.kill("SIGTERM");
+  process.exitCode = code;
+}
+for (const child of children) child.on("exit", (code) => stop(code ?? 1));
+for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => stop(0));

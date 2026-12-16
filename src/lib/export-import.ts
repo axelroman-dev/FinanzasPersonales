@@ -7,7 +7,7 @@ import { attachmentPath } from "@/lib/backup-file";
 import { encrypt, getAttachmentsKey } from "@/lib/storage/crypto";
 import { newStorageKey } from "@/lib/storage/keys";
 import { getStorage } from "@/lib/storage/storage";
-import { normalizeCategoryIcon } from "@/lib/category-icons";
+import { normalizeCategoryIcon } from "@/lib/category-icon-names";
 import { defaultSubcategoryIcon } from "../../prisma/default-categories";
 import { isSupportedCurrency, type CurrencySettings } from "@/lib/currencies";
 import { isRateProvider, parseManualRates } from "@/lib/rate-providers";

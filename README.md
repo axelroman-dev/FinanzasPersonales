@@ -1,6 +1,6 @@
 # Finanzas Personales
 
-App web para gestionar finanzas personales con **Next.js 14 + PostgreSQL**.
+App web para gestionar finanzas personales: **Next.js** (interfaz), **Hono** (API) y **PostgreSQL**.
 
 ## Características principales
 
@@ -18,10 +18,10 @@ App web para gestionar finanzas personales con **Next.js 14 + PostgreSQL**.
 
 ## Stack
 
-- Next.js 14 (App Router) + TypeScript
+- Next.js (App Router) + TypeScript para la interfaz, compilada como sitio estático
 - PostgreSQL 16 vía Docker
 - Prisma ORM
-- Hono para la API (`src/server`), montado dentro de Next mientras dura la migración
+- Hono para la API y el servidor (`src/server`, con `@hono/node-server`)
 - shadcn/ui + Tailwind CSS (modo oscuro minimalista)
 - React Hook Form + Zod
 - Recharts
@@ -114,7 +114,7 @@ En desarrollo, `npm run db:up` también levanta **Mailpit**, un buzón de prueba
 
 ```bash
 # ── Desarrollo local ──
-npm run dev          # Servidor de desarrollo (Next.js + conecta a DB en Docker)
+npm run dev          # Desarrollo: next dev en :3000 y la API (Hono) en :3001; next dev le pasa /api
 npm run db:up        # Levantar PostgreSQL (docker-compose.dev.yml)
 npm run db:down      # Detener PostgreSQL
 npm run db:reset     # Reset completo (BORRA DATOS)
@@ -330,7 +330,7 @@ gh pr merge --squash --delete-branch
 
 | Workflow | Cuándo corre | Qué hace |
 |---|---|---|
-| `ci.yml` | En cada PR hacia `main` | `check`: `npm ci` → `prisma generate` → `tsc --noEmit` → `npm test` → `next build`. `contract`: Postgres de prueba → `next build` → levanta el servidor → `npm run test:contract` |
+| `ci.yml` | En cada PR hacia `main` | `check`: `npm ci` → `prisma generate` → `tsc --noEmit` → `npm test` → `npm run build` (web y servidor) → `npm run build:native`. `contract`: Postgres de prueba → `npm run build:server` → levanta el servidor → `npm run test:contract` |
 | `release.yml` | Al mergear a `main` | Mantiene el PR de release; al mergear ese PR crea el tag, el GitHub Release y publica la imagen en GitHub Container Registry (y, durante la transición, en Docker Hub) |
 
 ## Versionado
@@ -364,7 +364,7 @@ El proyecto incluye dos archivos compose:
 
 | Archivo | Propósito |
 |---|---|
-| `docker-compose.yml` | **Producción**: app Next.js + PostgreSQL |
+| `docker-compose.yml` | **Producción**: la app (servidor de Hono con la web) + PostgreSQL |
 | `docker-compose.dev.yml` | **Desarrollo**: solo PostgreSQL (la app corre con `npm run dev`) |
 
 #### Producción
@@ -454,8 +454,8 @@ npm run prod:logs
 2. Setea las variables de entorno en tu plataforma
 3. Corre las migraciones: `npx prisma migrate deploy`
 4. Ejecuta el seed una vez: `npx prisma db seed`
-5. Build: `npm run build`
-6. Inicia: `npm run start`
+5. Build: `npm run build` (la web en `.next-web` y el servidor en `dist/server.cjs`)
+6. Inicia: `npm run start` (lee el `.env`; `PORT` y `LISTEN_HOST` eligen dónde escucha). Prisma y sharp quedan fuera del servidor compilado: necesitan los `node_modules` instalados.
 
 ## Licencia
 

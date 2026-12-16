@@ -88,13 +88,14 @@ jobs:
             - name: Migrate test database
               run: npx prisma migrate deploy
 
-            - name: Build
-              run: npm run build
+            # Solo el servidor: los tests de contrato prueban la API
+            - name: Build (servidor)
+              run: npm run build:server
 
             - name: Start server
               run: |
-                  PORT=3100 HOSTNAME=127.0.0.1 \
-                    nohup node --env-file=tests/contract/server.env .next/standalone/server.js \
+                  PORT=3100 LISTEN_HOST=127.0.0.1 \
+                    nohup node --env-file=tests/contract/server.env --enable-source-maps dist/server.cjs \
                     > server.log 2>&1 &
                   for i in $(seq 1 60); do
                       curl -sf http://127.0.0.1:3100/api/public/config > /dev/null && exit 0

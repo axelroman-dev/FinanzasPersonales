@@ -3,7 +3,7 @@ import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getCategoryTree } from "@/lib/categories";
-import { isCategoryIcon } from "@/lib/category-icons";
+import { isCategoryIcon } from "@/lib/category-icon-names";
 import { getCategoryMonthTotals } from "@/lib/queries/categories";
 import type { AppEnv } from "../env";
 import { requireUser } from "../middleware/session";
