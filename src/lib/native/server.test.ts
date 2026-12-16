@@ -32,8 +32,8 @@ describe("parseServerUrl", () => {
 describe("getServerUrl", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  const withSaved = (saved: string | null) =>
-    vi.stubGlobal("window", { localStorage: { getItem: () => saved } });
+  const withSaved = (saved: string | null, href = "tauri://localhost/") =>
+    vi.stubGlobal("window", { localStorage: { getItem: () => saved }, location: new URL(href) });
 
   it("devuelve el guardado", () => {
     withSaved("https://finanzas.example.com");
@@ -43,6 +43,18 @@ describe("getServerUrl", () => {
   it("ignora uno guardado que ya no se acepta", () => {
     withSaved("http://192.168.1.10:3000");
     expect(getServerUrl()).toBeNull();
+  });
+
+  it("sin guardado, la app instalada no sugiere nada", () => {
+    withSaved(null);
+    expect(getServerUrl()).toBeNull();
+    withSaved(null, "http://tauri.localhost/login/");
+    expect(getServerUrl()).toBeNull();
+  });
+
+  it("sin guardado, en `tauri dev` sugiere el servidor de desarrollo que carga la página", () => {
+    withSaved(null, "http://localhost:3000/login/");
+    expect(getServerUrl()).toBe("http://localhost:3000");
   });
 });
 

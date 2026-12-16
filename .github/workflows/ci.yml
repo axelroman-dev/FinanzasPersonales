@@ -34,15 +34,11 @@ jobs:
             - name: Tests
               run: npm test
 
+            # La interfaz es un export estático (la misma para la web y las
+            # apps de Tauri): falla si una página vuelve a depender del
+            # servidor. Más el servidor de Hono.
             - name: Build
               run: npm run build
-              env:
-                  NEXT_TELEMETRY_DISABLED: 1
-
-            # La app nativa (Tauri) es un export estático: falla si una página
-            # vuelve a depender del servidor (cookies, DB, redirect en render)
-            - name: Build (app nativa)
-              run: npm run build:native
               env:
                   NEXT_TELEMETRY_DISABLED: 1
 

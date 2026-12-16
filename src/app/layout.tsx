@@ -3,7 +3,6 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/shared/session-provider";
 import { QueryProvider } from "@/components/shared/query-provider";
-import { IS_NATIVE } from "@/lib/platform";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -17,9 +16,10 @@ export const viewport: Viewport = {
   initialScale: 1,
   // Color de --background: barra del navegador en móvil
   themeColor: "#09090b",
-  // App móvil: la página ocupa toda la pantalla, también bajo la barra de
-  // estado y la de navegación, y deja ese espacio con --safe-* (globals.css)
-  ...(IS_NATIVE && { viewportFit: "cover" as const }),
+  // La página ocupa toda la pantalla, también bajo la barra de estado y la de
+  // navegación (app móvil) o el recorte de la pantalla, y deja ese espacio
+  // con --safe-* (globals.css). El mismo build sirve a la web y a las apps
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

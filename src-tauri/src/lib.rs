@@ -1,5 +1,5 @@
 //! App nativa de Finanzas Personales: muestra el export estático de la web
-//! (ver `npm run build:native`), que habla con el servidor por HTTP con
+//! (`npm run build:web`, el mismo de la web), que habla con el servidor por HTTP con
 //! tokens Bearer. Aquí solo vive lo que el navegador no puede hacer seguro:
 //! guardar la sesión fuera del alcance de la página.
 

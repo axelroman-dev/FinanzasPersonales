@@ -150,7 +150,7 @@ npm run setup        # install + db + migrate + seed
 
 ## App de escritorio y móvil (Tauri)
 
-La app nativa es la misma interfaz, compilada como sitio estático (`npm run build:native`) y empaquetada con [Tauri](https://tauri.app) en `src-tauri/`. No lleva base de datos: habla por HTTP con tu servidor (el de Docker), así que los datos son los mismos que en la web.
+La app nativa es la misma interfaz, el mismo sitio estático que sirve el servidor (`npm run build:web`) y empaquetada con [Tauri](https://tauri.app) en `src-tauri/`. No lleva base de datos: habla por HTTP con tu servidor (el de Docker), así que los datos son los mismos que en la web.
 
 - **Sesión:** tokens (`/api/token`), igual que la web: un access token de 15 minutos y un refresh token de 30 días que se renueva solo. En la web el refresh token va en una cookie httpOnly que solo viaja a `/api/token`; en la app se guarda en el llavero del sistema (Keychain, Credential Manager o Secret Service). En Android, que no tiene llavero para apps, va a un archivo en los datos privados de la app (solo ella lo puede leer) y las copias de seguridad están desactivadas para que no salga del teléfono.
 - **Servidor:** se elige en la pantalla de inicio de sesión (como el servidor propio de Bitwarden) y se puede cambiar con «Cambiar»; al cambiarlo se cierra la sesión del anterior. Antes de guardarlo la app comprueba que ahí haya un servidor de Finanzas Personales que la acepte. Debe usar `https://`: `http://` solo se acepta en `localhost`, para desarrollo (además de que la contraseña viajaría sin cifrar, en macOS y Linux el WebView bloquea `http://` desde la app). Para probar desde otro equipo o el celular, sirve el servidor con HTTPS, por ejemplo con un proxy como Caddy o con Tailscale. `NEXT_PUBLIC_API_URL` al compilar es solo la dirección sugerida.
@@ -159,9 +159,9 @@ La app nativa es la misma interfaz, compilada como sitio estático (`npm run bui
 Requisitos: [Rust](https://rustup.rs) y las [dependencias de sistema de Tauri](https://tauri.app/start/prerequisites/) (en Linux, WebKitGTK 4.1).
 
 ```bash
-# Desarrollo: el servidor normal en :3000 y la app nativa contra él
-CORS_ORIGINS=http://localhost:3200 npm run dev   # en una terminal
-npm run tauri dev                                # en otra (levanta :3200)
+# Desarrollo: levanta `npm run dev` y abre la app sobre http://localhost:3000
+# (con recarga en caliente). Sugiere ese mismo servidor, sin CORS: es el mismo origen
+npm run tauri dev
 
 # Instaladores (el servidor se elige al abrir la app; la variable lo sugiere)
 NEXT_PUBLIC_API_URL=https://finanzas.midominio.com npm run tauri build
@@ -330,7 +330,7 @@ gh pr merge --squash --delete-branch
 
 | Workflow | Cuándo corre | Qué hace |
 |---|---|---|
-| `ci.yml` | En cada PR hacia `main` | `check`: `npm ci` → `prisma generate` → `tsc --noEmit` → `npm test` → `npm run build` (web y servidor) → `npm run build:native`. `contract`: Postgres de prueba → `npm run build:server` → levanta el servidor → `npm run test:contract` |
+| `ci.yml` | En cada PR hacia `main` | `check`: `npm ci` → `prisma generate` → `tsc --noEmit` → `npm test` → `npm run build` (interfaz y servidor). `contract`: Postgres de prueba → `npm run build:server` → levanta el servidor → `npm run test:contract` |
 | `release.yml` | Al mergear a `main` | Mantiene el PR de release; al mergear ese PR crea el tag, el GitHub Release y publica la imagen en GitHub Container Registry (y, durante la transición, en Docker Hub) |
 
 ## Versionado

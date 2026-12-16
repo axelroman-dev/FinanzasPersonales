@@ -14,8 +14,8 @@ Cada fase es un PR que se puede fusionar y publicar por separado. La app funcion
 
 Actualizar esta sección con cada PR del plan.
 
-- **Hecho:** fases 0 a 4. El servidor de la app es el de Hono (`src/server/index.ts`): sirve la API y el export estático de la web. Next solo genera las páginas.
-- **Siguiente:** fase 5 (borrar lo que queda del backend de Next).
+- **Hecho:** la migración del backend (fases 0 a 5). La API y el servidor son Hono (`src/server`); Next solo genera la interfaz, un export estático que es el mismo para la web y las apps de Tauri.
+- **Siguiente:** los pendientes sin fase de abajo y, cuando se decida, la fase posterior (monorepo).
 - **Pendiente sin fase:** los dos hallazgos de la fase 0 que no se corrigieron al migrar (el filtro `to=` de `GET /api/transactions` y las categorías principales con el mismo nombre). Van en un PR propio, con su test de contrato ajustado y anotado aquí.
 - **Cómo se trabaja:** un PR por grupo contra `main`, cada uno con los tests de contrato en verde contra `next dev` y contra el build (`npm run build` + `.next/standalone/server.js`). Los tests de contrato no se cambian para que pasen. Solo se ajustan cuando se corrige a propósito un hallazgo de la fase 0, y eso se anota aquí.
 
@@ -126,7 +126,7 @@ Al cerrar la fase solo queda en `src/app/api` el `[...nextauth]` de la web.
 - Sin un proxy inverso delante no llega `X-Forwarded-For`, y los límites de intentos contaban a todos como el mismo cliente: el servidor lo agrega con la IP de la conexión, como hacía Next. `rate-limit.ts` sigue en memoria (un solo proceso).
 - Build: `npm run build` = `build:web` (`NEXT_OUTPUT=export`, en `.next-web`) + `build:server` (`esbuild`, `dist/server.cjs`; quedan fuera Prisma y sharp, que traen binarios nativos). Para no meter React y los íconos en el servidor, los nombres de los íconos de categoría pasaron a `lib/category-icon-names.ts` (de 5 MB a 1.5 MB).
 - **Docker:** la imagen corre `dist/server.cjs` con la web en `/app/web`. Instala aparte, con las versiones exactas del build, `@prisma/client`, `prisma`, `sharp` y `tsx` (para el `start.sh`). Siguen el puerto 3000, el healthcheck, las variables y el `start.sh` (migraciones y seed).
-- **Desarrollo:** `npm run dev` (`scripts/dev.mjs`) levanta el servidor con `tsx watch` en `:3001` y `next dev` en `:3000`, que le pasa `/api` con un rewrite (`API_PROXY`). La web y la API comparten origen, así que la cookie del refresh funciona igual que en producción. `npx next dev` solo también sirve todavía (con el comodín).
+- **Desarrollo:** `npm run dev` (`scripts/dev.mjs`) levanta el servidor con `tsx watch` en `:3001` y `next dev` en `:3000`, que le pasa `/api` con un rewrite (`API_PROXY`). La web y la API comparten origen, así que la cookie del refresh funciona igual que en producción. 
 - **Tests de contrato:** `npm run test:contract:server` levanta el servidor de Hono con `tsx`, y CI prueba el compilado (`dist/server.cjs`). Se probaron también contra la imagen de Docker. No cambió ningún test.
 
 
@@ -137,6 +137,15 @@ Al cerrar la fase solo queda en `src/app/api` el `[...nextauth]` de la web.
 - CI: un solo build del frontend, más el build y los tests de contrato del servidor.
 - README: desarrollo, Docker y variables.
 - Comprobar que `next` ya no aparezca en ningún import de `src/server` ni de `src/lib`.
+
+**Hecho.** Cómo quedó:
+
+- Se borraron el comodín `src/app/api/[[...route]]` y `src/instrumentation.ts`. En `src/server` y `src/lib` no queda ningún import de `next`.
+- `next.config.js`: siempre `output: "export"` en `.next-web`. En desarrollo (`API_PROXY`) no se exporta porque Next no permite rewrites con el export, y se usa `skipTrailingSlashRedirect` para que `trailingSlash` no le agregue la barra a `/api/...` antes del rewrite.
+- **Un solo build** para la web y las apps: `IS_NATIVE` (fijado al compilar) pasó a `isNative()` / `useIsNative()` en `lib/platform`, que miran `__TAURI_INTERNALS__` al ejecutar. El hook da `false` al prerenderizar y al hidratar, como el HTML del export. Las peticiones que dependen de tener servidor elegido miran `isNative()` directamente para no salir en ese primer render. `viewport-fit=cover` queda siempre (los `--safe-*` valen 0 en un navegador de escritorio).
+- Tauri: `frontendDist` es `.next-web` y `tauri dev` levanta `npm run dev` y carga `http://localhost:3000`, con recarga en caliente y sin CORS (mismo origen). Sin servidor guardado, en ese caso sugiere ese mismo origen. Se quitaron `dev:native` y `build:native`; `android:dev` usa `build:web`.
+- CI: un solo build (`npm run build`: interfaz y servidor) y los tests de contrato contra `dist/server.cjs`. Los tests de contrato también pasan a través del proxy de `npm run dev`.
+
 
 ## Fase posterior: monorepo
 
