@@ -11,6 +11,7 @@ import { me, profile } from "./routes/profile";
 import { publicRoutes } from "./routes/public";
 import { reports } from "./routes/reports";
 import { subscriptions } from "./routes/subscriptions";
+import { token } from "./routes/token";
 import { transactions } from "./routes/transactions";
 import { wishlist } from "./routes/wishlist";
 
@@ -34,6 +35,8 @@ app.route("/import", importRoutes);
 app.route("/me", me);
 app.route("/profile", profile);
 app.route("/subscriptions", subscriptions);
+// Login, renovación y cierre de sesión de las apps nativas: sin sesión
+app.route("/token", token);
 app.route("/transactions", transactions);
 // dashboard, reports y rates
 app.route("/", reports);
