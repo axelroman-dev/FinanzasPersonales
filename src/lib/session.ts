@@ -24,29 +24,6 @@ const SESSION_CHANNEL = "finanzas-session";
 
 let auth: TokenAuth | null = null;
 
-if (typeof window !== "undefined") {
-  if (IS_NATIVE) {
-    const server = () => getServerUrl() ?? "";
-    setApiBase(server);
-    auth = createTokenAuth({ baseUrl: server, storage: keyringStorage(), onSessionLost: toLogin });
-  } else {
-    auth = createTokenAuth({
-      baseUrl: "",
-      storage: memoryStorage(),
-      refreshCookie: true,
-      lock: tabLock satisfies RefreshLock,
-      onSessionLost: toLogin,
-    });
-    // Otra pestaña cerró la sesión: esta también (su access token aún valdría
-    // unos minutos)
-    channel()?.addEventListener("message", (e) => {
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      if (e.data === "logout") window.location.assign(LOGIN_PATH);
-    });
-  }
-  setAuthAdapter(auth);
-}
-
 /**
  * Sesión perdida: al login, y de vuelta a esta página después de entrar.
  * Carga completa a propósito: descarta todo lo guardado de la sesión.
@@ -112,4 +89,28 @@ export async function signOutToLogin(query = ""): Promise<void> {
 export async function changeServer(url: string): Promise<void> {
   if (IS_NATIVE) await auth?.logout();
   saveServerUrl(url);
+}
+
+// Al final del módulo: usa las funciones y variables de arriba
+if (typeof window !== "undefined") {
+  if (IS_NATIVE) {
+    const server = () => getServerUrl() ?? "";
+    setApiBase(server);
+    auth = createTokenAuth({ baseUrl: server, storage: keyringStorage(), onSessionLost: toLogin });
+  } else {
+    auth = createTokenAuth({
+      baseUrl: "",
+      storage: memoryStorage(),
+      refreshCookie: true,
+      lock: tabLock satisfies RefreshLock,
+      onSessionLost: toLogin,
+    });
+    // Otra pestaña cerró la sesión: esta también (su access token aún valdría
+    // unos minutos)
+    channel()?.addEventListener("message", (e) => {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      if (e.data === "logout") window.location.assign(LOGIN_PATH);
+    });
+  }
+  setAuthAdapter(auth);
 }
