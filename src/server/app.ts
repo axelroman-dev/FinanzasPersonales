@@ -6,7 +6,9 @@ import { accounts } from "./routes/accounts";
 import { admin } from "./routes/admin";
 import { attachments } from "./routes/attachments";
 import { categories } from "./routes/categories";
+import { importRoutes } from "./routes/import";
 import { me, profile } from "./routes/profile";
+import { publicRoutes } from "./routes/public";
 import { reports } from "./routes/reports";
 import { subscriptions } from "./routes/subscriptions";
 import { transactions } from "./routes/transactions";
@@ -28,12 +30,15 @@ app.route("/accounts", accounts);
 app.route("/admin", admin);
 app.route("/attachments", attachments);
 app.route("/categories", categories);
+app.route("/import", importRoutes);
 app.route("/me", me);
 app.route("/profile", profile);
 app.route("/subscriptions", subscriptions);
 app.route("/transactions", transactions);
 // dashboard, reports y rates
 app.route("/", reports);
+// public/config, register, password e invite: sin sesión
+app.route("/", publicRoutes);
 app.route("/wishlist", wishlist);
 
 app.notFound((c) => c.json({ error: "No encontrado" }, 404));
