@@ -4,8 +4,8 @@ node_modules
 out
 build
 dist
-public/*
-!public/.gitkeep
+apps/web/public/*
+!apps/web/public/.gitkeep
 .env
 .env.local
 .env.prod

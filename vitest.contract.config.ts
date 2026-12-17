@@ -15,9 +15,6 @@ import path from "node:path";
 process.loadEnvFile(path.resolve(import.meta.dirname, "tests/contract/server.env"));
 
 export default defineConfig({
-  resolve: {
-    alias: { "@": path.resolve(import.meta.dirname, "src") },
-  },
   test: {
     include: ["tests/contract/**/*.test.ts"],
     globalSetup: ["tests/contract/global-setup.ts"],

@@ -1,9 +1,9 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
-import { seedDefaultCategories } from "@/lib/categories";
-import { hashToken } from "@/lib/auth-tokens";
+import { prisma } from "@finanzas/api/lib/db";
+import { seedDefaultCategories } from "@finanzas/api/lib/categories";
+import { hashToken } from "@finanzas/api/lib/auth-tokens";
 import { bearer, get, post, type Session } from "./http";
 
 export { prisma };

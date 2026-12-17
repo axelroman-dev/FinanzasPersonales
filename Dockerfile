@@ -7,9 +7,14 @@ FROM node:24-alpine AS deps
 RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
 
-# Copiar package files y prisma schema (necesario para postinstall de Prisma)
+# Los package.json del monorepo (raíz y workspaces) y el schema de Prisma
+# (necesario para su postinstall)
 COPY package.json package-lock.json* ./
-COPY prisma ./prisma
+COPY apps/api/package.json ./apps/api/
+COPY apps/web/package.json ./apps/web/
+COPY apps/desktop/package.json ./apps/desktop/
+COPY packages/shared/package.json ./packages/shared/
+COPY apps/api/prisma ./apps/api/prisma
 
 # Si tenés package-lock.json usá npm ci (más rápido y reproducible).
 # Si no, caés a npm install automáticamente.
@@ -23,7 +28,8 @@ RUN apk add --no-cache openssl
 WORKDIR /app
 
 # Copiar dependencias instaladas
-COPY --from=deps /app/node_modules ./node_modules
+# Todo lo de deps: node_modules de la raíz y los que npm dejó en cada workspace
+COPY --from=deps /app ./
 COPY . .
 
 # Desactivar telemetría en builds
@@ -33,7 +39,8 @@ ENV NODE_ENV=production
 # Generar cliente Prisma
 RUN npx prisma generate
 
-# Build: export estático de la web (.next-web) y servidor de Hono (dist)
+# Build: export estático de la web (apps/web/.next-web) y servidor de Hono
+# (apps/api/dist)
 RUN npm run build
 
 # Dependencias que el servidor no empaqueta (binarios nativos: Prisma y
@@ -42,7 +49,7 @@ RUN npm run build
 RUN node -e 'const v=(n)=>require("./node_modules/"+n+"/package.json").version; \
   const deps=Object.fromEntries(["@prisma/client","prisma","sharp","tsx"].map((n)=>[n,v(n)])); \
   require("fs").mkdirSync("runtime"); \
-  const pkg=require("./package.json"); \
+  const pkg=require("./apps/api/package.json"); \
   require("fs").writeFileSync("runtime/package.json", JSON.stringify({private:true,dependencies:deps,prisma:pkg.prisma}));'
 
 # ─────────────────────────────────────────────────────────────
@@ -66,17 +73,18 @@ RUN addgroup --system --gid 1001 nodejs && \
 # El cliente de Prisma se genera aquí y queda a nombre de nextjs porque el
 # start.sh lo vuelve a generar al arrancar
 COPY --from=builder --chown=nextjs:nodejs /app/runtime/package.json ./package.json
-COPY --from=builder --chown=nextjs:nodejs /app/prisma/schema.prisma ./prisma/schema.prisma
+COPY --from=builder --chown=nextjs:nodejs /app/apps/api/prisma/schema.prisma ./prisma/schema.prisma
 RUN npm install --omit=dev --no-audit --no-fund --no-package-lock \
     && npx prisma generate \
     && chown -R nextjs:nodejs node_modules/.prisma node_modules/@prisma \
     && npm cache clean --force
 
 # Copiar solo lo necesario desde el builder
-COPY --from=builder --chown=nextjs:nodejs /app/dist ./dist
-COPY --from=builder --chown=nextjs:nodejs /app/.next-web ./web
-COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
-COPY --from=builder --chown=nextjs:nodejs /app/scripts ./scripts
+# El runner tiene la forma de apps/api: dist, prisma y scripts, más la web
+COPY --from=builder --chown=nextjs:nodejs /app/apps/api/dist ./dist
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next-web ./web
+COPY --from=builder --chown=nextjs:nodejs /app/apps/api/prisma ./prisma
+COPY --from=builder --chown=nextjs:nodejs /app/apps/api/scripts ./scripts
 
 # Asegurar permisos en scripts
 RUN chmod +x ./scripts/start.sh

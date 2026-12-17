@@ -5,5 +5,15 @@ import nextTs from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([".next/**", ".next-web/**", "dist/**", "out/**", "build/**", "src-tauri/**", "next-env.d.ts"]),
+  // La app de Next vive en apps/web
+  { settings: { next: { rootDir: "apps/web" } } },
+  globalIgnores([
+    "**/.next/**",
+    "**/.next-web/**",
+    "**/dist/**",
+    "**/out/**",
+    "**/build/**",
+    "apps/desktop/src-tauri/**",
+    "**/next-env.d.ts",
+  ]),
 ]);
