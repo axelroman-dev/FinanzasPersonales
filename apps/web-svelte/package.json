@@ -1,0 +1,40 @@
+{
+  "name": "@finanzas/web-svelte",
+  "version": "0.0.0",
+  "private": true,
+  "description": "La interfaz nueva en SvelteKit (SPA estática para la web y las apps de Tauri), en migración desde apps/web",
+  "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "prepare": "svelte-kit sync || echo ''",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@finanzas/client": "*",
+    "@finanzas/shared": "*",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@internationalized/date": "^3.8.1",
+    "@lucide/svelte": "^1.93.0",
+    "@tanstack/svelte-query": "^6.4.10",
+    "bits-ui": "^2.24.1",
+    "class-variance-authority": "^0.7.1"
+  },
+  "devDependencies": {
+    "@finanzas/api": "*",
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.5.3",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
+    "tailwindcss": "^3.4.15",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4"
+  }
+}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { cn, formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency } from "@finanzas/client/utils";
 import { Badge } from "@/components/ui/badge";
 import {
   Select,

@@ -12,8 +12,10 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 COPY apps/api/package.json ./apps/api/
 COPY apps/web/package.json ./apps/web/
+COPY apps/web-svelte/package.json ./apps/web-svelte/
 COPY apps/desktop/package.json ./apps/desktop/
 COPY packages/shared/package.json ./packages/shared/
+COPY packages/client/package.json ./packages/client/
 COPY apps/api/prisma ./apps/api/prisma
 
 # Si tenés package-lock.json usá npm ci (más rápido y reproducible).

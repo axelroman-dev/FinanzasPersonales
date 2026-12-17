@@ -5,6 +5,8 @@
 //
 //   npm run dev               # http://localhost:3000
 //   PORT=4000 npm run dev     # otro puerto para la app
+//   npm run dev:svelte        # la interfaz nueva (apps/web-svelte, con Vite)
+//                             # en lugar de la de Next, mientras dura la migración
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -17,6 +19,7 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 const appPort = process.env.PORT ?? process.env.APP_PORT ?? "3000";
 const apiPort = process.env.API_PORT ?? "3001";
 const bin = (name) => path.join(root, "node_modules/.bin", name);
+const svelte = process.env.WEB === "svelte";
 
 // Si en el puerto ya corre el servidor de desarrollo de la app (p. ej. un
 // `npm run dev` abierto y ahora `npm run tauri dev`), se reutiliza: este
@@ -42,11 +45,18 @@ function start() {
       stdio: "inherit",
       env: { ...process.env, PORT: apiPort, LISTEN_HOST: "127.0.0.1", STATIC_DIR: "" },
     }),
-    spawn(bin("next"), ["dev", "-p", appPort], {
-      cwd: path.join(root, "apps/web"),
-      stdio: "inherit",
-      env: { ...process.env, API_PROXY: `http://127.0.0.1:${apiPort}` },
-    }),
+    svelte
+      ? // Vite pasa /api al de Hono (server.proxy en apps/web-svelte/vite.config.ts)
+        spawn(bin("vite"), ["dev", "--port", appPort, "--strictPort"], {
+          cwd: path.join(root, "apps/web-svelte"),
+          stdio: "inherit",
+          env: { ...process.env, API_PROXY: `http://127.0.0.1:${apiPort}` },
+        })
+      : spawn(bin("next"), ["dev", "-p", appPort], {
+          cwd: path.join(root, "apps/web"),
+          stdio: "inherit",
+          env: { ...process.env, API_PROXY: `http://127.0.0.1:${apiPort}` },
+        }),
   ];
 
   let exiting = false;

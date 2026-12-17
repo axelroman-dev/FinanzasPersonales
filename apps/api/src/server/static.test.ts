@@ -70,3 +70,41 @@ describe("serveSite", () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe("serveSite con una SPA (sin 404.html)", () => {
+  let spaDir: string;
+  let spa: Hono;
+
+  beforeAll(() => {
+    spaDir = mkdtempSync(path.join(tmpdir(), "finanzas-spa-"));
+    writeFileSync(path.join(spaDir, "index.html"), "<p>app</p>");
+    mkdirSync(path.join(spaDir, "_app", "immutable"), { recursive: true });
+    writeFileSync(path.join(spaDir, "_app", "immutable", "c3d4.js"), "1");
+    spa = new Hono();
+    serveSite(spa, spaDir);
+  });
+
+  afterAll(() => rmSync(spaDir, { recursive: true, force: true }));
+
+  const getSpa = (p: string, method = "GET") => spa.request(`http://localhost${p}`, { method });
+
+  it("cualquier ruta de la app responde index.html, sin caché", async () => {
+    for (const p of ["/", "/accounts/", "/accounts", "/admin/users/?x=1"]) {
+      const res = await getSpa(p);
+      expect(res.status, p).toBe(200);
+      expect(await res.text(), p).toBe("<p>app</p>");
+      expect(res.headers.get("cache-control"), p).toBe("no-cache");
+    }
+  });
+
+  it("lo de /_app/immutable se guarda en caché un año", async () => {
+    const res = await getSpa("/_app/immutable/c3d4.js");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toContain("immutable");
+  });
+
+  it("un archivo que no existe sigue siendo 404, y solo GET y HEAD", async () => {
+    expect((await getSpa("/_app/immutable/no-existe.js")).status).toBe(404);
+    expect((await getSpa("/accounts/", "POST")).status).toBe(404);
+  });
+});

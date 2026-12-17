@@ -3,8 +3,8 @@
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { signInWithPassword } from "@/lib/session";
-import { getRememberedEmail, updateRememberedEmail } from "@/lib/remembered-email";
+import { signInWithPassword } from "@finanzas/client/session";
+import { getRememberedEmail, updateRememberedEmail } from "@finanzas/client/remembered-email";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";

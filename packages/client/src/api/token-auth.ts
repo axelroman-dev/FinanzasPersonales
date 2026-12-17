@@ -1,5 +1,5 @@
-import type { AuthAdapter } from "@/lib/api/client";
-import { timeoutSignal } from "@/lib/api/timeout-signal";
+import type { AuthAdapter } from "@finanzas/client/api/client";
+import { timeoutSignal } from "@finanzas/client/api/timeout-signal";
 import { WEB_SESSION_HEADER } from "@finanzas/shared/web-session";
 
 /**

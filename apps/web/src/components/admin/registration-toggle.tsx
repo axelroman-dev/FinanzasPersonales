@@ -5,7 +5,7 @@ import { useRefreshData } from "@/hooks/use-refresh-data";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 
 export function RegistrationToggle({ initial }: { initial: boolean }) {
   const refreshData = useRefreshData();

@@ -1,6 +1,6 @@
 "use client";
 
-import { formatCurrency, formatShortDate } from "@/lib/utils";
+import { formatCurrency, formatShortDate } from "@finanzas/client/utils";
 import { RatesNotice } from "@/components/shared/rates-notice";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

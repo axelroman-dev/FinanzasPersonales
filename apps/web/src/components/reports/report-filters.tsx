@@ -5,7 +5,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "lucide-react";
 import { useState, useTransition } from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@finanzas/client/utils";
 
 const PRESETS = [
   { label: "Este mes", months: 1 },

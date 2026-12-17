@@ -26,7 +26,7 @@ import { Trash2, Loader2, Pencil } from "lucide-react";
 import { useFormResetKey } from "@/hooks/use-form-reset-key";
 import { useConfirm } from "@/components/shared/confirm-dialog";
 import { currencyLabel } from "@finanzas/shared/currencies";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 
 type AccountFormData = {
   id: string;

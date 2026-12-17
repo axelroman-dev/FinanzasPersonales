@@ -22,8 +22,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { cn, SIDEBAR_COOKIE } from "@/lib/utils";
-import { signOutToLogin } from "@/lib/session";
+import { cn, SIDEBAR_COOKIE } from "@finanzas/client/utils";
+import { signOutToLogin } from "@finanzas/client/session";
 import { useState } from "react";
 import type { UpdateInfo } from "@finanzas/api/lib/update-check";
 

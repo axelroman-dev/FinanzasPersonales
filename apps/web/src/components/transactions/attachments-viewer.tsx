@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Download, FileText, Loader2, Paperclip } from "lucide-react";
 import type { AttachmentInfo } from "@finanzas/shared/attachment-rules";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 import { useAttachmentUrl } from "@/hooks/use-attachment-url";
 
 /** Clip con la cantidad de adjuntos; abre un visor con las fotos y los PDF */

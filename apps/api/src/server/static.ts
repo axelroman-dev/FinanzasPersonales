@@ -4,14 +4,19 @@ import type { Hono } from "hono";
 import { serveStatic } from "@hono/node-server/serve-static";
 
 /**
- * Sirve el export estático de la web (`next build` con `output: "export"`),
- * con las mismas convenciones que `next start`:
+ * Sirve la interfaz compilada. Hay dos formas mientras dura la migración del
+ * frontend:
  *
- * - `trailingSlash`: cada página es `carpeta/index.html`; `/movimientos`
- *   redirige a `/movimientos/` (308, conserva la query).
- * - Lo de `/_next/static` lleva el hash en el nombre: caché de un año. El HTML
- *   no se guarda en caché, para que una versión nueva se vea al recargar.
- * - Lo que no existe responde el `404.html` del export con estado 404.
+ * - El export estático de Next (apps/web), con las convenciones de
+ *   `next start`: cada página es `carpeta/index.html` (`trailingSlash`) y
+ *   `/movimientos` redirige a `/movimientos/` (308, conserva la query). Lo que
+ *   no existe responde su `404.html` con estado 404.
+ * - Una SPA (apps/web-svelte, sin `404.html`): cualquier ruta que no sea un
+ *   archivo responde su `index.html`, y el router del navegador decide.
+ *
+ * Lo de `/_next/static` y `/_app/immutable` lleva el hash en el nombre: caché
+ * de un año. El HTML no se guarda en caché, para que una versión nueva se vea
+ * al recargar.
  *
  * Se registra en la app principal (no como subapp) porque el notFound de una
  * subapp montada con route() no se aplica.
@@ -19,6 +24,8 @@ import { serveStatic } from "@hono/node-server/serve-static";
 export function serveSite(app: Hono, root: string): void {
   const dir = path.resolve(root);
   const notFoundFile = path.join(dir, "404.html");
+  const indexFile = path.join(dir, "index.html");
+  const spa = !existsSync(notFoundFile) && existsSync(indexFile);
   const notFoundHtml = existsSync(notFoundFile) ? readFileSync(notFoundFile, "utf8") : "No encontrado";
 
   app
@@ -39,7 +46,7 @@ export function serveSite(app: Hono, root: string): void {
       serveStatic({
         root: dir,
         onFound: (filePath, c) => {
-          if (c.req.path.startsWith("/_next/static/")) {
+          if (c.req.path.startsWith("/_next/static/") || c.req.path.startsWith("/_app/immutable/")) {
             c.header("Cache-Control", "public, max-age=31536000, immutable");
           } else if (filePath.endsWith(".html")) {
             c.header("Cache-Control", "no-cache");
@@ -47,5 +54,14 @@ export function serveSite(app: Hono, root: string): void {
         },
       })
     )
-    .notFound((c) => c.html(notFoundHtml, 404));
+    .notFound((c) => {
+      // SPA: una ruta de la app (sin extensión) carga index.html; un archivo
+      // que falta sigue siendo 404. Se lee en cada petición: es pequeño y así
+      // un build nuevo se ve sin reiniciar
+      if (spa && ["GET", "HEAD"].includes(c.req.method) && !path.extname(c.req.path)) {
+        c.header("Cache-Control", "no-cache");
+        return c.html(readFileSync(indexFile, "utf8"));
+      }
+      return c.html(notFoundHtml, 404);
+    });
 }

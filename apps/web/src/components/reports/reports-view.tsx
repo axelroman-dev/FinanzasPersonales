@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import type { CategoryTotal } from "@finanzas/api/lib/categories";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency } from "@finanzas/client/utils";
 import { RatesNotice } from "@/components/shared/rates-notice";
 import { Progress } from "@/components/ui/progress";
 import { ChevronRight } from "lucide-react";

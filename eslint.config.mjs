@@ -13,6 +13,7 @@ export default defineConfig([
     "**/dist/**",
     "**/out/**",
     "**/build/**",
+    "**/.svelte-kit/**",
     "apps/desktop/src-tauri/**",
     "**/next-env.d.ts",
   ]),

@@ -22,7 +22,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useAlert, useConfirm } from "@/components/shared/confirm-dialog";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 
 type UserActionsData = {
   id: string;

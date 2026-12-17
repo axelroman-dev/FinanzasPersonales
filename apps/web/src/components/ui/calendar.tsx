@@ -4,7 +4,7 @@ import * as React from "react";
 import { DayPicker } from "react-day-picker";
 import { es } from "react-day-picker/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@finanzas/client/utils";
 
 /** Calendario mensual en español con el estilo de la app */
 export function Calendar({

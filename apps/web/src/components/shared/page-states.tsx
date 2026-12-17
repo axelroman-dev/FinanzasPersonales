@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@finanzas/client/utils";
 
 /**
  * Estados de una página que lee de la API: cargando y error. `width` es el

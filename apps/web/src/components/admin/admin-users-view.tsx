@@ -3,7 +3,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatShortDate } from "@/lib/utils";
+import { formatShortDate } from "@finanzas/client/utils";
 import { UserActions } from "@/components/admin/user-actions";
 import { CreateUserDialog } from "@/components/admin/create-user-dialog";
 import { Plus } from "lucide-react";

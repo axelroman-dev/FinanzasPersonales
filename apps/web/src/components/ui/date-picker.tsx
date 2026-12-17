@@ -8,7 +8,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
+import { cn } from "@finanzas/client/utils";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

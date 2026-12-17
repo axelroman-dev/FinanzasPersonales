@@ -3,15 +3,15 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Sidebar } from "@/components/shared/sidebar";
-import { SIDEBAR_COOKIE } from "@/lib/utils";
+import { SIDEBAR_COOKIE } from "@finanzas/client/utils";
 import { CHANGE_PASSWORD_PATH, WELCOME_PATH } from "@finanzas/shared/routes";
 import { useAvailableUpdate, useMe } from "@/lib/api/queries";
-import { NetworkError } from "@/lib/api/client";
+import { NetworkError } from "@finanzas/client/api/client";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { isNative, useIsNative } from "@/lib/platform";
 import { useServerUrl } from "@/components/shared/server-picker";
-import { getServerUrl } from "@/lib/native/server";
+import { getServerUrl } from "@finanzas/client/native/server";
 
 /**
  * Marco de la app (menú lateral y contenido). Lee el usuario de la API, así

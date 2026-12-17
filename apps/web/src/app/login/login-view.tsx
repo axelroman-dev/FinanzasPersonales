@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { usePublicConfig } from "@/lib/api/queries";
 import { isNative, useIsNative } from "@/lib/platform";
-import { hasSession } from "@/lib/session";
+import { hasSession } from "@finanzas/client/session";
 import { ServerPicker, useServerUrl } from "@/components/shared/server-picker";
 import { LoginForm, safeCallback } from "./login-form";
 

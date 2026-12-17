@@ -4,8 +4,8 @@ import * as React from "react";
 import { History } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
-import { suggestDescriptions } from "@/lib/description-suggestions";
-import { cn } from "@/lib/utils";
+import { suggestDescriptions } from "@finanzas/client/description-suggestions";
+import { cn } from "@finanzas/client/utils";
 
 /**
  * Campo de descripción con sugerencias de las que ya se usaron: al escribir

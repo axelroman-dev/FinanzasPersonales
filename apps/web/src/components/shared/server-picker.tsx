@@ -6,8 +6,8 @@ import { Loader2, Server } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { checkServer, getServerUrl, parseServerUrl } from "@/lib/native/server";
-import { changeServer } from "@/lib/session";
+import { checkServer, getServerUrl, parseServerUrl } from "@finanzas/client/native/server";
+import { changeServer } from "@finanzas/client/session";
 
 /**
  * Elegir el servidor en la app nativa, como el "servidor propio" de

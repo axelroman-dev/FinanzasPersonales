@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
-import { apiFetch } from "@/lib/api/client";
-import { signInWithPassword } from "@/lib/session";
+import { apiFetch } from "@finanzas/client/api/client";
+import { signInWithPassword } from "@finanzas/client/session";
 
 export function ChangePasswordForm({
   isMandatory = false,

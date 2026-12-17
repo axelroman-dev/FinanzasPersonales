@@ -5,7 +5,7 @@
  * compiló con ella, es solo la sugerencia inicial.
  */
 
-import { timeoutSignal } from "@/lib/api/timeout-signal";
+import { timeoutSignal } from "@finanzas/client/api/timeout-signal";
 
 const STORAGE_KEY = "finanzas.server-url";
 

@@ -31,7 +31,7 @@ const nextConfig = {
     : { output: "export", distDir: ".next-web" }),
   // El monorepo: los paquetes del workspace (@finanzas/shared y los tipos de
   // @finanzas/api) son TypeScript sin compilar, fuera de esta carpeta
-  transpilePackages: ["@finanzas/shared", "@finanzas/api"],
+  transpilePackages: ["@finanzas/shared", "@finanzas/client", "@finanzas/api"],
   turbopack: { root: path.join(__dirname, "../..") },
   // Cada página como carpeta/index.html: así la sirven Hono y Tauri
   trailingSlash: true,

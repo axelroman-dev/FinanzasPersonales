@@ -1,0 +1,15 @@
+{
+  "name": "@finanzas/client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Lo que comparten las interfaces sin depender de un framework: cliente de la API, sesión, tokens y utilidades",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@finanzas/shared": "*",
+    "@tauri-apps/api": "^2.13.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.5.4"
+  }
+}

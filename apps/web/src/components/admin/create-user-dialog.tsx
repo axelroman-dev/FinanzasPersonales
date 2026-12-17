@@ -24,7 +24,7 @@ import {
 import { Loader2, Mail } from "lucide-react";
 import { useFormResetKey } from "@/hooks/use-form-reset-key";
 import { useAlert } from "@/components/shared/confirm-dialog";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 
 export function CreateUserDialog({
   children,
