@@ -47,6 +47,11 @@ jobs:
     # migración del backend (docs/plan-migracion-backend.md)
     contract:
         runs-on: ubuntu-latest
+        # Una zona detrás de UTC (como el servidor real): en UTC no se notan
+        # los errores de días locales contra UTC. Vale para el servidor y los
+        # tests, que comparan con la hora local
+        env:
+            TZ: America/Mexico_City
         services:
             postgres:
                 image: postgres:16-alpine

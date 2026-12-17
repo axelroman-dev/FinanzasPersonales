@@ -258,6 +258,7 @@ describe("GET /api/transactions", () => {
     const a = await createAccount(fresh.session, { balance: 0 });
     const b = await createAccount(fresh.session, { balance: 0 });
     await createTransaction(fresh.session, { accountId: a, date: "2026-01-10", description: "enero" });
+    await createTransaction(fresh.session, { accountId: a, date: "2026-01-31", description: "fin de enero" });
     await createTransaction(fresh.session, { accountId: b, date: "2026-02-10", type: "INCOME", description: "febrero" });
     await createTransaction(fresh.session, { accountId: a, date: "2026-02-20", categoryId: cat, description: "con categoría" });
 
@@ -265,14 +266,16 @@ describe("GET /api/transactions", () => {
       (await get(`/api/transactions?${query}`, { session: fresh.session })).body.map((t: { description: string }) => t.description).sort();
 
     expect(await q("from=2026-02-01&to=2026-02-28")).toEqual(["con categoría", "febrero"]);
-    // Sin tocar el último día: hoy `to` se interpreta en UTC y, con el
-    // servidor en una zona detrás de UTC, deja fuera ese día
-    expect(await q("to=2026-01-31")).toEqual(["enero"]);
+    // Los días son locales (como se guardan): el último y el primero cuentan
+    // completos, también con el servidor en una zona detrás de UTC (en CI,
+    // TZ=America/Mexico_City)
+    expect(await q("to=2026-01-31")).toEqual(["enero", "fin de enero"]);
+    expect(await q("from=2026-01-31&to=2026-01-31")).toEqual(["fin de enero"]);
     expect(await q("type=INCOME")).toEqual(["febrero"]);
     expect(await q(`accountId=${b}`)).toEqual(["febrero"]);
     expect(await q(`categoryId=${cat}`)).toEqual(["con categoría"]);
     expect(await q("msi=true")).toEqual([]);
-    expect((await q("msi=false")).length).toBe(3);
+    expect((await q("msi=false")).length).toBe(4);
   });
 
   it("un filtro mal formado → 400", async () => {

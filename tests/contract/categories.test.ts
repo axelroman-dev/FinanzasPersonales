@@ -69,15 +69,31 @@ describe("POST /api/categories", () => {
   it("nombre repetido en el mismo nivel → 409", async () => {
     await post("/api/categories", { name: "Repetida" }, { session: user.session });
     const res = await post("/api/categories", { name: "Repetida" }, { session: user.session });
-    // Las principales tienen parentId null y Postgres no considera iguales
-    // dos NULL en el índice único: hoy una principal sí se puede repetir
-    expect(res.status).toBe(201);
+    // También entre principales (parentId null): el índice único usa
+    // NULLS NOT DISTINCT
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({ error: "Ya existe una categoría con ese nombre" });
 
     const parent = await post("/api/categories", { name: "Padre único" }, { session: user.session });
     await post("/api/categories", { name: "Hija", parentId: parent.body.id }, { session: user.session });
     const dup = await post("/api/categories", { name: "Hija", parentId: parent.body.id }, { session: user.session });
     expect(dup.status).toBe(409);
     expect(dup.body).toEqual({ error: "Ya existe una categoría con ese nombre" });
+  });
+
+  it("renombrar una principal al nombre de otra → 409", async () => {
+    await post("/api/categories", { name: "Ocupada" }, { session: user.session });
+    const other = await post("/api/categories", { name: "Libre" }, { session: user.session });
+    const res = await patch(`/api/categories/${other.body.id}`, { name: "Ocupada" }, { session: user.session });
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({ error: "Ya existe una categoría con ese nombre" });
+  });
+
+  it("otro usuario puede tener una principal con el mismo nombre", async () => {
+    await post("/api/categories", { name: "Compartida" }, { session: user.session });
+    const other = await loggedInUser();
+    const res = await post("/api/categories", { name: "Compartida" }, { session: other.session });
+    expect(res.status).toBe(201);
   });
 
   it("datos inválidos → 400 con details", async () => {

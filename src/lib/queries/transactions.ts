@@ -51,12 +51,11 @@ export async function listTransactions(
   const where: Prisma.TransactionWhereInput = { userId };
   if (filters.from || filters.to) {
     const date: Prisma.DateTimeFilter = {};
-    if (filters.from) date.gte = new Date(filters.from);
-    if (filters.to) {
-      const to = new Date(filters.to);
-      to.setHours(23, 59, 59, 999);
-      date.lte = to;
-    }
+    // Días locales, como se guardan los movimientos ("YYYY-MM-DD" es la
+    // medianoche local): new Date("YYYY-MM-DD") sería UTC y, en una zona
+    // detrás de UTC, correría el rango un día
+    if (filters.from) date.gte = new Date(`${filters.from}T00:00:00`);
+    if (filters.to) date.lte = new Date(`${filters.to}T23:59:59.999`);
     where.date = date;
   }
   if (filters.type === "CARD_PAYMENT") {
