@@ -20,3 +20,5 @@ docker-compose.*.yml
 .dockerignore
 coverage
 data
+test-results
+playwright-report
