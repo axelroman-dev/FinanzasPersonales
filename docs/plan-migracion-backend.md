@@ -15,7 +15,7 @@ Cada fase es un PR que se puede fusionar y publicar por separado. La app funcion
 Actualizar esta sección con cada PR del plan.
 
 - **Hecho:** la migración del backend (fases 0 a 5). La API y el servidor son Hono (`src/server`); Next solo genera la interfaz, un export estático que es el mismo para la web y las apps de Tauri.
-- **Siguiente:** la fase posterior (monorepo), cuando se decida.
+- **Fase posterior en curso:** el monorepo (paso 1 hecho). Después, el frontend en SvelteKit con el mismo diseño; el rediseño va cuando termine esa migración.
 - **Hallazgos de la fase 0, corregidos después de migrar** (con sus tests de contrato ajustados a propósito):
   - El filtro de fechas de `GET /api/transactions` usa días locales (`from` a las 00:00 y `to` a las 23:59:59.999 locales), como se guardan los movimientos. El job de contrato del CI corre con `TZ=America/Mexico_City` para que estos errores se noten.
   - Las categorías principales ya no se pueden repetir (409): el índice único usa `NULLS NOT DISTINCT`. La migración renombra las repetidas que hubiera (`Nombre (2)`…).
@@ -174,6 +174,15 @@ Los proyectos de JS se manejan con workspaces de npm o pnpm. Flutter, si llega, 
 1. **Mover sin cambiar nada:** `src/server` y `src/lib` a `apps/api`, el frontend a `apps/web` y `src-tauri` a `apps/desktop`. Ajustar CI, Docker y release-please. Los tests de contrato y los unitarios deben pasar igual.
 2. **Contrato en OpenAPI:** las rutas de Hono pasan a `@hono/zod-openapi`, que genera la especificación desde los mismos esquemas zod. De ahí sale `packages/api-client`, con el cliente tipado en TS para la web y, si hace falta, en Dart para Flutter.
 3. **Tokens de diseño:** `packages/design-tokens` guarda en un JSON (formato estándar de *design tokens*) los colores, la tipografía, los espacios, los radios y las sombras. Style Dictionary genera desde ahí las variables CSS y la configuración de Tailwind (y un `ThemeData` de Dart si hay Flutter). Junto a los tokens va un **`DESIGN.md`** con las reglas que un JSON no captura: formularios, diálogos o pantallas completas, estados vacíos y de error, textos y tono. Se menciona desde `AGENTS.md`/`CLAUDE.md` para que los agentes lo sigan. Este paso conviene hacerlo antes del rediseño (o como su primer paso), para que el diseño nuevo nazca en los tokens.
+
+**Paso 1, hecho.** Cómo quedó:
+
+- Workspaces de npm: `apps/api` (`@finanzas/api`), `apps/web` (`@finanzas/web`), `apps/desktop` (`@finanzas/desktop`, con `src-tauri` adentro) y `packages/shared` (`@finanzas/shared`). Los tests de contrato y `scripts/dev.mjs` quedan en la raíz, igual que los comandos.
+- `src/lib` se repartió según quién importa cada archivo: lo que solo usa el servidor va a `apps/api/src/lib`, lo que solo usa la interfaz a `apps/web/src/lib` y los 14 que usan los dos a `packages/shared`.
+- **Imports:** la API y lo compartido se importan por nombre de paquete (`@finanzas/api/lib/db`, `@finanzas/shared/currencies`), que resuelve igual desde cualquier workspace (los paquetes exportan `./*` → `./src/*.ts`, sin compilar). Solo la web conserva `@/`. La web importa de `@finanzas/api` únicamente tipos (los DTO), hasta que llegue el cliente OpenAPI del paso 2.
+- Un cambio fuera de lo mecánico: `transaction-form-options` (API) comprobaba su resultado con `satisfies` contra un tipo de la interfaz. Se quitó, porque la API no puede depender de la web; los tests de contrato cubren esa respuesta.
+- La versión de la app sigue en el `package.json` de la raíz (release-please); Next, el build del servidor y Tauri la leen de ahí. `prisma` en el `package.json` de la raíz apunta al schema, así que `npx prisma …` sigue funcionando desde la raíz.
+- Typecheck por workspace (`npm run typecheck`), un solo Vitest y un solo ESLint en la raíz. La imagen de Docker sigue con la misma forma por dentro.
 
 **Móvil con Flutter (opcional):**
 

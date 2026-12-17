@@ -1,6 +1,6 @@
 // Desarrollo: el servidor de Hono (la API, con recarga al guardar) en
-// API_PORT y `next dev` (las páginas) en el puerto de la app, que le pasa /api
-// al de Hono (API_PROXY en next.config.js). Así la web y la API comparten
+// API_PORT y `next dev` (las páginas, apps/web) en el puerto de la app, que le
+// pasa /api al de Hono (API_PROXY en apps/web/next.config.js). Así la web y la API comparten
 // origen, como en producción, y la cookie del refresh token funciona igual.
 //
 //   npm run dev               # http://localhost:3000
@@ -18,25 +18,44 @@ const appPort = process.env.PORT ?? process.env.APP_PORT ?? "3000";
 const apiPort = process.env.API_PORT ?? "3001";
 const bin = (name) => path.join(root, "node_modules/.bin", name);
 
-const children = [
-  spawn(bin("tsx"), ["watch", "--clear-screen=false", "src/server/index.ts"], {
-    cwd: root,
-    stdio: "inherit",
-    env: { ...process.env, PORT: apiPort, LISTEN_HOST: "127.0.0.1", STATIC_DIR: "" },
-  }),
-  spawn(bin("next"), ["dev", "-p", appPort], {
-    cwd: root,
-    stdio: "inherit",
-    env: { ...process.env, API_PROXY: `http://127.0.0.1:${apiPort}` },
-  }),
-];
-
-let exiting = false;
-function stop(code = 0) {
-  if (exiting) return;
-  exiting = true;
-  for (const child of children) child.kill("SIGTERM");
-  process.exitCode = code;
+// Si en el puerto ya corre el servidor de desarrollo de la app (p. ej. un
+// `npm run dev` abierto y ahora `npm run tauri dev`), se reutiliza: este
+// proceso solo espera, para que quien lo lanzó no lo vea terminar
+const running = await fetch(`http://localhost:${appPort}/api/public/config`, {
+  signal: AbortSignal.timeout(2000),
+})
+  .then((res) => res.ok)
+  .catch(() => false);
+if (running) {
+  console.log(`→ El servidor de desarrollo ya corre en http://localhost:${appPort}: se reutiliza`);
+  setInterval(() => {}, 1 << 30);
+  for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => process.exit(0));
+} else {
+  start();
 }
-for (const child of children) child.on("exit", (code) => stop(code ?? 1));
-for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => stop(0));
+
+function start() {
+  const children = [
+    spawn(bin("tsx"), ["watch", "--clear-screen=false", "apps/api/src/server/index.ts"], {
+      // Desde la raíz, como en producción: los adjuntos van a data/uploads
+      cwd: root,
+      stdio: "inherit",
+      env: { ...process.env, PORT: apiPort, LISTEN_HOST: "127.0.0.1", STATIC_DIR: "" },
+    }),
+    spawn(bin("next"), ["dev", "-p", appPort], {
+      cwd: path.join(root, "apps/web"),
+      stdio: "inherit",
+      env: { ...process.env, API_PROXY: `http://127.0.0.1:${apiPort}` },
+    }),
+  ];
+
+  let exiting = false;
+  function stop(code = 0) {
+    if (exiting) return;
+    exiting = true;
+    for (const child of children) child.kill("SIGTERM");
+    process.exitCode = code;
+  }
+  for (const child of children) child.on("exit", (code) => stop(code ?? 1));
+  for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => stop(0));
+}

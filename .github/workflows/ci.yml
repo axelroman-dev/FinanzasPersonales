@@ -29,7 +29,7 @@ jobs:
               run: npx prisma generate
 
             - name: Typecheck
-              run: npx tsc --noEmit
+              run: npm run typecheck
 
             - name: Tests
               run: npm test
@@ -95,7 +95,7 @@ jobs:
             - name: Start server
               run: |
                   PORT=3100 LISTEN_HOST=127.0.0.1 \
-                    nohup node --env-file=tests/contract/server.env --enable-source-maps dist/server.cjs \
+                    nohup node --env-file=tests/contract/server.env --enable-source-maps apps/api/dist/server.cjs \
                     > server.log 2>&1 &
                   for i in $(seq 1 60); do
                       curl -sf http://127.0.0.1:3100/api/public/config > /dev/null && exit 0

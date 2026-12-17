@@ -21,7 +21,7 @@ App web para gestionar finanzas personales: **Next.js** (interfaz), **Hono** (AP
 - Next.js (App Router) + TypeScript para la interfaz, compilada como sitio estático
 - PostgreSQL 16 vía Docker
 - Prisma ORM
-- Hono para la API y el servidor (`src/server`, con `@hono/node-server`)
+- Hono para la API y el servidor (`apps/api`, con `@hono/node-server`)
 - shadcn/ui + Tailwind CSS (modo oscuro minimalista)
 - React Hook Form + Zod
 - Recharts
@@ -119,6 +119,7 @@ npm run db:up        # Levantar PostgreSQL (docker-compose.dev.yml)
 npm run db:down      # Detener PostgreSQL
 npm run db:reset     # Reset completo (BORRA DATOS)
 npm test             # Tests unitarios (Vitest)
+npm run typecheck    # TypeScript de cada workspace
 
 # ── Tests de contrato de la API (tests/contract) ──
 # Base aparte, una sola vez (con npm run db:up):
@@ -150,7 +151,7 @@ npm run setup        # install + db + migrate + seed
 
 ## App de escritorio y móvil (Tauri)
 
-La app nativa es la misma interfaz, el mismo sitio estático que sirve el servidor (`npm run build:web`) y empaquetada con [Tauri](https://tauri.app) en `src-tauri/`. No lleva base de datos: habla por HTTP con tu servidor (el de Docker), así que los datos son los mismos que en la web.
+La app nativa es la misma interfaz, el mismo sitio estático que sirve el servidor (`npm run build:web`) y empaquetada con [Tauri](https://tauri.app) en `apps/desktop/src-tauri/`. No lleva base de datos: habla por HTTP con tu servidor (el de Docker), así que los datos son los mismos que en la web.
 
 - **Sesión:** tokens (`/api/token`), igual que la web: un access token de 15 minutos y un refresh token de 30 días que se renueva solo. En la web el refresh token va en una cookie httpOnly que solo viaja a `/api/token`; en la app se guarda en el llavero del sistema (Keychain, Credential Manager o Secret Service). En Android, que no tiene llavero para apps, va a un archivo en los datos privados de la app (solo ella lo puede leer) y las copias de seguridad están desactivadas para que no salga del teléfono.
 - **Servidor:** se elige en la pantalla de inicio de sesión (como el servidor propio de Bitwarden) y se puede cambiar con «Cambiar»; al cambiarlo se cierra la sesión del anterior. Antes de guardarlo la app comprueba que ahí haya un servidor de Finanzas Personales que la acepte. Debe usar `https://`: `http://` solo se acepta en `localhost`, para desarrollo (además de que la contraseña viajaría sin cifrar, en macOS y Linux el WebView bloquea `http://` desde la app). Para probar desde otro equipo o el celular, sirve el servidor con HTTPS, por ejemplo con un proxy como Caddy o con Tailscale. `NEXT_PUBLIC_API_URL` al compilar es solo la dirección sugerida.
@@ -169,7 +170,7 @@ NEXT_PUBLIC_API_URL=https://finanzas.midominio.com npm run tauri build
 
 ### Android
 
-El proyecto de Android vive en `src-tauri/gen/android` (generado con `tauri android init` y con cambios propios: tema oscuro, barras del sistema, teclado y sin copias de seguridad). iOS necesita macOS y Xcode, así que no se compila desde Linux.
+El proyecto de Android vive en `apps/desktop/src-tauri/gen/android` (generado con `tauri android init` y con cambios propios: tema oscuro, barras del sistema, teclado y sin copias de seguridad). iOS necesita macOS y Xcode, así que no se compila desde Linux.
 
 Requisitos: Android SDK con NDK, un JDK y los targets de Rust para Android (`tauri android init` los instala). Tauri necesita estas variables en el shell:
 
@@ -221,44 +222,26 @@ Hay dos plantillas: `.env.local.example` (desarrollo local) y `.env.prod.example
 
 ## Estructura
 
+Un monorepo con workspaces de npm. Los comandos (`npm run dev`, `build`, `test`…) se corren desde la raíz.
+
 ```
-src/
-├── app/
-│   ├── login/                # Login
-│   ├── register/             # Registro (deshabilitable)
-│   ├── change-password/      # Cambio de contraseña obligatorio
-│   ├── (app)/                # Rutas protegidas (con sidebar)
-│   │   ├── page.tsx          # Dashboard
-│   │   ├── accounts/
-│   │   ├── transactions/
-│   │   ├── subscriptions/
-│   │   ├── categories/
-│   │   ├── reports/
-│   │   ├── profile/
-│   │   └── admin/            # Solo admins
-│   └── api/                  # API routes
-├── components/
-│   ├── ui/                   # Componentes shadcn
-│   ├── dashboard/
-│   ├── accounts/
-│   ├── transactions/
-│   ├── subscriptions/
-│   ├── categories/
-│   ├── reports/
-│   ├── profile/
-│   ├── settings/             # Import / export
-│   ├── admin/
-│   └── shared/               # Sidebar, providers
-├── lib/
-│   ├── db.ts                 # Cliente Prisma
-│   ├── auth.ts               # Usuario de la sesión (token Bearer)
-│   ├── admin.ts              # Config global
-│   ├── balance.ts            # Cálculo del balance real
-│   ├── msi.ts                # Lógica de MSI
-│   ├── categories.ts         # Categorías por defecto
-│   ├── export-import.ts      # Exportar / importar datos
-│   └── utils.ts
-└── server/                   # La API en Hono: rutas y middlewares (CORS, sesión)
+apps/
+├── api/                      # @finanzas/api: la API y el servidor (Hono + Prisma)
+│   ├── src/server/           # Servidor, rutas y middlewares (CORS, sesión)
+│   ├── src/lib/              # Lógica: balance, MSI, suscripciones, correo, adjuntos, export/import…
+│   ├── prisma/               # Schema, migraciones y seed
+│   └── scripts/              # Build del servidor, start.sh de Docker, limpieza de adjuntos
+├── web/                      # @finanzas/web: la interfaz (Next, export estático)
+│   └── src/
+│       ├── app/              # Páginas: login, registro, (app)/ con el menú lateral…
+│       ├── components/       # ui/ (shadcn) y una carpeta por sección
+│       ├── hooks/
+│       └── lib/              # Cliente de la API, sesión, plataforma (web o Tauri)
+└── desktop/                  # @finanzas/desktop: Tauri (escritorio y Android) en src-tauri/
+packages/
+└── shared/                   # @finanzas/shared: lo que usan la API y la web (monedas, filtros, rutas…)
+tests/contract/               # Tests de contrato de la API
+scripts/dev.mjs               # npm run dev: Hono y next dev juntos
 ```
 
 ## Fórmula del balance real
@@ -330,7 +313,7 @@ gh pr merge --squash --delete-branch
 
 | Workflow | Cuándo corre | Qué hace |
 |---|---|---|
-| `ci.yml` | En cada PR hacia `main` | `check`: `npm ci` → `prisma generate` → `tsc --noEmit` → `npm test` → `npm run build` (interfaz y servidor). `contract`: Postgres de prueba → `npm run build:server` → levanta el servidor → `npm run test:contract` |
+| `ci.yml` | En cada PR hacia `main` | `check`: `npm ci` → `prisma generate` → `npm run typecheck` → `npm test` → `npm run build` (interfaz y servidor). `contract`: Postgres de prueba → `npm run build:server` → levanta el servidor → `npm run test:contract` |
 | `release.yml` | Al mergear a `main` | Mantiene el PR de release; al mergear ese PR crea el tag, el GitHub Release y publica la imagen en GitHub Container Registry (y, durante la transición, en Docker Hub) |
 
 ## Versionado
@@ -454,7 +437,7 @@ npm run prod:logs
 2. Setea las variables de entorno en tu plataforma
 3. Corre las migraciones: `npx prisma migrate deploy`
 4. Ejecuta el seed una vez: `npx prisma db seed`
-5. Build: `npm run build` (la web en `.next-web` y el servidor en `dist/server.cjs`)
+5. Build: `npm run build` (la web en `apps/web/.next-web` y el servidor en `apps/api/dist/server.cjs`)
 6. Inicia: `npm run start` (lee el `.env`; `PORT` y `LISTEN_HOST` eligen dónde escucha). Prisma y sharp quedan fuera del servidor compilado: necesitan los `node_modules` instalados.
 
 ## Licencia

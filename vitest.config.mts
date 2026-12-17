@@ -3,9 +3,10 @@ import path from "node:path";
 
 export default defineConfig({
   resolve: {
-    alias: { "@": path.resolve(import.meta.dirname, "src") },
+    // Solo la web usa @/; la API y lo compartido se importan por paquete
+    alias: { "@": path.resolve(import.meta.dirname, "apps/web/src") },
   },
   test: {
-    include: ["src/**/*.test.ts"],
+    include: ["apps/*/src/**/*.test.ts", "packages/*/src/**/*.test.ts"],
   },
 });

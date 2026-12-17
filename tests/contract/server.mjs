@@ -1,4 +1,4 @@
-// Servidor para los tests de contrato: el de Hono (src/server/index.ts) con
+// Servidor para los tests de contrato: el de Hono (apps/api/src/server) con
 // tsx, en el puerto de API_URL (3100) y con el entorno de server.env (lo ya
 // definido en el entorno gana). Solo la API: las páginas no se prueban aquí.
 // En CI se prueba el compilado (dist/server.cjs), ver .github/workflows.
@@ -9,7 +9,7 @@ const root = path.resolve(import.meta.dirname, "../..");
 process.loadEnvFile(path.join(import.meta.dirname, "server.env"));
 
 const port = new URL(process.env.API_URL).port || "3100";
-const child = spawn(path.join(root, "node_modules/.bin/tsx"), ["src/server/index.ts"], {
+const child = spawn(path.join(root, "node_modules/.bin/tsx"), ["apps/api/src/server/index.ts"], {
   cwd: root,
   stdio: "inherit",
   env: { ...process.env, PORT: port, LISTEN_HOST: "127.0.0.1", STATIC_DIR: "" },
