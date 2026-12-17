@@ -1,10 +1,13 @@
-import { createQuery, QueryClient, useQueryClient } from "@tanstack/svelte-query";
+import { createQuery, keepPreviousData, QueryClient, useQueryClient } from "@tanstack/svelte-query";
 import { apiGet } from "@finanzas/client/api/client";
 import type { AccountDTO } from "@finanzas/api/lib/queries/accounts";
 import type { MeDTO } from "@finanzas/api/lib/queries/me";
 import type { ConverterSnapshot } from "@finanzas/shared/converter";
 import type { PublicConfigDTO } from "@finanzas/api/lib/queries/public-config";
 import type { UpdateInfo } from "@finanzas/api/lib/update-check";
+import type { TransactionRowDTO } from "@finanzas/api/lib/queries/transactions";
+import type { TransactionFilters } from "@finanzas/shared/transaction-filters";
+import type { TransactionFormOptions } from "#lib/components/transactions/types.ts";
 
 /**
  * Lecturas de la API con TanStack Query, con las mismas llaves que apps/web
@@ -16,6 +19,8 @@ export const queryKeys = {
   rates: ["rates"] as const,
   publicConfig: ["public-config"] as const,
   adminUpdate: ["admin", "update"] as const,
+  transactionFormOptions: ["transactions", "form-options"] as const,
+  transactions: (filters: TransactionFilters) => ["transactions", "list", filters] as const,
 };
 
 export function makeQueryClient() {
@@ -67,6 +72,28 @@ export function createRates() {
     queryKey: queryKeys.rates,
     queryFn: () => apiGet<ConverterSnapshot>("/api/rates"),
   }));
+}
+
+export function createTransactionFormOptions() {
+  return createQuery(() => ({
+    queryKey: queryKeys.transactionFormOptions,
+    queryFn: () => apiGet<TransactionFormOptions>("/api/transactions/form-options"),
+  }));
+}
+
+export function createTransactions(filters: () => TransactionFilters) {
+  return createQuery(() => {
+    const f = filters();
+    const query = new URLSearchParams(
+      Object.entries(f).filter((e): e is [string, string] => Boolean(e[1]))
+    ).toString();
+    return {
+      queryKey: queryKeys.transactions(f),
+      queryFn: () => apiGet<TransactionRowDTO[]>(`/api/transactions${query ? `?${query}` : ""}`),
+      // Al cambiar un filtro se queda la lista anterior mientras llega la nueva
+      placeholderData: keepPreviousData,
+    };
+  });
 }
 
 /** Después de guardar algo: vuelve a pedir a la API lo que se está mostrando */

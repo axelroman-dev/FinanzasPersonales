@@ -58,8 +58,8 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        // Inter autoalojada (@fontsource-variable/inter, ver +layout.svelte)
-        sans: ["Inter Variable", "Inter", "system-ui", "sans-serif"],
+        // Inter autoalojada (lib/fonts/inter.css, ver +layout.svelte)
+        sans: ["Inter", "system-ui", "sans-serif"],
       },
     },
   },

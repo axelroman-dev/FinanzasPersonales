@@ -1,5 +1,5 @@
 <script lang="ts">
-  import "@fontsource-variable/inter";
+  import "#lib/fonts/inter.css";
   import "../app.css";
   import type { Snippet } from "svelte";
   import { QueryClientProvider } from "@tanstack/svelte-query";
