@@ -15,8 +15,10 @@ Cada fase es un PR que se puede fusionar y publicar por separado. La app funcion
 Actualizar esta sección con cada PR del plan.
 
 - **Hecho:** la migración del backend (fases 0 a 5). La API y el servidor son Hono (`src/server`); Next solo genera la interfaz, un export estático que es el mismo para la web y las apps de Tauri.
-- **Siguiente:** los pendientes sin fase de abajo y, cuando se decida, la fase posterior (monorepo).
-- **Pendiente sin fase:** los dos hallazgos de la fase 0 que no se corrigieron al migrar (el filtro `to=` de `GET /api/transactions` y las categorías principales con el mismo nombre). Van en un PR propio, con su test de contrato ajustado y anotado aquí.
+- **Siguiente:** la fase posterior (monorepo), cuando se decida.
+- **Hallazgos de la fase 0, corregidos después de migrar** (con sus tests de contrato ajustados a propósito):
+  - El filtro de fechas de `GET /api/transactions` usa días locales (`from` a las 00:00 y `to` a las 23:59:59.999 locales), como se guardan los movimientos. El job de contrato del CI corre con `TZ=America/Mexico_City` para que estos errores se noten.
+  - Las categorías principales ya no se pueden repetir (409): el índice único usa `NULLS NOT DISTINCT`. La migración renombra las repetidas que hubiera (`Nombre (2)`…).
 - **Cómo se trabaja:** un PR por grupo contra `main`, cada uno con los tests de contrato en verde contra `next dev` y contra el build (`npm run build` + `.next/standalone/server.js`). Los tests de contrato no se cambian para que pasen. Solo se ajustan cuando se corrige a propósito un hallazgo de la fase 0, y eso se anota aquí.
 
 ## Punto de partida
@@ -48,8 +50,8 @@ La red de seguridad de todo el plan: se escriben contra la API actual y deben se
 **Hecho** en `tests/contract` (`npm run test:contract`, job `contract` de CI). Lo que los tests encontraron en la API actual y que conviene corregir al migrar (los tests lo documentan sin fijarlo):
 
 - Las rutas con `requireUser()`/`requireAdmin()` dentro de un `try/catch` atrapan el `redirect` y responden **500**. Pasa con un usuario normal en las de admin (y **307** a `/` en `admin/mail-test`) y con un usuario desactivado que aún tiene un token válido. Con los middlewares de Hono (fase 1) deben ser 401/403 como en `withUser`/`withAdmin`. **Corregido** al migrar cada grupo; desde el grupo 5 (`admin/*`) los tests exigen 403.
-- El filtro `to=` de `GET /api/transactions` lee la fecha en UTC y luego pone 23:59 en hora local. Con el servidor en una zona detrás de UTC (p. ej. México) deja fuera el último día. En Docker (UTC) no se nota.
-- `POST /api/categories` permite dos principales con el mismo nombre: el índice único no considera iguales dos `parentId` nulos. Entre subcategorías sí responde 409.
+- El filtro `to=` de `GET /api/transactions` lee la fecha en UTC y luego pone 23:59 en hora local. Con el servidor en una zona detrás de UTC (p. ej. México) deja fuera el último día. En Docker (UTC) no se nota. **Corregido después de la fase 5.**
+- `POST /api/categories` permite dos principales con el mismo nombre: el índice único no considera iguales dos `parentId` nulos. Entre subcategorías sí responde 409. **Corregido después de la fase 5.**
 
 ## Fase 1: Hono dentro de Next y el primer recurso
 

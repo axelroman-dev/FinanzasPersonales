@@ -65,6 +65,10 @@ jobs:
             # El resto del entorno viene de tests/contract/server.env
             DATABASE_URL: postgresql://finanzas:finanzas@localhost:5432/finanzas_test?schema=public
             NEXT_TELEMETRY_DISABLED: 1
+            # Una zona detrás de UTC (como el servidor real): en UTC no se
+            # notan los errores de días locales contra UTC. Vale para el
+            # servidor y los tests, que comparan con la hora local
+            TZ: America/Mexico_City
         steps:
             - name: Checkout
               uses: actions/checkout@v7
