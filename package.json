@@ -32,13 +32,15 @@
     "setup": "npm install && npm run db:up && npm run prisma:generate && npm run prisma:migrate && npm run prisma:seed",
     "tauri": "npm run tauri -w @finanzas/desktop --",
     "android:dev": "npm run android:dev -w @finanzas/desktop",
-    "android:build": "npm run android:build -w @finanzas/desktop"
+    "android:build": "npm run android:build -w @finanzas/desktop",
+    "test:e2e": "playwright test"
   },
   "prisma": {
     "schema": "apps/api/prisma/schema.prisma",
     "seed": "tsx apps/api/prisma/seed.ts"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/node": "^22.9.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.4.6",

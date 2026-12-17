@@ -18,3 +18,5 @@ next-env.d.ts
 *.tsbuildinfo
 bun.lock
 /data
+test-results
+playwright-report

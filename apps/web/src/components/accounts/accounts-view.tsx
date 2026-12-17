@@ -127,7 +127,7 @@ export function AccountsView() {
                 const isHighUsage = percent > 80;
 
                 return (
-                  <Card key={acc.id}>
+                  <Card key={acc.id} role="group" aria-label={acc.name}>
                     <CardContent className="p-5 space-y-3">
                       <div className="flex items-start justify-between">
                         <div>

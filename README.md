@@ -128,6 +128,14 @@ npm run typecheck    # TypeScript de cada workspace
 npm run test:contract:server  # Servidor de prueba en :3100 (entorno de tests/contract/server.env)
 npm run test:contract         # Tests HTTP contra ese servidor (API_URL para usar otro)
 
+# ── Tests e2e de la interfaz (tests/e2e, Playwright) ──
+# Base aparte, una sola vez (con npm run db:up):
+#   docker exec finanzas-dev-postgres createdb -U finanzas finanzas_e2e
+#   DATABASE_URL=postgresql://finanzas:finanzas@localhost:5433/finanzas_e2e npx prisma migrate deploy
+#   npx playwright install chromium
+npm run build:web             # La interfaz que se prueba
+npm run test:e2e              # Levanta el servidor en :3200 y corre los tests (E2E_STATIC_DIR para otra interfaz)
+
 # ── Producción (Docker) ──
 npm run prod:up      # Descargar la imagen + levantar (docker-compose.yml)
 npm run prod:down    # Detener stack
@@ -241,6 +249,7 @@ apps/
 packages/
 └── shared/                   # @finanzas/shared: lo que usan la API y la web (monedas, filtros, rutas…)
 tests/contract/               # Tests de contrato de la API
+tests/e2e/                    # Tests e2e de la interfaz (Playwright)
 scripts/dev.mjs               # npm run dev: Hono y next dev juntos
 ```
 
@@ -313,7 +322,7 @@ gh pr merge --squash --delete-branch
 
 | Workflow | Cuándo corre | Qué hace |
 |---|---|---|
-| `ci.yml` | En cada PR hacia `main` | `check`: `npm ci` → `prisma generate` → `npm run typecheck` → `npm test` → `npm run build` (interfaz y servidor). `contract`: Postgres de prueba → `npm run build:server` → levanta el servidor → `npm run test:contract` |
+| `ci.yml` | En cada PR hacia `main` | `check`: `npm ci` → `prisma generate` → `npm run typecheck` → `npm test` → `npm run build` (interfaz y servidor). `contract`: Postgres de prueba → `npm run build:server` → levanta el servidor → `npm run test:contract`. `e2e`: Postgres de prueba → `npm run build:web` → Chromium → `npm run test:e2e` |
 | `release.yml` | Al mergear a `main` | Mantiene el PR de release; al mergear ese PR crea el tag, el GitHub Release y publica la imagen en GitHub Container Registry (y, durante la transición, en Docker Hub) |
 
 ## Versionado

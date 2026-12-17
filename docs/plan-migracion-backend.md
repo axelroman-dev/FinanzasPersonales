@@ -15,7 +15,7 @@ Cada fase es un PR que se puede fusionar y publicar por separado. La app funcion
 Actualizar esta sección con cada PR del plan.
 
 - **Hecho:** la migración del backend (fases 0 a 5). La API y el servidor son Hono (`src/server`); Next solo genera la interfaz, un export estático que es el mismo para la web y las apps de Tauri.
-- **Fase posterior en curso:** el monorepo (paso 1 hecho). Después, el frontend en SvelteKit con el mismo diseño; el rediseño va cuando termine esa migración.
+- **Fase posterior en curso:** el monorepo (paso 1 hecho) y los tests e2e con Playwright sobre la interfaz actual (`tests/e2e`). Después, el frontend en SvelteKit con el mismo diseño; el rediseño va cuando termine esa migración.
 - **Hallazgos de la fase 0, corregidos después de migrar** (con sus tests de contrato ajustados a propósito):
   - El filtro de fechas de `GET /api/transactions` usa días locales (`from` a las 00:00 y `to` a las 23:59:59.999 locales), como se guardan los movimientos. El job de contrato del CI corre con `TZ=America/Mexico_City` para que estos errores se noten.
   - Las categorías principales ya no se pueden repetir (409): el índice único usa `NULLS NOT DISTINCT`. La migración renombra las repetidas que hubiera (`Nombre (2)`…).
@@ -205,5 +205,5 @@ Los proyectos de JS se manejan con workspaces de npm o pnpm. Flutter, si llega, 
 - **Orden:** primero el backend (este documento), después el monorepo (fase posterior) y el frontend. Al terminar la fase 5, el frontend es solo una carpeta de estáticos que consume la API, y se puede reemplazar sin tocar el servidor.
 - **Frontend nuevo:** SvelteKit con `adapter-static` y `ssr = false` sobre Vite. Sería el mismo build para la web, el escritorio y Android. Con el HMR de Vite configurable (`TAURI_DEV_HOST`) se resuelve la falta de recarga en caliente en Android.
 - **Rediseño:** se hace junto con el cambio de framework, así no hay que copiar la interfaz actual. Primero un sistema de diseño (colores, tipografía, componentes) y las pantallas principales, pensando en móvil primero. Luego el esqueleto (auth, cliente de API, navegación) y después pantalla por pantalla, con la interfaz actual funcionando hasta lograr paridad.
-- **Tests e2e** (Playwright) de los flujos clave antes de cambiar el frontend, para validar la paridad.
+- **Tests e2e** (Playwright, en `tests/e2e`) de los flujos clave antes de cambiar el frontend, para validar la paridad: sesión (login, error, recargar, cerrar sesión, recordar el correo), navegación por todas las secciones, cuentas (crear, crédito, editar, eliminar), movimientos (gasto, ingreso, transferencia, editar y eliminar) y categorías. Corren contra el servidor de Hono sirviendo una interfaz compilada (`E2E_STATIC_DIR`), así que los mismos tests prueban la de Next y la de SvelteKit. Buscan por rol y por etiqueta (como un lector de pantalla), no por clases: la interfaz nueva debe conservar esos nombres accesibles.
 - **Lo que no cambia en todo el plan:** Prisma y el esquema, `src/lib`, Tauri (escritorio y Android) y el contrato de la API.
