@@ -37,7 +37,7 @@ export function getAdminPassword(
 }
 
 /**
- * Se llama al arrancar el servidor (src/instrumentation.ts). Crea el admin si
+ * Se llama al arrancar el servidor (src/server/startup.ts). Crea el admin si
  * no existe; si existe, restaura sus datos fijos y sincroniza la contraseña.
  */
 export async function ensureSystemAdmin(password: string): Promise<void> {

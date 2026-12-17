@@ -8,7 +8,7 @@ import {
 } from "@/lib/api/token-auth";
 import { keyringStorage } from "@/lib/native/token-storage";
 import { getServerUrl, saveServerUrl } from "@/lib/native/server";
-import { IS_NATIVE } from "@/lib/platform";
+import { isNative } from "@/lib/platform";
 
 /**
  * Iniciar y cerrar sesión, igual en los dos destinos: tokens Bearer (ver
@@ -77,7 +77,7 @@ export async function hasSession(): Promise<boolean> {
 /** Cierra la sesión y lleva al login; `query` p. ej. "?reset=1" */
 export async function signOutToLogin(query = ""): Promise<void> {
   await auth?.logout();
-  if (!IS_NATIVE) channel()?.postMessage("logout");
+  if (!isNative()) channel()?.postMessage("logout");
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(`${LOGIN_PATH}${query}`);
 }
@@ -87,13 +87,13 @@ export async function signOutToLogin(query = ""): Promise<void> {
  * (sus tokens no valen en el nuevo) y la anula allá si responde.
  */
 export async function changeServer(url: string): Promise<void> {
-  if (IS_NATIVE) await auth?.logout();
+  if (isNative()) await auth?.logout();
   saveServerUrl(url);
 }
 
 // Al final del módulo: usa las funciones y variables de arriba
 if (typeof window !== "undefined") {
-  if (IS_NATIVE) {
+  if (isNative()) {
     const server = () => getServerUrl() ?? "";
     setApiBase(server);
     auth = createTokenAuth({ baseUrl: server, storage: keyringStorage(), onSessionLost: toLogin });

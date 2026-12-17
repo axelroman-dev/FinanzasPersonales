@@ -41,17 +41,29 @@ export function parseServerUrl(input: string): ParsedServer {
   return { ok: true, url: `${url.origin}${url.pathname}`.replace(/\/+$/, "") };
 }
 
-const DEFAULT_SERVER = (() => {
+const ENV_SERVER = (() => {
   const env = process.env.NEXT_PUBLIC_API_URL;
   if (!env) return null;
   const parsed = parseServerUrl(env);
   return parsed.ok ? parsed.url : null;
 })();
 
+/**
+ * El servidor sugerido: NEXT_PUBLIC_API_URL si se compiló con ella y, si no,
+ * en `npm run tauri dev` (la app carga la página de `npm run dev` en
+ * http://localhost:3000) ese mismo origen. Las apps instaladas cargan la
+ * página desde tauri://localhost o http://tauri.localhost: no sugieren nada.
+ */
+function defaultServer(): string | null {
+  if (ENV_SERVER || typeof window === "undefined") return ENV_SERVER;
+  const { protocol, hostname, origin } = window.location;
+  return protocol === "http:" && (hostname === "localhost" || hostname === "127.0.0.1") ? origin : null;
+}
+
 export function getServerUrl(): string | null {
-  if (typeof window === "undefined") return DEFAULT_SERVER;
+  if (typeof window === "undefined") return defaultServer();
   const saved = window.localStorage.getItem(STORAGE_KEY);
-  if (saved === null) return DEFAULT_SERVER;
+  if (saved === null) return defaultServer();
   // Uno guardado que ya no se acepta (p. ej. http:// en la red) no vale, y
   // tampoco se cae al sugerido: los tokens guardados son de ese servidor. El
   // login vuelve a pedirlo y al elegir otro se cierra esa sesión.

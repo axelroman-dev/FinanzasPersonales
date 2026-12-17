@@ -28,9 +28,9 @@
     --ring: 142 76% 36%;
     --radius: 0.5rem;
 
-    /* Zonas que tapan las barras del sistema y los recortes de la pantalla.
-       Solo valen algo en la app móvil (viewport-fit=cover, ver layout.tsx):
-       en la web son 0 y nada cambia. */
+    /* Zonas que tapan las barras del sistema y los recortes de la pantalla
+       (viewport-fit=cover, ver layout.tsx). En la app móvil, las barras; en
+       un navegador de escritorio son 0 y nada cambia. */
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-right: env(safe-area-inset-right, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);

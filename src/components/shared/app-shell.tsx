@@ -9,7 +9,7 @@ import { useAvailableUpdate, useMe } from "@/lib/api/queries";
 import { NetworkError } from "@/lib/api/client";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
-import { IS_NATIVE } from "@/lib/platform";
+import { isNative, useIsNative } from "@/lib/platform";
 import { useServerUrl } from "@/components/shared/server-picker";
 import { getServerUrl } from "@/lib/native/server";
 
@@ -22,8 +22,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   // App nativa sin servidor elegido: primero hay que elegirlo en el login
   const server = useServerUrl();
-  const needsServer = IS_NATIVE && server === null;
-  const me = useMe({ enabled: !needsServer });
+  const native = useIsNative();
+  const needsServer = native && server === null;
+  // La petición mira la plataforma real: al hidratar, native aún es false
+  const me = useMe({ enabled: !needsServer && !(isNative() && server === null) });
   const user = me.data;
   // Solo el admin puede actualizar el servidor
   const update = useAvailableUpdate(user?.role === "ADMIN");
@@ -42,7 +44,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   // Se lee el guardado directamente: al hidratar, useServerUrl aún da null
   useEffect(() => {
-    if (IS_NATIVE && getServerUrl() === null) router.replace("/login");
+    if (isNative() && getServerUrl() === null) router.replace("/login");
   }, [router]);
 
   if (me.error) {
@@ -56,7 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </p>
           )}
           <div className="flex justify-center gap-2">
-            {IS_NATIVE && (
+            {native && (
               <Button variant="outline" onClick={() => router.push("/login")}>
                 Cambiar servidor
               </Button>

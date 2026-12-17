@@ -4,10 +4,10 @@
   "version": "../package.json",
   "identifier": "com.finanzaspersonales.app",
   "build": {
-    "frontendDist": "../.next-native",
-    "devUrl": "http://localhost:3200",
-    "beforeDevCommand": "npm run dev:native",
-    "beforeBuildCommand": "npm run build:native"
+    "frontendDist": "../.next-web",
+    "devUrl": "http://localhost:3000",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build:web"
   },
   "app": {
     "windows": [
