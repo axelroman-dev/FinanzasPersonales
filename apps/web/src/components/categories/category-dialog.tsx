@@ -22,10 +22,10 @@ import {
 } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
 import { useFormResetKey } from "@/hooks/use-form-reset-key";
-import { CATEGORY_KIND_LABEL, type CategoryKind } from "@/lib/category-kind";
+import { CATEGORY_KIND_LABEL, type CategoryKind } from "@finanzas/client/category-kind";
 import { CategoryIcon } from "@/components/shared/category-icon";
 import { IconPicker } from "./icon-picker";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 
 type CatFormData = {
   id: string;

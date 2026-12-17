@@ -22,7 +22,7 @@ import {
   type ManualRates,
   type RateProviderId,
 } from "@finanzas/shared/rate-providers";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 
 function options(codes: readonly string[]) {
   return [

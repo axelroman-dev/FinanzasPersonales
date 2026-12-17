@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { signInWithPassword } from "@/lib/session";
+import { signInWithPassword } from "@finanzas/client/session";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 
 export function AcceptInviteForm({
   token,

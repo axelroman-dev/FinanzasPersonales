@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { CATEGORY_ICON_GROUPS, CATEGORY_ICONS } from "@/lib/category-icons";
-import { cn } from "@/lib/utils";
+import { cn } from "@finanzas/client/utils";
 
 /**
  * Selector de icono de Tabler: un cuadro con scroll con todos los iconos,

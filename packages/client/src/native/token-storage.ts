@@ -1,4 +1,4 @@
-import type { StoredTokens, TokenStorage } from "@/lib/api/token-auth";
+import type { StoredTokens, TokenStorage } from "@finanzas/client/api/token-auth";
 
 /**
  * Tokens en el almacén seguro del sistema (llavero del SO), vía los comandos

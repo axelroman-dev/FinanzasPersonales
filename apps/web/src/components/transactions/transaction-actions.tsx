@@ -27,14 +27,14 @@ import { isCardPayment } from "@finanzas/shared/account-types";
 import { CategorySelect } from "@/components/shared/category-select";
 import { CategoryIcon } from "@/components/shared/category-icon";
 import { AccountSelect, type AccountOption } from "@/components/shared/account-select";
-import { formatCurrency, toDateTimeLocalValue } from "@/lib/utils";
+import { formatCurrency, toDateTimeLocalValue } from "@finanzas/client/utils";
 import { DateTimePicker } from "@/components/ui/date-picker";
 import { useFormResetKey } from "@/hooks/use-form-reset-key";
 import { AttachmentsField, uploadAttachments } from "./attachments-field";
 import { DescriptionInput } from "./description-input";
 import { useAlert, useConfirm } from "@/components/shared/confirm-dialog";
 import type { NewTransactionDefaults } from "@finanzas/shared/transaction-defaults";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 
 type CreditAccount = { id: string; name: string; creditLimit: number | null };
 /** Tipo en el formulario: el pago de tarjeta se guarda como TRANSFER */

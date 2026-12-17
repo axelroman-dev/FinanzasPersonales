@@ -1,0 +1,121 @@
+<script lang="ts">
+  import { goto } from "$app/navigation";
+  import { page } from "$app/state";
+  import { useQueryClient } from "@tanstack/svelte-query";
+  import { hasSession, signInWithPassword } from "@finanzas/client/session";
+  import { getRememberedEmail, updateRememberedEmail } from "@finanzas/client/remembered-email";
+  import AuthShell from "#lib/components/shared/AuthShell.svelte";
+  import Button from "#lib/components/ui/Button.svelte";
+  import Checkbox from "#lib/components/ui/Checkbox.svelte";
+  import Input from "#lib/components/ui/Input.svelte";
+  import Label from "#lib/components/ui/Label.svelte";
+  import { createPublicConfig } from "#lib/queries.ts";
+
+  // TODO(migración): el selector de servidor de las apps nativas (ServerPicker)
+
+  const queryClient = useQueryClient();
+  const config = createPublicConfig();
+
+  const callbackUrl = page.url.searchParams.get("callbackUrl") ?? undefined;
+  const remembered = getRememberedEmail();
+
+  let email = $state(remembered ?? "");
+  let password = $state("");
+  let remember = $state(remembered !== null);
+  let pending = $state(false);
+  let formError = $state<string | null>(null);
+
+  /** Solo rutas de la propia app: callbackUrl viene de la URL */
+  function safeCallback(url: string | undefined): string {
+    return url && url.startsWith("/") && !url.startsWith("//") ? url : "/";
+  }
+
+  // Con una sesión vigente no hay nada que hacer aquí
+  $effect(() => {
+    let cancelled = false;
+    hasSession().then((yes) => {
+      if (yes && !cancelled) goto(safeCallback(callbackUrl), { replace: true });
+    });
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  async function onsubmit(e: SubmitEvent) {
+    e.preventDefault();
+    pending = true;
+    formError = null;
+    const res = await signInWithPassword(email, password);
+    if (!res.ok) {
+      formError = res.error;
+      pending = false;
+      return;
+    }
+    updateRememberedEmail(email, remember);
+    // Nada de lo guardado antes de entrar sirve (p. ej. /api/me en 401)
+    queryClient.clear();
+    await goto(safeCallback(callbackUrl));
+  }
+</script>
+
+<AuthShell subtitle="Inicia sesión">
+  {#if page.url.searchParams.get("reset") === "1"}
+    <div class="mb-4 rounded-md border border-primary/30 bg-primary/10 p-3 text-sm text-primary">
+      Tu contraseña se actualizó. Inicia sesión con la nueva.
+    </div>
+  {/if}
+  <form {onsubmit} class="space-y-4">
+    <div class="space-y-2">
+      <Label for="email">Email</Label>
+      <Input
+        id="email"
+        name="email"
+        type="email"
+        required
+        autocomplete="email"
+        placeholder="tu@email.com"
+        bind:value={email}
+      />
+    </div>
+    <div class="space-y-2">
+      <div class="flex items-baseline justify-between gap-2">
+        <Label for="password">Contraseña</Label>
+        {#if config.data?.canResetPassword}
+          <a href="/forgot-password/" class="text-xs text-primary hover:underline">¿Olvidaste tu contraseña?</a>
+        {/if}
+      </div>
+      <!-- svelte-ignore a11y_autofocus -->
+      <Input
+        id="password"
+        name="password"
+        type="password"
+        required
+        autocomplete="current-password"
+        placeholder="••••••••"
+        autofocus={remembered !== null}
+        bind:value={password}
+      />
+    </div>
+
+    <div class="flex items-center gap-2">
+      <Checkbox id="remember" name="remember" bind:checked={remember} />
+      <Label for="remember" class="text-sm font-normal">Recordar mi correo</Label>
+    </div>
+
+    {#if formError}
+      <div class="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive">
+        {formError}
+      </div>
+    {/if}
+
+    <Button type="submit" disabled={pending} class="w-full">
+      {pending ? "Entrando..." : "Entrar"}
+    </Button>
+
+    {#if config.data?.allowRegistration}
+      <p class="text-center text-sm text-muted-foreground">
+        ¿No tienes cuenta? <a href="/register/" class="text-primary hover:underline">Regístrate</a>
+      </p>
+    {/if}
+  </form>
+</AuthShell>

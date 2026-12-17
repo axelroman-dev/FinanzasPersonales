@@ -1,5 +1,5 @@
 import type { RatesInfo } from "@finanzas/shared/converter";
-import { formatDate } from "@/lib/utils";
+import { formatDate } from "@finanzas/client/utils";
 
 /**
  * Nota bajo los totales cuando hay cuentas en monedas secundarias: de cuándo

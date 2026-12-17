@@ -1,6 +1,6 @@
 import { IconCategory } from "@tabler/icons-react";
 import { CATEGORY_ICONS } from "@/lib/category-icons";
-import { cn } from "@/lib/utils";
+import { cn } from "@finanzas/client/utils";
 
 const FALLBACK_COLOR = "#71717a";
 

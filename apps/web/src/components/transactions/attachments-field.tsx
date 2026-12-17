@@ -11,7 +11,7 @@ import {
   type AttachmentInfo,
 } from "@finanzas/shared/attachment-rules";
 import { useConfirm } from "@/components/shared/confirm-dialog";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 import { useAttachmentUrl } from "@/hooks/use-attachment-url";
 
 const COARSE_POINTER = "(pointer: coarse)";

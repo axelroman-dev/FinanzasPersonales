@@ -4,7 +4,7 @@ import {
   Card,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { formatCurrency, formatTime } from "@/lib/utils";
+import { formatCurrency, formatTime } from "@finanzas/client/utils";
 import { Fragment, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,7 +27,7 @@ import { CategoryIcon } from "@/components/shared/category-icon";
 import { useAlert, useConfirm } from "@/components/shared/confirm-dialog";
 import type { TransactionRowDTO } from "@finanzas/api/lib/queries/transactions";
 import { useRefreshData } from "@/hooks/use-refresh-data";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 
 type Tx = TransactionRowDTO;
 

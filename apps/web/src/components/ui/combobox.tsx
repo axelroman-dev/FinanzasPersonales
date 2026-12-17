@@ -4,7 +4,7 @@ import * as React from "react";
 import { Command } from "cmdk";
 import { Check, ChevronDown, Search } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
+import { cn } from "@finanzas/client/utils";
 
 export type ComboboxOption = {
   value: string;

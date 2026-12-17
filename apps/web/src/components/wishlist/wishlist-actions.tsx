@@ -26,8 +26,8 @@ import { Loader2, Trash2 } from "lucide-react";
 import { useFormResetKey } from "@/hooks/use-form-reset-key";
 import { useConfirm } from "@/components/shared/confirm-dialog";
 import { normalizeUrl } from "@finanzas/shared/wishlist";
-import { formatCurrency } from "@/lib/utils";
-import { apiFetch } from "@/lib/api/client";
+import { formatCurrency } from "@finanzas/client/utils";
+import { apiFetch } from "@finanzas/client/api/client";
 
 export type WishlistFormData = {
   id: string;

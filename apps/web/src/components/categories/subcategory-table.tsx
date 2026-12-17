@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useRefreshData } from "@/hooks/use-refresh-data";
-import { CATEGORY_KIND_LABEL, type CategoryKind } from "@/lib/category-kind";
+import { CATEGORY_KIND_LABEL, type CategoryKind } from "@finanzas/client/category-kind";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,12 +28,12 @@ import {
   EyeOff,
   Eye,
 } from "lucide-react";
-import { cn, formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency } from "@finanzas/client/utils";
 import { Badge } from "@/components/ui/badge";
 import { CategoryDialog } from "./category-dialog";
 import { CategoryIcon } from "@/components/shared/category-icon";
 import { useAlert, useConfirm } from "@/components/shared/confirm-dialog";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 
 export type Subcategory = {
   id: string;

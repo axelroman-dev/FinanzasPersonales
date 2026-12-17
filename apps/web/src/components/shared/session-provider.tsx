@@ -2,7 +2,7 @@
 
 import { ConfirmProvider } from "./confirm-dialog";
 // Conecta la sesión por token (web y apps nativas)
-import "@/lib/session";
+import "@finanzas/client/session";
 
 /**
  * Proveedores de la app. La sesión se lee de /api/me, igual en la web que en

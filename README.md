@@ -115,6 +115,7 @@ En desarrollo, `npm run db:up` también levanta **Mailpit**, un buzón de prueba
 ```bash
 # ── Desarrollo local ──
 npm run dev          # Desarrollo: next dev en :3000 y la API (Hono) en :3001; next dev le pasa /api
+npm run dev:svelte   # Lo mismo con la interfaz nueva (SvelteKit, Vite) en lugar de Next
 npm run db:up        # Levantar PostgreSQL (docker-compose.dev.yml)
 npm run db:down      # Detener PostgreSQL
 npm run db:reset     # Reset completo (BORRA DATOS)
@@ -135,6 +136,7 @@ npm run test:contract         # Tests HTTP contra ese servidor (API_URL para usa
 #   npx playwright install chromium
 npm run build:web             # La interfaz que se prueba
 npm run test:e2e              # Levanta el servidor en :3200 y corre los tests (E2E_STATIC_DIR para otra interfaz)
+npm run build:web-svelte && npm run test:e2e:svelte   # Los de las secciones ya migradas, contra la interfaz nueva
 
 # ── Producción (Docker) ──
 npm run prod:up      # Descargar la imagen + levantar (docker-compose.yml)
@@ -244,13 +246,15 @@ apps/
 │       ├── app/              # Páginas: login, registro, (app)/ con el menú lateral…
 │       ├── components/       # ui/ (shadcn) y una carpeta por sección
 │       ├── hooks/
-│       └── lib/              # Cliente de la API, sesión, plataforma (web o Tauri)
+│       └── lib/              # Consultas (TanStack Query) y plataforma
+├── web-svelte/               # @finanzas/web-svelte: la interfaz nueva (SvelteKit, SPA estática), en migración
 └── desktop/                  # @finanzas/desktop: Tauri (escritorio y Android) en src-tauri/
 packages/
-└── shared/                   # @finanzas/shared: lo que usan la API y la web (monedas, filtros, rutas…)
+├── shared/                   # @finanzas/shared: lo que usan la API y las interfaces (monedas, filtros, rutas…)
+└── client/                   # @finanzas/client: lo que comparten las interfaces sin framework (cliente de la API, sesión, tokens)
 tests/contract/               # Tests de contrato de la API
 tests/e2e/                    # Tests e2e de la interfaz (Playwright)
-scripts/dev.mjs               # npm run dev: Hono y next dev juntos
+scripts/dev.mjs               # npm run dev: Hono y next dev (o Vite) juntos
 ```
 
 ## Fórmula del balance real

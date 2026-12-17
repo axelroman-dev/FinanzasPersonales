@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 
 /** Manda un correo de prueba a la dirección indicada */
 export function MailTest({ defaultTo }: { defaultTo: string }) {

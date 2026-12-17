@@ -10,7 +10,7 @@ import type {
   ImportStrategy,
 } from "@finanzas/api/lib/export-import";
 import { readBackup } from "@finanzas/shared/backup-file";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 
 /**
  * Variante del ImportExportPanel pero para export/import global (solo admin).

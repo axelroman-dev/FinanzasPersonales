@@ -1,14 +1,14 @@
-import { setApiBase, setAuthAdapter } from "@/lib/api/client";
+import { setApiBase, setAuthAdapter } from "@finanzas/client/api/client";
 import {
   createTokenAuth,
   type RefreshLock,
   type StoredTokens,
   type TokenAuth,
   type TokenStorage,
-} from "@/lib/api/token-auth";
-import { keyringStorage } from "@/lib/native/token-storage";
-import { getServerUrl, saveServerUrl } from "@/lib/native/server";
-import { isNative } from "@/lib/platform";
+} from "@finanzas/client/api/token-auth";
+import { keyringStorage } from "@finanzas/client/native/token-storage";
+import { getServerUrl, saveServerUrl } from "@finanzas/client/native/server";
+import { isNative } from "@finanzas/client/platform";
 
 /**
  * Iniciar y cerrar sesión, igual en los dos destinos: tokens Bearer (ver

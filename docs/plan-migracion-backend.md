@@ -15,7 +15,7 @@ Cada fase es un PR que se puede fusionar y publicar por separado. La app funcion
 Actualizar esta sección con cada PR del plan.
 
 - **Hecho:** la migración del backend (fases 0 a 5). La API y el servidor son Hono (`src/server`); Next solo genera la interfaz, un export estático que es el mismo para la web y las apps de Tauri.
-- **Fase posterior en curso:** el monorepo (paso 1 hecho) y los tests e2e con Playwright sobre la interfaz actual (`tests/e2e`). Después, el frontend en SvelteKit con el mismo diseño; el rediseño va cuando termine esa migración.
+- **Fase posterior en curso:** el frontend en SvelteKit con el mismo diseño (`apps/web-svelte`, esqueleto hecho; ver «Migración del frontend»). Ya están el monorepo (paso 1) y los tests e2e con Playwright (`tests/e2e`). El rediseño va cuando termine esta migración.
 - **Hallazgos de la fase 0, corregidos después de migrar** (con sus tests de contrato ajustados a propósito):
   - El filtro de fechas de `GET /api/transactions` usa días locales (`from` a las 00:00 y `to` a las 23:59:59.999 locales), como se guardan los movimientos. El job de contrato del CI corre con `TZ=America/Mexico_City` para que estos errores se noten.
   - Las categorías principales ya no se pueden repetir (409): el índice único usa `NULLS NOT DISTINCT`. La migración renombra las repetidas que hubiera (`Nombre (2)`…).
@@ -190,6 +190,26 @@ Los proyectos de JS se manejan con workspaces de npm o pnpm. Flutter, si llega, 
 - **A favor:** sensación nativa, buen rendimiento, recarga en caliente en el teléfono y un camino más directo a iOS (que igual necesita macOS).
 - **En contra:** cada pantalla, función y arreglo de interfaz se escribe dos veces (Svelte y Dart), y se rehace lo que ya resuelve la app de Tauri (sesión segura, barras del sistema, teclado).
 - Con el monorepo, el cliente OpenAPI y los tokens listos, agregar `apps/mobile` no obliga a reestructurar nada.
+
+## Migración del frontend a SvelteKit
+
+La interfaz nueva vive en `apps/web-svelte` junto a la de Next hasta tener paridad; entonces se cambia y se borra `apps/web`. Se porta con el mismo diseño (las mismas clases de Tailwind y el mismo tema), y el rediseño va después.
+
+**Esqueleto, hecho.** Cómo quedó:
+
+- **SvelteKit 3** (Svelte 5 con runes, Vite 8). En SvelteKit 3 la configuración va en `vite.config.ts` (ya no hay `svelte.config.js`), `$lib` se reemplaza por `#lib` (los `imports` del `package.json`, con la extensión del archivo) y `$app/stores` por `$app/state`. Pide TypeScript 6, que se instala solo en ese workspace: el resto del repo sigue con 5.9.
+- **SPA estática:** `ssr = false` y `trailingSlash = "always"` en el layout raíz, y `adapter-static` con `fallback: "index.html"`. El servidor de Hono sirve `index.html` para cualquier ruta que no sea un archivo cuando la carpeta no trae `404.html` (así distingue la SPA del export de Next), y guarda en caché un año lo de `/_app/immutable`.
+- **`packages/client` (`@finanzas/client`):** lo que no depende de React salió de `apps/web/src/lib` para que lo usen las dos interfaces: el cliente de la API, la sesión con tokens, el servidor y el llavero de las apps nativas, el correo recordado, las sugerencias de descripción y las utilidades.
+- **Componentes:** bits-ui (los equivalentes de Radix: diálogo, casilla, tooltip), `@lucide/svelte` y TanStack Query para Svelte, con las mismas llaves de consulta que la web. Inter se incluye con `@fontsource-variable/inter`.
+- **Hecho:** el login, el marco de la app (la barra lateral con el menú del móvil, el modo colapsado y la confirmación al cerrar sesión) y la protección de las páginas. Las secciones muestran solo su título por ahora.
+- **Desarrollo:** `npm run dev:svelte` levanta Vite en lugar de `next dev`, con `/api` hacia Hono.
+- **Paridad:** `npm run test:e2e:svelte` corre contra la interfaz nueva los tests e2e de las secciones ya migradas (hoy `auth` y `navigation`), también en el CI. Cada sección que se porte agrega su archivo a esa lista.
+
+**Pendiente, sección por sección:** dashboard, movimientos, cuentas, suscripciones, wishlist, categorías, reportes, perfil, administración, y las páginas sin sesión (registro, invitación, recuperar y cambiar la contraseña, bienvenida). Además:
+
+- En las apps nativas: el selector de servidor del login y el envío al login sin servidor elegido (marcados con `TODO(migración)`).
+- Las reglas de teclado de los campos numéricos de `apps/web` (`components/ui/input.tsx`).
+- Al terminar: Tauri apunta a `apps/web-svelte/build`, el Dockerfile copia esa carpeta, `npm run dev` usa Vite, `NEXT_PUBLIC_API_URL` cambia de nombre y se borran `apps/web`, Next y su configuración de ESLint (con `eslint-plugin-svelte` en su lugar).
 
 ## Riesgos y cómo se cubren
 

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRefreshData } from "@/hooks/use-refresh-data";
-import { signOutToLogin } from "@/lib/session";
+import { signOutToLogin } from "@finanzas/client/session";
 import {
   Dialog,
   DialogContent,
@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Eraser, Loader2, Trash2 } from "lucide-react";
 import { CLEAR_CONFIRMATION, DELETE_CONFIRMATION } from "@finanzas/shared/danger-zone";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 
 export function DangerZone({ canDelete }: { canDelete: boolean }) {
   const refreshData = useRefreshData();

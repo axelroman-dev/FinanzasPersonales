@@ -3,7 +3,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RegistrationToggle } from "@/components/admin/registration-toggle";
 import { GlobalImportExportPanel } from "@/components/settings/global-import-export-panel";
-import { formatDate } from "@/lib/utils";
+import { formatDate } from "@finanzas/client/utils";
 import { MailTest } from "@/components/admin/mail-test";
 import { Badge } from "@/components/ui/badge";
 import { useAdminSettings } from "@/lib/api/queries";

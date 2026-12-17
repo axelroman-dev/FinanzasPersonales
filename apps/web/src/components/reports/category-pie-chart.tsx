@@ -1,7 +1,7 @@
 "use client";
 
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency } from "@finanzas/client/utils";
 
 type Slice = { id: string; name: string; color: string | null; total: number };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Combobox } from "@/components/ui/combobox";
-import { cn, formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency } from "@finanzas/client/utils";
 import {
   ACCOUNT_TYPE_LABEL,
   ACCOUNT_TYPE_ORDER,

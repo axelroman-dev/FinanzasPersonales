@@ -42,6 +42,10 @@ jobs:
               env:
                   NEXT_TELEMETRY_DISABLED: 1
 
+            # La interfaz nueva en SvelteKit (apps/web-svelte), en migración
+            - name: Build (web-svelte)
+              run: npm run build:web-svelte
+
     # Tests de contrato de la API (tests/contract): peticiones HTTP al servidor
     # compilado, con su propia base de datos. Son la red de seguridad de la
     # migración del backend (docs/plan-migracion-backend.md)
@@ -163,6 +167,14 @@ jobs:
             # Playwright levanta el servidor (tests/e2e/server.mjs)
             - name: E2E tests
               run: npm run test:e2e
+
+            # Los mismos tests contra la interfaz nueva, solo los de las
+            # secciones ya migradas (la lista está en test:e2e:svelte)
+            - name: Build (web-svelte)
+              run: npm run build:web-svelte
+
+            - name: E2E tests (web-svelte)
+              run: npm run test:e2e:svelte
 
             - name: Playwright report
               if: failure()

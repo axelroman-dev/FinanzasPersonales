@@ -30,7 +30,7 @@ import {
 import { useFormResetKey } from "@/hooks/use-form-reset-key";
 import { useConfirm } from "@/components/shared/confirm-dialog";
 import { AccountSelect, type AccountOption } from "@/components/shared/account-select";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@finanzas/client/api/client";
 
 type SubFormData = {
   id: string;
