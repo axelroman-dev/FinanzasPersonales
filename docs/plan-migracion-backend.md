@@ -203,12 +203,16 @@ La interfaz nueva vive en `apps/web-svelte` junto a la de Next hasta tener parid
 - **Componentes:** bits-ui (los equivalentes de Radix: diálogo, casilla, tooltip), `@lucide/svelte` y TanStack Query para Svelte, con las mismas llaves de consulta que la web. Inter se incluye con `@fontsource-variable/inter`.
 - **Hecho:** el login, el marco de la app (la barra lateral con el menú del móvil, el modo colapsado y la confirmación al cerrar sesión) y la protección de las páginas. Las secciones muestran solo su título por ahora.
 - **Desarrollo:** `npm run dev:svelte` levanta Vite en lugar de `next dev`, con `/api` hacia Hono.
-- **Paridad:** `npm run test:e2e:svelte` corre contra la interfaz nueva los tests e2e de las secciones ya migradas (hoy `auth` y `navigation`), también en el CI. Cada sección que se porte agrega su archivo a esa lista.
+- **Paridad:** `npm run test:e2e:svelte` corre contra la interfaz nueva los tests e2e de las secciones ya migradas, también en el CI. Cada sección que se porte agrega su archivo a esa lista.
+- **TanStack Query para Svelte** avisa por defecto solo de las propiedades que ya se leyeron. Una plantilla que corta antes (`!me.data || !accounts.data`) nunca lee las demás, y si esa respuesta llega primero la página se queda cargando. Por eso el cliente usa `notifyOnChangeProps: "all"`.
 
-**Pendiente, sección por sección:** dashboard, movimientos, cuentas, suscripciones, wishlist, categorías, reportes, perfil, administración, y las páginas sin sesión (registro, invitación, recuperar y cambiar la contraseña, bienvenida). Además:
+**Secciones portadas:**
+
+- **Cuentas:** el listado por tipo con subtotales, la tarjeta de crédito (disponible, % usado, corte y pago), crear, editar y eliminar escribiendo el nombre. Trajo el diálogo de confirmación global (`confirm()` de `#lib/confirm.svelte.ts`), el selector, la tarjeta, la insignia, la barra de progreso y las reglas de los campos numéricos (ahora en `@finanzas/client/number-input`, compartidas). Falta el botón «Pagar tarjeta», que llega con el formulario de movimientos.
+
+**Pendiente, sección por sección:** dashboard, movimientos (y con él, «Pagar tarjeta» en cuentas), suscripciones, wishlist, categorías, reportes, perfil, administración, y las páginas sin sesión (registro, invitación, recuperar y cambiar la contraseña, bienvenida). Además:
 
 - En las apps nativas: el selector de servidor del login y el envío al login sin servidor elegido (marcados con `TODO(migración)`).
-- Las reglas de teclado de los campos numéricos de `apps/web` (`components/ui/input.tsx`).
 - Al terminar: Tauri apunta a `apps/web-svelte/build`, el Dockerfile copia esa carpeta, `npm run dev` usa Vite, `NEXT_PUBLIC_API_URL` cambia de nombre y se borran `apps/web`, Next y su configuración de ESLint (con `eslint-plugin-svelte` en su lugar).
 
 ## Riesgos y cómo se cubren
