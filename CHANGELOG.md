@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.27.0](https://github.com/axelroman-dev/FinanzasPersonales/compare/v0.26.0...v0.27.0) (2026-12-18)
+
+
+### Nuevas funciones
+
+* **auth:** la web usa tokens y se elimina NextAuth (fase 3) ([#130](https://github.com/axelroman-dev/FinanzasPersonales/issues/130)) ([6255a5f](https://github.com/axelroman-dev/FinanzasPersonales/commit/6255a5f90539bab15e737e47a5335f461ac8d4e3))
+* **server:** servidor propio con Hono (fase 4) ([#132](https://github.com/axelroman-dev/FinanzasPersonales/issues/132)) ([cba3c42](https://github.com/axelroman-dev/FinanzasPersonales/commit/cba3c421cfdecb2153c782291e4b6bd8db515d13))
+* usar la interfaz de SvelteKit y borrar Next ([#148](https://github.com/axelroman-dev/FinanzasPersonales/issues/148)) ([5355b05](https://github.com/axelroman-dev/FinanzasPersonales/commit/5355b056d288c0ab95d0aaa519bba152fdac777c))
+* **web-svelte:** dashboard ([#140](https://github.com/axelroman-dev/FinanzasPersonales/issues/140)) ([f58cf83](https://github.com/axelroman-dev/FinanzasPersonales/commit/f58cf83c2ad9524ea62f86a211a08af6ceb984c7))
+* **web-svelte:** esqueleto de la interfaz en SvelteKit ([#137](https://github.com/axelroman-dev/FinanzasPersonales/issues/137)) ([2bef1ec](https://github.com/axelroman-dev/FinanzasPersonales/commit/2bef1ecc9c62645d251e818edf022a8d590bfb42))
+* **web-svelte:** páginas sin sesión ([#147](https://github.com/axelroman-dev/FinanzasPersonales/issues/147)) ([7878817](https://github.com/axelroman-dev/FinanzasPersonales/commit/7878817fa83935f13ba9beb3a33c8247930cd541))
+* **web-svelte:** sección de administración ([#146](https://github.com/axelroman-dev/FinanzasPersonales/issues/146)) ([925803b](https://github.com/axelroman-dev/FinanzasPersonales/commit/925803bbab34eecec68d5e268e3b51bd36d9e3d7))
+* **web-svelte:** sección de categorías ([#143](https://github.com/axelroman-dev/FinanzasPersonales/issues/143)) ([006c148](https://github.com/axelroman-dev/FinanzasPersonales/commit/006c148f6364ee7dc9a3051d9cb1fd623abb0bf6))
+* **web-svelte:** sección de cuentas ([#138](https://github.com/axelroman-dev/FinanzasPersonales/issues/138)) ([98b52a3](https://github.com/axelroman-dev/FinanzasPersonales/commit/98b52a3df1447713244d8ce22471c0364b110f3d))
+* **web-svelte:** sección de movimientos ([#139](https://github.com/axelroman-dev/FinanzasPersonales/issues/139)) ([5254bc6](https://github.com/axelroman-dev/FinanzasPersonales/commit/5254bc67e754eeb33b2cd53d7d7f3ecfa12d602a))
+* **web-svelte:** sección de perfil ([#145](https://github.com/axelroman-dev/FinanzasPersonales/issues/145)) ([adf30da](https://github.com/axelroman-dev/FinanzasPersonales/commit/adf30da734275ff9e573f41c2a66c618c1aa0ebf))
+* **web-svelte:** sección de reportes ([#144](https://github.com/axelroman-dev/FinanzasPersonales/issues/144)) ([5e4f3a5](https://github.com/axelroman-dev/FinanzasPersonales/commit/5e4f3a5853a324071e54b92976c011185d7a4233))
+* **web-svelte:** sección de suscripciones ([#141](https://github.com/axelroman-dev/FinanzasPersonales/issues/141)) ([bf851a9](https://github.com/axelroman-dev/FinanzasPersonales/commit/bf851a98ae612af37635dd02f960abb9e8e2e3e0))
+* **web-svelte:** sección de wishlist ([#142](https://github.com/axelroman-dev/FinanzasPersonales/issues/142)) ([b334858](https://github.com/axelroman-dev/FinanzasPersonales/commit/b334858e12698aa7dccb99bfadcf900c0dc66ff2))
+
+
+### Correcciones
+
+* filtro de fechas en días locales y categorías principales sin repetir ([#134](https://github.com/axelroman-dev/FinanzasPersonales/issues/134)) ([3279789](https://github.com/axelroman-dev/FinanzasPersonales/commit/3279789191f906fce727986e980d87d03d2c3676))
+
 ## [0.26.0](https://github.com/axelroman-dev/FinanzasPersonales/compare/v0.25.0...v0.26.0) (2026-12-15)
 
 
