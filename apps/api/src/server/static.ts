@@ -4,7 +4,7 @@ import type { Hono } from "hono";
 import { serveStatic } from "@hono/node-server/serve-static";
 
 /**
- * Sirve la interfaz compilada (apps/web-svelte/build), una SPA: cualquier
+ * Sirve la interfaz compilada (apps/web/build), una SPA: cualquier
  * ruta que no sea un archivo responde su `index.html` y el router del
  * navegador decide. Un archivo que falta sigue siendo 404.
  *

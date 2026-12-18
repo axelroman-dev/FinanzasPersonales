@@ -225,6 +225,7 @@ La interfaz nueva vivió en `apps/web-svelte` junto a la de Next hasta tener par
 - Tauri empaqueta `apps/web-svelte/build`, el Dockerfile copia esa carpeta, `npm run dev` levanta Vite y `npm run build:web` compila SvelteKit. El servidor de Hono solo sirve la SPA (ya no las convenciones del export de Next).
 - `NEXT_PUBLIC_API_URL` pasó a `APP_SERVER_URL` y `NEXT_PUBLIC_APP_VERSION` a `APP_VERSION`.
 - Se borraron `apps/web`, Next y `eslint-config-next`. ESLint usa `typescript-eslint` y `eslint-plugin-svelte`, y el CI lo corre.
+- Después, `apps/web-svelte` pasó a llamarse `apps/web` (`@finanzas/web`), y `NEXTAUTH_SECRET` y `NEXTAUTH_URL` pasaron a `AUTH_SECRET` y `APP_URL` (`apps/api/src/lib/env.ts`). Los nombres viejos siguen funcionando, con un aviso al arrancar.
 
 ## Riesgos y cómo se cubren
 

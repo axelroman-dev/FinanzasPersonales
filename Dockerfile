@@ -11,7 +11,7 @@ WORKDIR /app
 # (necesario para su postinstall)
 COPY package.json package-lock.json* ./
 COPY apps/api/package.json ./apps/api/
-COPY apps/web-svelte/package.json ./apps/web-svelte/
+COPY apps/web/package.json ./apps/web/
 COPY apps/desktop/package.json ./apps/desktop/
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/client/package.json ./packages/client/
@@ -38,7 +38,7 @@ ENV NODE_ENV=production
 # Generar cliente Prisma
 RUN npx prisma generate
 
-# Build: la interfaz (apps/web-svelte/build) y el servidor de Hono
+# Build: la interfaz (apps/web/build) y el servidor de Hono
 # (apps/api/dist)
 RUN npm run build
 
@@ -80,7 +80,7 @@ RUN npm install --omit=dev --no-audit --no-fund --no-package-lock \
 # Copiar solo lo necesario desde el builder
 # El runner tiene la forma de apps/api: dist, prisma y scripts, más la web
 COPY --from=builder --chown=nextjs:nodejs /app/apps/api/dist ./dist
-COPY --from=builder --chown=nextjs:nodejs /app/apps/web-svelte/build ./web
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/build ./web
 COPY --from=builder --chown=nextjs:nodejs /app/apps/api/prisma ./prisma
 COPY --from=builder --chown=nextjs:nodejs /app/apps/api/scripts ./scripts
 

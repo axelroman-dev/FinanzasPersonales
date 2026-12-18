@@ -1,5 +1,6 @@
 import { createHmac, randomInt, timingSafeEqual } from "crypto";
 import bcrypt from "bcryptjs";
+import { authSecret } from "@finanzas/api/lib/env";
 import { prisma } from "@finanzas/api/lib/db";
 import { seedDefaultCategories } from "@finanzas/api/lib/categories";
 import { sendMail } from "@finanzas/api/lib/mail/send";
@@ -23,11 +24,11 @@ export function generateCode(): string {
 }
 
 /**
- * Huella del código ligada al correo y firmada con NEXTAUTH_SECRET: con un
+ * Huella del código ligada al correo y firmada con AUTH_SECRET: con un
  * millón de códigos posibles, un SHA-256 simple se adivinaría probando todos
  */
 export function hashCode(email: string, code: string): string {
-  return createHmac("sha256", process.env.NEXTAUTH_SECRET ?? "")
+  return createHmac("sha256", authSecret() ?? "")
     .update(`${email}:${code}`)
     .digest("hex");
 }

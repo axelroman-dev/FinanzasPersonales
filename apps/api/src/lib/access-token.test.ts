@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ACCESS_TOKEN_TTL_S, bearerToken, signAccessToken, verifyAccessToken } from "./access-token";
 
-const env = { NEXTAUTH_SECRET: "secreto-de-prueba-con-largo-suficiente" };
+const env = { AUTH_SECRET: "secreto-de-prueba-con-largo-suficiente" };
 const claims = {
   userId: "u1",
   role: "USER" as const,
@@ -26,7 +26,7 @@ describe("access token", () => {
   it("rechaza tokens firmados con otro secreto o alterados", async () => {
     const now = Date.now();
     const token = await signAccessToken(claims, now, env);
-    expect(await verifyAccessToken(token, now, { NEXTAUTH_SECRET: "otro-secreto-distinto-largo" })).toBeNull();
+    expect(await verifyAccessToken(token, now, { AUTH_SECRET: "otro-secreto-distinto-largo" })).toBeNull();
     const [h, p, s] = token.split(".");
     const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(p, "base64url").toString()), role: "ADMIN" })).toString("base64url");
     expect(await verifyAccessToken(`${h}.${forged}.${s}`, now, env)).toBeNull();

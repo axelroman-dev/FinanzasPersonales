@@ -106,7 +106,7 @@ Sin correo, todo lo demás funciona igual: los usuarios nuevos se crean con cont
 2. Reinicia la app. En los logs aparece «Correo listo» o el error de conexión.
 3. Prueba en **Admin › Configuración › Enviar correo de prueba**.
 
-Para que no lleguen a spam, el dominio necesita registros **SPF, DKIM y DMARC**. Los enlaces de los correos usan `NEXTAUTH_URL`, así que debe ser la URL pública.
+Para que no lleguen a spam, el dominio necesita registros **SPF, DKIM y DMARC**. Los enlaces de los correos usan `APP_URL`, así que debe ser la URL pública.
 
 En desarrollo, `npm run db:up` también levanta **Mailpit**, un buzón de prueba: con `SMTP_HOST=localhost` y `SMTP_PORT=1026`, los correos se ven en http://localhost:8026 sin enviarse de verdad.
 
@@ -213,8 +213,8 @@ Hay dos plantillas: `.env.local.example` (desarrollo local) y `.env.prod.example
 |---|---|---|
 | `DATABASE_URL` | Desarrollo | URL de conexión a PostgreSQL. En producción la arma `docker-compose.yml` a partir de `DB_PASSWORD` |
 | `DB_PASSWORD` | Producción | Password de PostgreSQL |
-| `NEXTAUTH_SECRET` | Ambos | Genera con `openssl rand -base64 32` |
-| `NEXTAUTH_URL` | Ambos | URL base (ej. `http://localhost:3000`) |
+| `AUTH_SECRET` | Ambos | Genera con `openssl rand -base64 32` (antes `NEXTAUTH_SECRET`, que sigue funcionando) |
+| `APP_URL` | Ambos | URL base (ej. `http://localhost:3000`; antes `NEXTAUTH_URL`, que sigue funcionando) |
 | `ADMIN_PASSWORD` | Ambos | Contraseña de `admin@finanzas.local` (obligatoria, mínimo 12 caracteres) |
 | `ATTACHMENTS_KEY` | Ambos | Clave para cifrar los adjuntos (opcional; sin ella están desactivados). Genera con `openssl rand -base64 32` |
 | `ATTACHMENTS_DIR` | Ambos | Carpeta de adjuntos (opcional; por defecto `./data/uploads`, en Docker `/app/data/uploads`) |
@@ -239,7 +239,7 @@ apps/
 │   ├── src/lib/              # Lógica: balance, MSI, suscripciones, correo, adjuntos, export/import…
 │   ├── prisma/               # Schema, migraciones y seed
 │   └── scripts/              # Build del servidor, start.sh de Docker, limpieza de adjuntos
-├── web-svelte/               # @finanzas/web-svelte: la interfaz (SvelteKit, SPA estática)
+├── web/                      # @finanzas/web: la interfaz (SvelteKit, SPA estática)
 │   └── src/
 │       ├── routes/           # Páginas: login, registro, (app)/ con el menú lateral…
 │       └── lib/              # Consultas (TanStack Query) y components/: ui/ y una carpeta por sección
@@ -368,7 +368,7 @@ docker network create proxy   # si todavía no existe
 
 # 2. Preparar variables
 cp .env.prod.example .env
-nano .env  # cambiar NEXTAUTH_SECRET, DB_PASSWORD y NEXTAUTH_URL
+nano .env  # cambiar AUTH_SECRET, DB_PASSWORD y APP_URL
 
 # 3. Descargar la imagen + levantar
 npm run prod:up
@@ -389,8 +389,8 @@ docker build -t finanzas-personales .
 docker run -d --name finanzas \
   -p 3000:3000 \
   -e DATABASE_URL="postgresql://user:pass@db-host:5432/finanzas" \
-  -e NEXTAUTH_SECRET="tu-secreto" \
-  -e NEXTAUTH_URL="http://tu-servidor:3000" \
+  -e AUTH_SECRET="tu-secreto" \
+  -e APP_URL="http://tu-servidor:3000" \
   --restart unless-stopped \
   finanzas-personales
 ```
@@ -445,7 +445,7 @@ npm run prod:logs
 2. Setea las variables de entorno en tu plataforma
 3. Corre las migraciones: `npx prisma migrate deploy`
 4. Ejecuta el seed una vez: `npx prisma db seed`
-5. Build: `npm run build` (la web en `apps/web-svelte/build` y el servidor en `apps/api/dist/server.cjs`)
+5. Build: `npm run build` (la web en `apps/web/build` y el servidor en `apps/api/dist/server.cjs`)
 6. Inicia: `npm run start` (lee el `.env`; `PORT` y `LISTEN_HOST` eligen dónde escucha). Prisma y sharp quedan fuera del servidor compilado: necesitan los `node_modules` instalados.
 
 ## Licencia

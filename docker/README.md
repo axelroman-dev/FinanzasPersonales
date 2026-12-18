@@ -13,7 +13,7 @@ docker network create proxy   # si todavía no existe
 
 curl -O https://raw.githubusercontent.com/axelroman-dev/FinanzasPersonales/main/.env.prod.example
 cp .env.prod.example .env
-nano .env                     # editar NEXTAUTH_SECRET, DB_PASSWORD, NEXTAUTH_URL
+nano .env                     # editar AUTH_SECRET, DB_PASSWORD, APP_URL
 
 docker compose pull
 docker compose up -d
@@ -29,8 +29,8 @@ El `docker-compose.yml` de referencia está en el [repo del código fuente](http
 | Variable | Descripción |
 |---|---|
 | `DATABASE_URL` | URL de conexión a PostgreSQL |
-| `NEXTAUTH_SECRET` | Generar con `openssl rand -base64 32` |
-| `NEXTAUTH_URL` | URL pública de la app |
+| `AUTH_SECRET` | Generar con `openssl rand -base64 32` (antes `NEXTAUTH_SECRET`) |
+| `APP_URL` | URL pública de la app (antes `NEXTAUTH_URL`) |
 | `ADMIN_PASSWORD` | Contraseña de `admin@finanzas.local` (obligatoria, mínimo 12 caracteres) |
 | `ATTACHMENTS_KEY` | Clave de cifrado de los adjuntos (opcional). Generar con `openssl rand -base64 32` |
 | `TZ` | Zona horaria (opcional, por defecto `America/Mexico_City`) |

@@ -38,7 +38,5 @@ export function mailEnabled(): boolean {
   return getMailConfig() !== null;
 }
 
-/** URL pública de la app, para los enlaces de los correos */
-export function appUrl(): string {
-  return (process.env.NEXTAUTH_URL || "http://localhost:3000").replace(/\/+$/, "");
-}
+/** URL pública de la app, para los enlaces de los correos (APP_URL) */
+export { appUrl } from "@finanzas/api/lib/env";

@@ -9,7 +9,7 @@ import { serveSite } from "./static";
 
 /**
  * El servidor de la app: la API (src/server/app.ts) en /api y, si existe, la
- * interfaz compilada (apps/web-svelte/build) en lo demás.
+ * interfaz compilada (apps/web/build) en lo demás.
  *
  * - PORT (3000) y LISTEN_HOST (0.0.0.0): dónde escucha.
  * - STATIC_DIR: carpeta de la interfaz compilada. Sin ella (o si no existe)

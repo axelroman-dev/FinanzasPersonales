@@ -4,7 +4,7 @@ import { signAccessToken } from "@finanzas/api/lib/access-token";
 import { apiGate } from "./api-gate";
 
 beforeEach(() => {
-  vi.stubEnv("NEXTAUTH_SECRET", "test-secret");
+  vi.stubEnv("AUTH_SECRET", "test-secret");
 });
 
 function gated() {
