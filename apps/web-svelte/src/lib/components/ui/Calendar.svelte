@@ -29,6 +29,7 @@
     const first = new Date(month.getFullYear(), month.getMonth(), 1);
     // Lunes = 0
     const offset = (first.getDay() + 6) % 7;
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- local, se recorre y se descarta
     const cursor = new Date(first.getFullYear(), first.getMonth(), 1 - offset);
     const rows: Date[][] = [];
     do {

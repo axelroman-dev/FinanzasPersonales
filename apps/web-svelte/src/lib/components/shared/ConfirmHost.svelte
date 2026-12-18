@@ -72,7 +72,6 @@
           <label for="confirm-text" class="text-sm text-muted-foreground">
             Para confirmar, escribe <span class="font-semibold text-foreground">{confirmText}</span>
           </label>
-          <!-- svelte-ignore a11y_autofocus -->
           <Input id="confirm-text" bind:value={typed} autocomplete="off" autofocus />
         </form>
       {/if}

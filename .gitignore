@@ -1,11 +1,7 @@
 node_modules
-.next
-.next-web
 out
 build
 dist
-apps/web/public/*
-!apps/web/public/.gitkeep
 .env
 .env.local
 .env.prod
@@ -14,7 +10,6 @@ apps/web/public/*
 .DS_Store
 .vscode
 .idea
-next-env.d.ts
 *.tsbuildinfo
 bun.lock
 /data

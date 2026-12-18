@@ -1,5 +1,5 @@
 # Docker Compose para PRODUCCIÓN
-# Levanta la app Next.js (imagen pública de GitHub Container Registry) + PostgreSQL.
+# Levanta la app (imagen pública de GitHub Container Registry) + PostgreSQL.
 # Se conecta a la red externa "proxy" para que un reverse proxy (nginx, Caddy,
 # Cloudflare Tunnel, etc.) pueda llegar al contenedor por nombre
 # (finanzas-app:3000), sin publicar el puerto en el host.
@@ -48,8 +48,7 @@ services:
             ATTACHMENTS_KEY: ${ATTACHMENTS_KEY:-}
             # Zona horaria: define el inicio de cada mes y la hora de los movimientos
             TZ: ${TZ:-America/Mexico_City}
-            # Telemetry
-            NEXT_TELEMETRY_DISABLED: "1"
+            # Modo producción
             NODE_ENV: production
         volumes:
             # Adjuntos cifrados. Debe pertenecer al uid 1001 en el host:

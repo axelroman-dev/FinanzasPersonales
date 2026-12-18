@@ -22,7 +22,7 @@ export default defineConfig({
   define: {
     "import.meta.env.APP_VERSION": JSON.stringify(version),
     // El servidor sugerido de las apps nativas (ver @finanzas/client/native/server)
-    "process.env.NEXT_PUBLIC_API_URL": JSON.stringify(process.env.NEXT_PUBLIC_API_URL ?? ""),
+    "process.env.APP_SERVER_URL": JSON.stringify(process.env.APP_SERVER_URL ?? ""),
   },
   server: {
     // En desarrollo, /api va al servidor de Hono (scripts/dev.mjs): mismo

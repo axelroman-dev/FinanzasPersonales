@@ -57,14 +57,20 @@ export function makeQueryClient() {
   });
 }
 
-export function createMe() {
-  return createQuery(() => ({ queryKey: queryKeys.me, queryFn: () => apiGet<MeDTO>("/api/me") }));
+/** enabled: en la app nativa, falso hasta elegir servidor */
+export function createMe(enabled: () => boolean = () => true) {
+  return createQuery(() => ({
+    queryKey: queryKeys.me,
+    queryFn: () => apiGet<MeDTO>("/api/me"),
+    enabled: enabled(),
+  }));
 }
 
-export function createPublicConfig() {
+export function createPublicConfig(enabled: () => boolean = () => true) {
   return createQuery(() => ({
     queryKey: queryKeys.publicConfig,
     queryFn: () => apiGet<PublicConfigDTO>("/api/public/config"),
+    enabled: enabled(),
   }));
 }
 

@@ -19,8 +19,7 @@ await build({
   format: "cjs",
   sourcemap: true,
   external: ["@prisma/client", ".prisma/client", "sharp"],
-  // La versión que muestra el aviso de actualización (lib/update-check); en
-  // Next la ponía next.config.js
-  define: { "process.env.NEXT_PUBLIC_APP_VERSION": JSON.stringify(version) },
+  // La versión que muestra el aviso de actualización (lib/update-check)
+  define: { "process.env.APP_VERSION": JSON.stringify(version) },
   logLevel: "info",
 });

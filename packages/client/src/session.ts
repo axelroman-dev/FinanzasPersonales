@@ -31,7 +31,6 @@ let auth: TokenAuth | null = null;
 function toLogin() {
   const here = window.location.pathname + window.location.search;
   const query = here === "/" || here.startsWith(LOGIN_PATH) ? "" : `?callbackUrl=${encodeURIComponent(here)}`;
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(`${LOGIN_PATH}${query}`);
 }
 
@@ -78,7 +77,6 @@ export async function hasSession(): Promise<boolean> {
 export async function signOutToLogin(query = ""): Promise<void> {
   await auth?.logout();
   if (!isNative()) channel()?.postMessage("logout");
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(`${LOGIN_PATH}${query}`);
 }
 
@@ -108,7 +106,6 @@ if (typeof window !== "undefined") {
     // Otra pestaña cerró la sesión: esta también (su access token aún valdría
     // unos minutos)
     channel()?.addEventListener("message", (e) => {
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       if (e.data === "logout") window.location.assign(LOGIN_PATH);
     });
   }

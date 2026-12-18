@@ -129,7 +129,6 @@
       <Label for="name">Nombre</Label>
       <div class="flex items-center gap-2">
         <CategoryIcon {icon} color={shownColor} size="lg" />
-        <!-- svelte-ignore a11y_autofocus -->
         <Input
           id="name"
           bind:value={name}

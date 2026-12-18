@@ -15,7 +15,7 @@ Cada fase es un PR que se puede fusionar y publicar por separado. La app funcion
 Actualizar esta sección con cada PR del plan.
 
 - **Hecho:** la migración del backend (fases 0 a 5). La API y el servidor son Hono (`src/server`); Next solo genera la interfaz, un export estático que es el mismo para la web y las apps de Tauri.
-- **Fase posterior en curso:** el frontend en SvelteKit con el mismo diseño (`apps/web-svelte`, esqueleto hecho; ver «Migración del frontend»). Ya están el monorepo (paso 1) y los tests e2e con Playwright (`tests/e2e`). El rediseño va cuando termine esta migración.
+- **Hecho:** el frontend en SvelteKit con el mismo diseño (`apps/web-svelte`; ver «Migración del frontend»). Next ya no está en el repo. Lo que sigue es el rediseño.
 - **Hallazgos de la fase 0, corregidos después de migrar** (con sus tests de contrato ajustados a propósito):
   - El filtro de fechas de `GET /api/transactions` usa días locales (`from` a las 00:00 y `to` a las 23:59:59.999 locales), como se guardan los movimientos. El job de contrato del CI corre con `TZ=America/Mexico_City` para que estos errores se noten.
   - Las categorías principales ya no se pueden repetir (409): el índice único usa `NULLS NOT DISTINCT`. La migración renombra las repetidas que hubiera (`Nombre (2)`…).
@@ -193,7 +193,7 @@ Los proyectos de JS se manejan con workspaces de npm o pnpm. Flutter, si llega, 
 
 ## Migración del frontend a SvelteKit
 
-La interfaz nueva vive en `apps/web-svelte` junto a la de Next hasta tener paridad; entonces se cambia y se borra `apps/web`. Se porta con el mismo diseño (las mismas clases de Tailwind y el mismo tema), y el rediseño va después.
+La interfaz nueva vivió en `apps/web-svelte` junto a la de Next hasta tener paridad; entonces se cambió y se borró `apps/web`. Se portó con el mismo diseño (las mismas clases de Tailwind y el mismo tema), y el rediseño va después.
 
 **Esqueleto, hecho.** Cómo quedó:
 
@@ -202,8 +202,7 @@ La interfaz nueva vive en `apps/web-svelte` junto a la de Next hasta tener parid
 - **`packages/client` (`@finanzas/client`):** lo que no depende de React salió de `apps/web/src/lib` para que lo usen las dos interfaces: el cliente de la API, la sesión con tokens, el servidor y el llavero de las apps nativas, el correo recordado, las sugerencias de descripción y las utilidades.
 - **Componentes:** bits-ui (los equivalentes de Radix: diálogo, casilla, tooltip), `@lucide/svelte` y TanStack Query para Svelte, con las mismas llaves de consulta que la web. Inter se incluye en `lib/fonts`: los mismos archivos que next/font baja de Google Fonts (la versión de fontsource tiene otras métricas).
 - **Hecho:** el login, el marco de la app (la barra lateral con el menú del móvil, el modo colapsado y la confirmación al cerrar sesión) y la protección de las páginas. Las secciones muestran solo su título por ahora.
-- **Desarrollo:** `npm run dev:svelte` levanta Vite en lugar de `next dev`, con `/api` hacia Hono.
-- **Paridad:** `npm run test:e2e:svelte` corre contra la interfaz nueva los tests e2e de las secciones ya migradas, también en el CI. Cada sección que se porte agrega su archivo a esa lista.
+- **Paridad:** mientras duró la migración, los mismos tests e2e corrieron contra las dos interfaces, también en el CI, y cada pantalla se comparó en capturas con la de Next.
 - **TanStack Query para Svelte** avisa por defecto solo de las propiedades que ya se leyeron. Una plantilla que corta antes (`!me.data || !accounts.data`) nunca lee las demás, y si esa respuesta llega primero la página se queda cargando. Por eso el cliente usa `notifyOnChangeProps: "all"`.
 
 **Secciones portadas:**
@@ -220,10 +219,12 @@ La interfaz nueva vive en `apps/web-svelte` junto a la de Next hasta tener parid
 - **Páginas sin sesión:** registro (con el paso del código cuando hay correo), invitación, recuperar y restablecer la contraseña, el cambio obligatorio y la bienvenida. El marco de la app ya navega a esas dos últimas sin recargar. Con esto no queda ninguna página de Next sin portar.
 - **Dos detalles de bits-ui frente a Radix:** el diálogo trae en línea `contain: layout`, que recorta y desplaza lo que flota dentro (calendario, listas); `DialogContent` lo quita. Y el contenedor flotante de un popover sin portal es hijo del elemento donde está, así que un `space-y-*` del padre le pone margen: va dentro de un `<div class="contents">`.
 
-**Todas las secciones están portadas.** Además:
+**El cambio, hecho:**
 
-- En las apps nativas: el selector de servidor del login y el envío al login sin servidor elegido (marcados con `TODO(migración)`).
-- Al terminar: Tauri apunta a `apps/web-svelte/build`, el Dockerfile copia esa carpeta, `npm run dev` usa Vite, `NEXT_PUBLIC_API_URL` cambia de nombre y se borran `apps/web`, Next y su configuración de ESLint (con `eslint-plugin-svelte` en su lugar).
+- Las apps nativas: el selector de servidor bajo el login (`ServerPicker.svelte`, con el servidor elegido en `#lib/native-server.svelte.ts`). Sin servidor, el marco de la app manda al login y no se pide nada a la API.
+- Tauri empaqueta `apps/web-svelte/build`, el Dockerfile copia esa carpeta, `npm run dev` levanta Vite y `npm run build:web` compila SvelteKit. El servidor de Hono solo sirve la SPA (ya no las convenciones del export de Next).
+- `NEXT_PUBLIC_API_URL` pasó a `APP_SERVER_URL` y `NEXT_PUBLIC_APP_VERSION` a `APP_VERSION`.
+- Se borraron `apps/web`, Next y `eslint-config-next`. ESLint usa `typescript-eslint` y `eslint-plugin-svelte`, y el CI lo corre.
 
 ## Riesgos y cómo se cubren
 

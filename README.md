@@ -1,6 +1,6 @@
 # Finanzas Personales
 
-App web para gestionar finanzas personales: **Next.js** (interfaz), **Hono** (API) y **PostgreSQL**.
+App web para gestionar finanzas personales: **SvelteKit** (interfaz), **Hono** (API) y **PostgreSQL**.
 
 ## Características principales
 
@@ -18,11 +18,11 @@ App web para gestionar finanzas personales: **Next.js** (interfaz), **Hono** (AP
 
 ## Stack
 
-- Next.js (App Router) + TypeScript para la interfaz, compilada como sitio estático
+- SvelteKit (Svelte 5) + TypeScript para la interfaz, compilada como SPA estática
 - PostgreSQL 16 vía Docker
 - Prisma ORM
 - Hono para la API y el servidor (`apps/api`, con `@hono/node-server`)
-- shadcn/ui + Tailwind CSS (modo oscuro minimalista)
+- bits-ui + Tailwind CSS (modo oscuro minimalista)
 - React Hook Form + Zod
 - Recharts
 
@@ -114,8 +114,7 @@ En desarrollo, `npm run db:up` también levanta **Mailpit**, un buzón de prueba
 
 ```bash
 # ── Desarrollo local ──
-npm run dev          # Desarrollo: next dev en :3000 y la API (Hono) en :3001; next dev le pasa /api
-npm run dev:svelte   # Lo mismo con la interfaz nueva (SvelteKit, Vite) en lugar de Next
+npm run dev          # Desarrollo: Vite en :3000 y la API (Hono) en :3001; Vite le pasa /api
 npm run db:up        # Levantar PostgreSQL (docker-compose.dev.yml)
 npm run db:down      # Detener PostgreSQL
 npm run db:reset     # Reset completo (BORRA DATOS)
@@ -136,7 +135,6 @@ npm run test:contract         # Tests HTTP contra ese servidor (API_URL para usa
 #   npx playwright install chromium
 npm run build:web             # La interfaz que se prueba
 npm run test:e2e              # Levanta el servidor en :3200 y corre los tests (E2E_STATIC_DIR para otra interfaz)
-npm run build:web-svelte && npm run test:e2e:svelte   # Los de las secciones ya migradas, contra la interfaz nueva
 
 # ── Producción (Docker) ──
 npm run prod:up      # Descargar la imagen + levantar (docker-compose.yml)
@@ -164,7 +162,7 @@ npm run setup        # install + db + migrate + seed
 La app nativa es la misma interfaz, el mismo sitio estático que sirve el servidor (`npm run build:web`) y empaquetada con [Tauri](https://tauri.app) en `apps/desktop/src-tauri/`. No lleva base de datos: habla por HTTP con tu servidor (el de Docker), así que los datos son los mismos que en la web.
 
 - **Sesión:** tokens (`/api/token`), igual que la web: un access token de 15 minutos y un refresh token de 30 días que se renueva solo. En la web el refresh token va en una cookie httpOnly que solo viaja a `/api/token`; en la app se guarda en el llavero del sistema (Keychain, Credential Manager o Secret Service). En Android, que no tiene llavero para apps, va a un archivo en los datos privados de la app (solo ella lo puede leer) y las copias de seguridad están desactivadas para que no salga del teléfono.
-- **Servidor:** se elige en la pantalla de inicio de sesión (como el servidor propio de Bitwarden) y se puede cambiar con «Cambiar»; al cambiarlo se cierra la sesión del anterior. Antes de guardarlo la app comprueba que ahí haya un servidor de Finanzas Personales que la acepte. Debe usar `https://`: `http://` solo se acepta en `localhost`, para desarrollo (además de que la contraseña viajaría sin cifrar, en macOS y Linux el WebView bloquea `http://` desde la app). Para probar desde otro equipo o el celular, sirve el servidor con HTTPS, por ejemplo con un proxy como Caddy o con Tailscale. `NEXT_PUBLIC_API_URL` al compilar es solo la dirección sugerida.
+- **Servidor:** se elige en la pantalla de inicio de sesión (como el servidor propio de Bitwarden) y se puede cambiar con «Cambiar»; al cambiarlo se cierra la sesión del anterior. Antes de guardarlo la app comprueba que ahí haya un servidor de Finanzas Personales que la acepte. Debe usar `https://`: `http://` solo se acepta en `localhost`, para desarrollo (además de que la contraseña viajaría sin cifrar, en macOS y Linux el WebView bloquea `http://` desde la app). Para probar desde otro equipo o el celular, sirve el servidor con HTTPS, por ejemplo con un proxy como Caddy o con Tailscale. `APP_SERVER_URL` al compilar es solo la dirección sugerida.
 - **CORS:** el servidor debe aceptar el origen de la app en `CORS_ORIGINS`: `tauri://localhost` (Linux y macOS) y `http://tauri.localhost` (Windows y Android).
 
 Requisitos: [Rust](https://rustup.rs) y las [dependencias de sistema de Tauri](https://tauri.app/start/prerequisites/) (en Linux, WebKitGTK 4.1).
@@ -175,7 +173,7 @@ Requisitos: [Rust](https://rustup.rs) y las [dependencias de sistema de Tauri](h
 npm run tauri dev
 
 # Instaladores (el servidor se elige al abrir la app; la variable lo sugiere)
-NEXT_PUBLIC_API_URL=https://finanzas.midominio.com npm run tauri build
+APP_SERVER_URL=https://finanzas.midominio.com npm run tauri build
 ```
 
 ### Android
@@ -198,11 +196,11 @@ adb reverse tcp:3000 tcp:3000                     # el localhost:3000 del teléf
 npm run android:dev                               # compila, instala y abre la app (con logs)
 ```
 
-`android:dev` instala el export estático, sin recarga en caliente: con Next 16 la página de desarrollo no arranca detrás del proxy de Tauri en Android (no pasa WebSockets y queda en negro). Tras un cambio en la interfaz, vuelve a correrlo; para iterar rápido en el diseño usa la web o `npm run tauri dev`, que son la misma interfaz.
+`android:dev` instala el build estático, sin recarga en caliente: la página de desarrollo no arrancaba detrás del proxy de Tauri en Android (no pasa WebSockets y queda en negro). Tras un cambio en la interfaz, vuelve a correrlo; para iterar rápido en el diseño usa la web o `npm run tauri dev`, que son la misma interfaz.
 
 ```bash
 # APK de release, sin firmar (universal; ver tauri android build --help para AAB y arquitecturas)
-NEXT_PUBLIC_API_URL=https://finanzas.midominio.com npm run android:build
+APP_SERVER_URL=https://finanzas.midominio.com npm run android:build
 ```
 
 Para instalar un APK de release en el teléfono hay que firmarlo: ver [firmar apps de Android](https://tauri.app/distribute/sign/android/).
@@ -228,7 +226,7 @@ Hay dos plantillas: `.env.local.example` (desarrollo local) y `.env.prod.example
 | `DATA_PATH` | Producción | Carpeta del host donde se guardan los datos de PostgreSQL y los adjuntos (por defecto `/data`) |
 | `IMAGE_TAG` | Producción | Versión de la imagen a usar (por defecto `latest`) |
 | `CORS_ORIGINS` | Ambos | Orígenes de la app nativa que pueden llamar a la API, separados por comas (opcional). Ver [App de escritorio y móvil](#app-de-escritorio-y-móvil-tauri) |
-| `NEXT_PUBLIC_API_URL` | App nativa | Servidor sugerido en la app de Tauri (opcional, solo al compilarla; el usuario lo puede cambiar) |
+| `APP_SERVER_URL` | App nativa | Servidor sugerido en la app de Tauri (opcional, solo al compilarla; el usuario lo puede cambiar) |
 
 ## Estructura
 
@@ -241,20 +239,17 @@ apps/
 │   ├── src/lib/              # Lógica: balance, MSI, suscripciones, correo, adjuntos, export/import…
 │   ├── prisma/               # Schema, migraciones y seed
 │   └── scripts/              # Build del servidor, start.sh de Docker, limpieza de adjuntos
-├── web/                      # @finanzas/web: la interfaz (Next, export estático)
+├── web-svelte/               # @finanzas/web-svelte: la interfaz (SvelteKit, SPA estática)
 │   └── src/
-│       ├── app/              # Páginas: login, registro, (app)/ con el menú lateral…
-│       ├── components/       # ui/ (shadcn) y una carpeta por sección
-│       ├── hooks/
-│       └── lib/              # Consultas (TanStack Query) y plataforma
-├── web-svelte/               # @finanzas/web-svelte: la interfaz nueva (SvelteKit, SPA estática), en migración
+│       ├── routes/           # Páginas: login, registro, (app)/ con el menú lateral…
+│       └── lib/              # Consultas (TanStack Query) y components/: ui/ y una carpeta por sección
 └── desktop/                  # @finanzas/desktop: Tauri (escritorio y Android) en src-tauri/
 packages/
 ├── shared/                   # @finanzas/shared: lo que usan la API y las interfaces (monedas, filtros, rutas…)
 └── client/                   # @finanzas/client: lo que comparten las interfaces sin framework (cliente de la API, sesión, tokens)
 tests/contract/               # Tests de contrato de la API
 tests/e2e/                    # Tests e2e de la interfaz (Playwright)
-scripts/dev.mjs               # npm run dev: Hono y next dev (o Vite) juntos
+scripts/dev.mjs               # npm run dev: Hono y Vite juntos
 ```
 
 ## Fórmula del balance real
@@ -326,7 +321,7 @@ gh pr merge --squash --delete-branch
 
 | Workflow | Cuándo corre | Qué hace |
 |---|---|---|
-| `ci.yml` | En cada PR hacia `main` | `check`: `npm ci` → `prisma generate` → `npm run typecheck` → `npm test` → `npm run build` (interfaz y servidor). `contract`: Postgres de prueba → `npm run build:server` → levanta el servidor → `npm run test:contract`. `e2e`: Postgres de prueba → `npm run build:web` → Chromium → `npm run test:e2e` |
+| `ci.yml` | En cada PR hacia `main` | `check`: `npm ci` → `prisma generate` → `npm run typecheck` → `npm test` → `npm run lint` → `npm run build` (interfaz y servidor). `contract`: Postgres de prueba → `npm run build:server` → levanta el servidor → `npm run test:contract`. `e2e`: Postgres de prueba → `npm run build:web` → Chromium → `npm run test:e2e` |
 | `release.yml` | Al mergear a `main` | Mantiene el PR de release; al mergear ese PR crea el tag, el GitHub Release y publica la imagen en GitHub Container Registry (y, durante la transición, en Docker Hub) |
 
 ## Versionado
@@ -407,7 +402,7 @@ docker run -d --name finanzas \
 npm run db:up
 # equivalente a: docker compose -f docker-compose.dev.yml up -d
 
-# Arrancar Next.js (en otra terminal)
+# Arrancar la app (en otra terminal)
 npm run dev
 
 # Detener DB
@@ -450,7 +445,7 @@ npm run prod:logs
 2. Setea las variables de entorno en tu plataforma
 3. Corre las migraciones: `npx prisma migrate deploy`
 4. Ejecuta el seed una vez: `npx prisma db seed`
-5. Build: `npm run build` (la web en `apps/web/.next-web` y el servidor en `apps/api/dist/server.cjs`)
+5. Build: `npm run build` (la web en `apps/web-svelte/build` y el servidor en `apps/api/dist/server.cjs`)
 6. Inicia: `npm run start` (lee el `.env`; `PORT` y `LISTEN_HOST` eligen dónde escucha). Prisma y sharp quedan fuera del servidor compilado: necesitan los `node_modules` instalados.
 
 ## Licencia

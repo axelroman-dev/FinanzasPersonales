@@ -2,7 +2,7 @@
   "name": "@finanzas/web-svelte",
   "version": "0.0.0",
   "private": true,
-  "description": "La interfaz nueva en SvelteKit (SPA estática para la web y las apps de Tauri), en migración desde apps/web",
+  "description": "La interfaz en SvelteKit (SPA estática para la web y las apps de Tauri)",
   "type": "module",
   "imports": {
     "#lib/*": "./src/lib/*"

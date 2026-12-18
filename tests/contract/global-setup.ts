@@ -8,7 +8,7 @@ export default async function setup() {
   const apiUrl = (process.env.API_URL ?? "").replace(/\/+$/, "");
   if (!apiUrl) throw new Error("Falta API_URL: la URL del servidor contra el que corren los tests");
 
-  // El primer request a `next dev` compila: puede tardar
+  // El servidor puede tardar en arrancar
   const deadline = Date.now() + 120_000;
   let lastError = "";
   for (;;) {

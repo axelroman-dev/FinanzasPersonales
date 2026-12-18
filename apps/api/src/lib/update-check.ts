@@ -100,7 +100,7 @@ async function refresh(): Promise<void> {
 
 /** Versión nueva disponible, o null si está al día o no se pudo saber */
 export async function getAvailableUpdate(): Promise<UpdateInfo | null> {
-  const current = process.env.NEXT_PUBLIC_APP_VERSION;
+  const current = process.env.APP_VERSION;
   if (!current || process.env.UPDATE_CHECK === "false") return null;
 
   if (Date.now() >= nextCheckAt && !inFlight) {

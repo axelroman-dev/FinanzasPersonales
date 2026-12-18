@@ -95,7 +95,6 @@
 
   <div class="space-y-2">
     <Label for="code">Código</Label>
-    <!-- svelte-ignore a11y_autofocus -->
     <Input
       id="code"
       value={code}

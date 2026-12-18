@@ -8,14 +8,12 @@
   ],
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "dev:svelte": "WEB=svelte node scripts/dev.mjs",
     "build": "npm run build:web && npm run build:server",
-    "build:web": "npm run build -w @finanzas/web",
-    "build:web-svelte": "npm run build -w @finanzas/web-svelte",
+    "build:web": "npm run build -w @finanzas/web-svelte",
     "build:server": "npm run build -w @finanzas/api",
-    "start": "STATIC_DIR=${STATIC_DIR:-apps/web/.next-web} node --env-file-if-exists=.env --enable-source-maps apps/api/dist/server.cjs",
+    "start": "STATIC_DIR=${STATIC_DIR:-apps/web-svelte/build} node --env-file-if-exists=.env --enable-source-maps apps/api/dist/server.cjs",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit -p packages/shared && tsc --noEmit -p packages/client && tsc --noEmit -p apps/api && tsc --noEmit -p apps/web && tsc --noEmit -p . && npm run check -w @finanzas/web-svelte",
+    "typecheck": "tsc --noEmit -p packages/shared && tsc --noEmit -p packages/client && tsc --noEmit -p apps/api && tsc --noEmit -p . && npm run check -w @finanzas/web-svelte",
     "test": "vitest run",
     "test:contract": "vitest run --config vitest.contract.config.ts",
     "test:contract:server": "node tests/contract/server.mjs",
@@ -35,8 +33,7 @@
     "tauri": "npm run tauri -w @finanzas/desktop --",
     "android:dev": "npm run android:dev -w @finanzas/desktop",
     "android:build": "npm run android:build -w @finanzas/desktop",
-    "test:e2e": "playwright test",
-    "test:e2e:svelte": "E2E_STATIC_DIR=apps/web-svelte/build playwright test auth navigation accounts transactions dashboard subscriptions wishlist categories reports profile admin public-pages"
+    "test:e2e": "playwright test"
   },
   "prisma": {
     "schema": "apps/api/prisma/schema.prisma",
@@ -46,9 +43,11 @@
     "@playwright/test": "^1.66.0",
     "@types/node": "^22.9.0",
     "eslint": "^9.39.5",
-    "eslint-config-next": "16.4.6",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.15.0",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
+    "typescript-eslint": "^8.76.0",
     "vitest": "^5.0.5"
   },
   "overrides": {

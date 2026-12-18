@@ -1,7 +1,7 @@
 /**
  * Servidor al que se conecta la app nativa, elegido por el usuario en el
  * login (como el "servidor propio" de Bitwarden). Se guarda en el
- * almacenamiento local de la app: no es secreto. NEXT_PUBLIC_API_URL, si se
+ * almacenamiento local de la app: no es secreto. APP_SERVER_URL, si se
  * compiló con ella, es solo la sugerencia inicial.
  */
 
@@ -42,14 +42,14 @@ export function parseServerUrl(input: string): ParsedServer {
 }
 
 const ENV_SERVER = (() => {
-  const env = process.env.NEXT_PUBLIC_API_URL;
+  const env = process.env.APP_SERVER_URL;
   if (!env) return null;
   const parsed = parseServerUrl(env);
   return parsed.ok ? parsed.url : null;
 })();
 
 /**
- * El servidor sugerido: NEXT_PUBLIC_API_URL si se compiló con ella y, si no,
+ * El servidor sugerido: APP_SERVER_URL si se compiló con ella y, si no,
  * en `npm run tauri dev` (la app carga la página de `npm run dev` en
  * http://localhost:3000) ese mismo origen. Las apps instaladas cargan la
  * página desde tauri://localhost o http://tauri.localhost: no sugieren nada.

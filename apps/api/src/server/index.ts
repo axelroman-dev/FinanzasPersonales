@@ -8,12 +8,12 @@ import { startup } from "./startup";
 import { serveSite } from "./static";
 
 /**
- * El servidor de la app: la API (src/server/app.ts) en /api y, si existe, el
- * export estático de la web en lo demás.
+ * El servidor de la app: la API (src/server/app.ts) en /api y, si existe, la
+ * interfaz compilada (apps/web-svelte/build) en lo demás.
  *
  * - PORT (3000) y LISTEN_HOST (0.0.0.0): dónde escucha.
- * - STATIC_DIR: carpeta del export de la web. Sin ella (o si no existe) solo
- *   sirve la API, como en desarrollo, donde las páginas las sirve `next dev`.
+ * - STATIC_DIR: carpeta de la interfaz compilada. Sin ella (o si no existe)
+ *   solo sirve la API, como en desarrollo, donde las páginas las sirve Vite.
  */
 
 const port = Number(process.env.PORT ?? 3000);
