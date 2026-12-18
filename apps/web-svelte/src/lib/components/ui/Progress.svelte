@@ -5,7 +5,14 @@
     value = 0,
     class: className,
     indicatorClass,
-  }: { value?: number; class?: string; indicatorClass?: string } = $props();
+    indicatorColor,
+  }: {
+    value?: number;
+    class?: string;
+    indicatorClass?: string;
+    /** Color del indicador (p. ej. el de una categoría) */
+    indicatorColor?: string;
+  } = $props();
 </script>
 
 <div
@@ -18,5 +25,6 @@
   <div
     class={cn("h-full w-full flex-1 bg-primary transition-all", indicatorClass)}
     style:transform={`translateX(-${100 - Math.min(Math.max(value || 0, 0), 100)}%)`}
+    style:background-color={indicatorColor}
   ></div>
 </div>
