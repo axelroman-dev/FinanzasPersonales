@@ -2,6 +2,7 @@ import { createQuery, keepPreviousData, QueryClient, useQueryClient } from "@tan
 import { apiGet } from "@finanzas/client/api/client";
 import type { AccountDTO } from "@finanzas/api/lib/queries/accounts";
 import type { MeDTO } from "@finanzas/api/lib/queries/me";
+import type { DashboardDTO } from "@finanzas/api/lib/queries/dashboard";
 import type { ConverterSnapshot } from "@finanzas/shared/converter";
 import type { PublicConfigDTO } from "@finanzas/api/lib/queries/public-config";
 import type { UpdateInfo } from "@finanzas/api/lib/update-check";
@@ -19,6 +20,7 @@ export const queryKeys = {
   rates: ["rates"] as const,
   publicConfig: ["public-config"] as const,
   adminUpdate: ["admin", "update"] as const,
+  dashboard: ["dashboard"] as const,
   transactionFormOptions: ["transactions", "form-options"] as const,
   transactions: (filters: TransactionFilters) => ["transactions", "list", filters] as const,
 };
@@ -71,6 +73,13 @@ export function createRates() {
   return createQuery(() => ({
     queryKey: queryKeys.rates,
     queryFn: () => apiGet<ConverterSnapshot>("/api/rates"),
+  }));
+}
+
+export function createDashboard() {
+  return createQuery(() => ({
+    queryKey: queryKeys.dashboard,
+    queryFn: () => apiGet<DashboardDTO>("/api/dashboard"),
   }));
 }
 
