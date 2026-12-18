@@ -3,6 +3,8 @@ import { apiGet } from "@finanzas/client/api/client";
 import type { AccountDTO } from "@finanzas/api/lib/queries/accounts";
 import type { MeDTO } from "@finanzas/api/lib/queries/me";
 import type { DashboardDTO } from "@finanzas/api/lib/queries/dashboard";
+import type { SubscriptionsDTO } from "@finanzas/api/lib/queries/subscriptions";
+import type { CategoryNode } from "@finanzas/api/lib/categories";
 import type { ConverterSnapshot } from "@finanzas/shared/converter";
 import type { PublicConfigDTO } from "@finanzas/api/lib/queries/public-config";
 import type { UpdateInfo } from "@finanzas/api/lib/update-check";
@@ -21,6 +23,8 @@ export const queryKeys = {
   publicConfig: ["public-config"] as const,
   adminUpdate: ["admin", "update"] as const,
   dashboard: ["dashboard"] as const,
+  categories: ["categories"] as const,
+  subscriptions: ["subscriptions"] as const,
   transactionFormOptions: ["transactions", "form-options"] as const,
   transactions: (filters: TransactionFilters) => ["transactions", "list", filters] as const,
 };
@@ -80,6 +84,20 @@ export function createDashboard() {
   return createQuery(() => ({
     queryKey: queryKeys.dashboard,
     queryFn: () => apiGet<DashboardDTO>("/api/dashboard"),
+  }));
+}
+
+export function createCategories() {
+  return createQuery(() => ({
+    queryKey: queryKeys.categories,
+    queryFn: () => apiGet<CategoryNode[]>("/api/categories"),
+  }));
+}
+
+export function createSubscriptions() {
+  return createQuery(() => ({
+    queryKey: queryKeys.subscriptions,
+    queryFn: () => apiGet<SubscriptionsDTO>("/api/subscriptions"),
   }));
 }
 
