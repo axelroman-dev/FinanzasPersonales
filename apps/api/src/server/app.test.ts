@@ -93,7 +93,7 @@ describe("jsonBody", () => {
 describe("app", () => {
   // El filtro de sesión (api-gate) va primero: sin un token válido, 401
   async function bearer() {
-    vi.stubEnv("NEXTAUTH_SECRET", "test-secret");
+    vi.stubEnv("AUTH_SECRET", "test-secret");
     const { signAccessToken } = await import("@finanzas/api/lib/access-token");
     const token = await signAccessToken({ userId: "u1", role: "USER", mustChangePassword: false, authAt: Date.now() });
     return { Authorization: `Bearer ${token}` };

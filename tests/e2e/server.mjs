@@ -1,6 +1,6 @@
 // Servidor para los tests e2e: el de Hono (apps/api/src/server) con tsx, en
 // el puerto de E2E_URL, sirviendo la interfaz ya compilada de E2E_STATIC_DIR
-// (por defecto apps/web-svelte/build: npm run build:web).
+// (por defecto apps/web/build: npm run build:web).
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -8,7 +8,7 @@ import path from "node:path";
 const root = path.resolve(import.meta.dirname, "../..");
 process.loadEnvFile(path.join(import.meta.dirname, "server.env"));
 
-const staticDir = path.resolve(root, process.env.E2E_STATIC_DIR || "apps/web-svelte/build");
+const staticDir = path.resolve(root, process.env.E2E_STATIC_DIR || "apps/web/build");
 if (!existsSync(path.join(staticDir, "index.html"))) {
   console.error(`No hay interfaz compilada en ${staticDir}. Corre antes npm run build:web.`);
   process.exit(1);

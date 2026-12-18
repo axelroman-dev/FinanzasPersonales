@@ -1,4 +1,5 @@
 import { jwtVerify, SignJWT } from "jose";
+import { authSecret } from "@finanzas/api/lib/env";
 
 /**
  * Access token de las apps nativas (Tauri): un JWT corto que va en
@@ -19,8 +20,8 @@ export type AccessClaims = {
 };
 
 function secret(env: Record<string, string | undefined> = process.env): Uint8Array {
-  const value = env.NEXTAUTH_SECRET ?? env.AUTH_SECRET;
-  if (!value) throw new Error("Falta NEXTAUTH_SECRET para firmar los tokens");
+  const value = authSecret(env);
+  if (!value) throw new Error("Falta AUTH_SECRET para firmar los tokens");
   return new TextEncoder().encode(value);
 }
 

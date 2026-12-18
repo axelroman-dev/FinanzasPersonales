@@ -1,5 +1,5 @@
 {
-  "name": "@finanzas/web-svelte",
+  "name": "@finanzas/web",
   "version": "0.0.0",
   "private": true,
   "description": "La interfaz en SvelteKit (SPA estática para la web y las apps de Tauri)",

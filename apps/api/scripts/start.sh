@@ -7,7 +7,9 @@ echo "════════════════════════�
 
 # Verificar variables de entorno requeridas
 missing=""
-for var in DATABASE_URL NEXTAUTH_SECRET; do
+# AUTH_SECRET antes se llamaba NEXTAUTH_SECRET: vale cualquiera de los dos
+[ -z "$AUTH_SECRET" ] && [ -n "$NEXTAUTH_SECRET" ] && AUTH_SECRET="$NEXTAUTH_SECRET"
+for var in DATABASE_URL AUTH_SECRET; do
   if [ -z "$(eval echo \$$var)" ]; then
     missing="$missing $var"
   fi

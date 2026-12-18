@@ -5,6 +5,7 @@ import { verifyMail } from "@finanzas/api/lib/mail/send";
 import { serverBanxicoToken } from "@finanzas/api/lib/onboarding";
 import { testProvider } from "@finanzas/api/lib/exchange-rates";
 import { startSubscriptionScheduler } from "@finanzas/api/lib/subscription-charges";
+import { legacyEnvNames } from "@finanzas/api/lib/env";
 
 /**
  * Lo que se hace al arrancar el servidor: crea o sincroniza el admin del
@@ -13,6 +14,10 @@ import { startSubscriptionScheduler } from "@finanzas/api/lib/subscription-charg
  * suscripciones. Lanza un error si la configuración no permite arrancar.
  */
 export async function startup(): Promise<void> {
+  for (const [old, now] of legacyEnvNames()) {
+    console.log(`⚠️  ${old} cambió de nombre: usa ${now} (el nombre viejo seguirá funcionando un tiempo)`);
+  }
+
   // Sin ADMIN_PASSWORD válida no hay forma de entrar: no arrancar
   const password = getAdminPassword();
 

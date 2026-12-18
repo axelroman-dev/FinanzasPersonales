@@ -1,4 +1,4 @@
-# apps/web-svelte
+# apps/web
 
 La interfaz de la app en **SvelteKit 3** (Svelte 5 con runes): una SPA estática, la misma para la web y las apps de Tauri. El servidor de Hono (`apps/api`) sirve su build y `/api`.
 

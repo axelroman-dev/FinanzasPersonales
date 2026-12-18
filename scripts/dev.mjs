@@ -1,6 +1,6 @@
 // Desarrollo: el servidor de Hono (la API, con recarga al guardar) en
-// API_PORT y Vite (las páginas, apps/web-svelte) en el puerto de la app, que le
-// pasa /api al de Hono (server.proxy en apps/web-svelte/vite.config.ts). Así la
+// API_PORT y Vite (las páginas, apps/web) en el puerto de la app, que le
+// pasa /api al de Hono (server.proxy en apps/web/vite.config.ts). Así la
 // web y la API comparten origen, como en producción, y la cookie del refresh
 // token funciona igual.
 //
@@ -44,7 +44,7 @@ function start() {
       env: { ...process.env, PORT: apiPort, LISTEN_HOST: "127.0.0.1", STATIC_DIR: "" },
     }),
     spawn(bin("vite"), ["dev", "--port", appPort, "--strictPort"], {
-      cwd: path.join(root, "apps/web-svelte"),
+      cwd: path.join(root, "apps/web"),
       stdio: "inherit",
       env: { ...process.env, API_PROXY: `http://127.0.0.1:${apiPort}` },
     }),
