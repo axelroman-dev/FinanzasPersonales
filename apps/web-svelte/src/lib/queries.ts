@@ -4,6 +4,7 @@ import type { AccountDTO } from "@finanzas/api/lib/queries/accounts";
 import type { MeDTO } from "@finanzas/api/lib/queries/me";
 import type { DashboardDTO } from "@finanzas/api/lib/queries/dashboard";
 import type { CategoryMonthTotalsDTO } from "@finanzas/api/lib/queries/categories";
+import type { ReportDTO } from "@finanzas/api/lib/queries/reports";
 import type { SubscriptionsDTO } from "@finanzas/api/lib/queries/subscriptions";
 import type { WishlistDTO } from "@finanzas/api/lib/queries/wishlist";
 import type { CategoryNode } from "@finanzas/api/lib/categories";
@@ -29,6 +30,7 @@ export const queryKeys = {
   categoryMonthTotals: ["categories", "month-totals"] as const,
   subscriptions: ["subscriptions"] as const,
   wishlist: ["wishlist"] as const,
+  report: (from: string, to: string) => ["reports", from, to] as const,
   transactionFormOptions: ["transactions", "form-options"] as const,
   transactions: (filters: TransactionFilters) => ["transactions", "list", filters] as const,
 };
@@ -117,6 +119,18 @@ export function createWishlist() {
     queryKey: queryKeys.wishlist,
     queryFn: () => apiGet<WishlistDTO>("/api/wishlist"),
   }));
+}
+
+export function createReport(range: () => { from: string; to: string }) {
+  return createQuery(() => {
+    const { from, to } = range();
+    return {
+      queryKey: queryKeys.report(from, to),
+      queryFn: () => apiGet<ReportDTO>(`/api/reports?${new URLSearchParams({ from, to }).toString()}`),
+      // Al cambiar el rango se queda el reporte anterior mientras llega el nuevo
+      placeholderData: keepPreviousData,
+    };
+  });
 }
 
 export function createTransactionFormOptions() {

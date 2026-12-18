@@ -52,7 +52,7 @@
         <CategoryIcon icon={category.icon} color={category.color} size="lg" />
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h3 class="text-lg font-semibold leading-none tracking-tight truncate">{category.name}</h3>
+            <div class="text-lg font-semibold leading-none tracking-tight truncate">{category.name}</div>
             <Badge variant={isExpense ? "destructive" : "success"} class="text-[10px]">
               {CATEGORY_KIND_LABEL[category.kind]}
             </Badge>
