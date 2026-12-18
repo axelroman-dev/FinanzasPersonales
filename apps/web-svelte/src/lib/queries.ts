@@ -3,6 +3,7 @@ import { apiGet } from "@finanzas/client/api/client";
 import type { AccountDTO } from "@finanzas/api/lib/queries/accounts";
 import type { MeDTO } from "@finanzas/api/lib/queries/me";
 import type { DashboardDTO } from "@finanzas/api/lib/queries/dashboard";
+import type { CategoryMonthTotalsDTO } from "@finanzas/api/lib/queries/categories";
 import type { SubscriptionsDTO } from "@finanzas/api/lib/queries/subscriptions";
 import type { WishlistDTO } from "@finanzas/api/lib/queries/wishlist";
 import type { CategoryNode } from "@finanzas/api/lib/categories";
@@ -25,6 +26,7 @@ export const queryKeys = {
   adminUpdate: ["admin", "update"] as const,
   dashboard: ["dashboard"] as const,
   categories: ["categories"] as const,
+  categoryMonthTotals: ["categories", "month-totals"] as const,
   subscriptions: ["subscriptions"] as const,
   wishlist: ["wishlist"] as const,
   transactionFormOptions: ["transactions", "form-options"] as const,
@@ -93,6 +95,13 @@ export function createCategories() {
   return createQuery(() => ({
     queryKey: queryKeys.categories,
     queryFn: () => apiGet<CategoryNode[]>("/api/categories"),
+  }));
+}
+
+export function createCategoryMonthTotals() {
+  return createQuery(() => ({
+    queryKey: queryKeys.categoryMonthTotals,
+    queryFn: () => apiGet<CategoryMonthTotalsDTO>("/api/categories/month-totals"),
   }));
 }
 
