@@ -36,7 +36,7 @@
     "android:dev": "npm run android:dev -w @finanzas/desktop",
     "android:build": "npm run android:build -w @finanzas/desktop",
     "test:e2e": "playwright test",
-    "test:e2e:svelte": "E2E_STATIC_DIR=apps/web-svelte/build playwright test auth navigation accounts transactions dashboard subscriptions wishlist categories reports profile admin"
+    "test:e2e:svelte": "E2E_STATIC_DIR=apps/web-svelte/build playwright test auth navigation accounts transactions dashboard subscriptions wishlist categories reports profile admin public-pages"
   },
   "prisma": {
     "schema": "apps/api/prisma/schema.prisma",

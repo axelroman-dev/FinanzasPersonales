@@ -30,8 +30,8 @@
   );
 
   $effect(() => {
-    // TODO(migración): esas páginas aún no existen aquí; carga completa
-    if (redirectTo) window.location.replace(redirectTo);
+    // Las rutas llevan la barra final (trailingSlash: "always")
+    if (redirectTo) goto(`${redirectTo}/`, { replace: true });
   });
 
   const defaultCollapsed = document.cookie.split("; ").includes(`${SIDEBAR_COOKIE}=1`);

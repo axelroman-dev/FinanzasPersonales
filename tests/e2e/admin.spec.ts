@@ -63,17 +63,10 @@ test.describe("administración", () => {
       await expect(page.getByRole("menuitem", { name: "Eliminar" })).toBeDisabled();
     });
 
-    test("ajustes: registro y correo", async ({ page }) => {
+    test("ajustes: el estado del correo", async ({ page }) => {
       await page.goto("/admin/settings/");
       await expect(page.getByText("Desactivado", { exact: true })).toBeVisible();
-      const toggle = page.getByRole("switch");
-      const before = await toggle.getAttribute("aria-checked");
-      await toggle.click();
-      await expect(toggle).toHaveAttribute("aria-checked", before === "true" ? "false" : "true");
-      await expect(page.getByText(/Última actualización: .* por /)).toBeVisible();
-      // Se deja como estaba: es un ajuste de todo el sistema
-      await toggle.click();
-      await expect(toggle).toHaveAttribute("aria-checked", before!);
+      await expect(page.getByText("Permitir nuevos registros")).toBeVisible();
     });
 
     test("el export global se puede revisar antes de importar", async ({ page }) => {

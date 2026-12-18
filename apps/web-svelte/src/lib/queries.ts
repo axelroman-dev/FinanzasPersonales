@@ -1,5 +1,5 @@
 import { createQuery, keepPreviousData, QueryClient, useQueryClient } from "@tanstack/svelte-query";
-import { apiGet } from "@finanzas/client/api/client";
+import { apiFetch, apiGet } from "@finanzas/client/api/client";
 import type { AccountDTO } from "@finanzas/api/lib/queries/accounts";
 import type { MeDTO } from "@finanzas/api/lib/queries/me";
 import type { DashboardDTO } from "@finanzas/api/lib/queries/dashboard";
@@ -160,6 +160,21 @@ export function createAdminSettings() {
   return createQuery(() => ({
     queryKey: queryKeys.adminSettings,
     queryFn: () => apiGet<AdminSettingsDTO>("/api/admin/settings"),
+  }));
+}
+
+/** Datos de un enlace de correo (invitación o restablecer); null si no vale o venció */
+export function createEmailLink<T>(path: string, token: string) {
+  return createQuery(() => ({
+    queryKey: ["email-link", path, token],
+    queryFn: async () => {
+      if (!token) return null;
+      const res = await apiFetch(`${path}?token=${encodeURIComponent(token)}`);
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`Error ${res.status}`);
+      return (await res.json()) as T;
+    },
+    retry: false,
   }));
 }
 
