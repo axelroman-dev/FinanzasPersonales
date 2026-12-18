@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Pencil, Plus, Wallet } from "@lucide/svelte";
+  import { CreditCard, Pencil, Plus, Wallet } from "@lucide/svelte";
   import type { AccountDTO } from "@finanzas/api/lib/queries/accounts";
   import { formatCurrency } from "@finanzas/client/utils";
   import { ACCOUNT_TYPE_LABEL, ACCOUNT_TYPE_ORDER } from "@finanzas/shared/account-types";
@@ -8,17 +8,18 @@
   import PageError from "#lib/components/shared/PageError.svelte";
   import PageSkeleton from "#lib/components/shared/PageSkeleton.svelte";
   import RatesNotice from "#lib/components/shared/RatesNotice.svelte";
+  import TransactionDialog from "#lib/components/transactions/TransactionDialog.svelte";
   import Badge from "#lib/components/ui/Badge.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
   import Progress from "#lib/components/ui/Progress.svelte";
-  import { createAccounts, createMe, createRates } from "#lib/queries.ts";
-
-  // TODO(migración): el botón «Pagar tarjeta» llega con el formulario de movimientos
+  import { createAccounts, createMe, createRates, createTransactionFormOptions } from "#lib/queries.ts";
 
   const me = createMe();
   const accounts = createAccounts();
   const rates = createRates();
+  // Solo para el botón «Pagar tarjeta»: la página no lo espera
+  const formOptions = createTransactionFormOptions();
 
   const error = $derived(me.error ?? accounts.error ?? rates.error);
 
@@ -56,6 +57,8 @@
 {:else}
   {@const currencies = me.data.currencies}
   {@const primary = me.data.primaryCurrency}
+  <!-- Para pagar una tarjeta hace falta una cuenta de la que salga el dinero -->
+  {@const canPayCards = accounts.data.some((a) => a.type !== "CREDIT")}
   <div class="p-4 sm:p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
@@ -160,6 +163,26 @@
                       </div>
                     {/if}
                   </div>
+                {/if}
+
+                {#if acc.type === "CREDIT" && acc.balance > 0 && canPayCards && formOptions.data}
+                  <TransactionDialog
+                    mode="create"
+                    options={formOptions.data}
+                    defaults={{
+                      type: "CARD_PAYMENT",
+                      accountId: acc.id,
+                      amount: acc.balance,
+                      description: `Pago ${acc.name}`,
+                    }}
+                  >
+                    {#snippet trigger(props)}
+                      <Button {...props} variant="outline" size="sm" class="w-full">
+                        <CreditCard class="h-4 w-4" />
+                        Pagar tarjeta
+                      </Button>
+                    {/snippet}
+                  </TransactionDialog>
                 {/if}
               </div>
             </Card>

@@ -20,7 +20,7 @@ export type TransactionFilters = {
  * Filtros desde la URL (de la página o de la API). Lo que no tenga forma
  * válida se ignora (ver lib/search-params).
  */
-export function parseTransactionFilters(params: URLSearchParams): TransactionFilters {
+export function parseTransactionFilters(params: Pick<URLSearchParams, "get">): TransactionFilters {
   const get = (key: string) => params.get(key) ?? undefined;
   return {
     from: dateParam(get("from")),
