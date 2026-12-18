@@ -5,6 +5,7 @@ import type { MeDTO } from "@finanzas/api/lib/queries/me";
 import type { DashboardDTO } from "@finanzas/api/lib/queries/dashboard";
 import type { CategoryMonthTotalsDTO } from "@finanzas/api/lib/queries/categories";
 import type { ReportDTO } from "@finanzas/api/lib/queries/reports";
+import type { getCurrencyFormProps } from "@finanzas/api/lib/onboarding";
 import type { SubscriptionsDTO } from "@finanzas/api/lib/queries/subscriptions";
 import type { WishlistDTO } from "@finanzas/api/lib/queries/wishlist";
 import type { CategoryNode } from "@finanzas/api/lib/categories";
@@ -30,6 +31,7 @@ export const queryKeys = {
   categoryMonthTotals: ["categories", "month-totals"] as const,
   subscriptions: ["subscriptions"] as const,
   wishlist: ["wishlist"] as const,
+  currencySettings: ["profile", "currencies"] as const,
   report: (from: string, to: string) => ["reports", from, to] as const,
   transactionFormOptions: ["transactions", "form-options"] as const,
   transactions: (filters: TransactionFilters) => ["transactions", "list", filters] as const,
@@ -133,6 +135,15 @@ export function createReport(range: () => { from: string; to: string }) {
   });
 }
 
+export type CurrencyFormProps = Awaited<ReturnType<typeof getCurrencyFormProps>>;
+
+export function createCurrencySettings() {
+  return createQuery(() => ({
+    queryKey: queryKeys.currencySettings,
+    queryFn: () => apiGet<CurrencyFormProps>("/api/profile/currencies"),
+  }));
+}
+
 export function createTransactionFormOptions() {
   return createQuery(() => ({
     queryKey: queryKeys.transactionFormOptions,
@@ -156,6 +167,12 @@ export function createTransactions(filters: () => TransactionFilters) {
 }
 
 /** Después de guardar algo: vuelve a pedir a la API lo que se está mostrando */
+/** Borra todo el caché: la sesión cambió (p. ej. terminó la bienvenida) */
+export function useResetSession() {
+  const queryClient = useQueryClient();
+  return () => queryClient.clear();
+}
+
 export function useRefreshData() {
   const queryClient = useQueryClient();
   return () => queryClient.invalidateQueries();
