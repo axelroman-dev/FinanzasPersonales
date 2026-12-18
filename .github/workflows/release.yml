@@ -90,4 +90,4 @@ jobs:
                   password: ${{ secrets.DOCKERHUB_TOKEN }}
                   repository: ${{ env.DOCKERHUB_IMAGE }}
                   readme-filepath: ./docker/README.md
-                  short-description: App de finanzas personales (Next.js + PostgreSQL)
+                  short-description: App de finanzas personales (SvelteKit + Hono + PostgreSQL)

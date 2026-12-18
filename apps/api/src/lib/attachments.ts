@@ -58,6 +58,7 @@ export function detectType(buf: Buffer): DetectedType | null {
 /** Nombre para mostrar: sin rutas ni caracteres de control, y con la extensión real */
 export function sanitizeName(name: string, mimeType: string): string {
   const base = (name.split(/[\\/]/).pop() ?? "")
+    // eslint-disable-next-line no-control-regex -- quitar los caracteres de control es justo la idea
     .replace(/[\u0000-\u001f\u007f"]/g, "")
     .trim();
   const stem = base.replace(/\.[^.]*$/, "").slice(0, 90) || "recibo";

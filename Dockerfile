@@ -11,7 +11,6 @@ WORKDIR /app
 # (necesario para su postinstall)
 COPY package.json package-lock.json* ./
 COPY apps/api/package.json ./apps/api/
-COPY apps/web/package.json ./apps/web/
 COPY apps/web-svelte/package.json ./apps/web-svelte/
 COPY apps/desktop/package.json ./apps/desktop/
 COPY packages/shared/package.json ./packages/shared/
@@ -34,14 +33,12 @@ WORKDIR /app
 COPY --from=deps /app ./
 COPY . .
 
-# Desactivar telemetría en builds
-ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
 # Generar cliente Prisma
 RUN npx prisma generate
 
-# Build: export estático de la web (apps/web/.next-web) y servidor de Hono
+# Build: la interfaz (apps/web-svelte/build) y el servidor de Hono
 # (apps/api/dist)
 RUN npm run build
 
@@ -62,7 +59,6 @@ RUN apk add --no-cache openssl dumb-init
 WORKDIR /app
 
 ENV NODE_ENV=production
-ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV LISTEN_HOST=0.0.0.0
 ENV STATIC_DIR=/app/web
@@ -84,7 +80,7 @@ RUN npm install --omit=dev --no-audit --no-fund --no-package-lock \
 # Copiar solo lo necesario desde el builder
 # El runner tiene la forma de apps/api: dist, prisma y scripts, más la web
 COPY --from=builder --chown=nextjs:nodejs /app/apps/api/dist ./dist
-COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next-web ./web
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web-svelte/build ./web
 COPY --from=builder --chown=nextjs:nodejs /app/apps/api/prisma ./prisma
 COPY --from=builder --chown=nextjs:nodejs /app/apps/api/scripts ./scripts
 

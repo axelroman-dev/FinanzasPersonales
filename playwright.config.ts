@@ -4,8 +4,7 @@ import path from "node:path";
 /**
  * Tests e2e de la interfaz (tests/e2e): un navegador real contra el servidor
  * de Hono con la interfaz compilada. Prueban los flujos clave tal como los ve
- * el usuario, para que la migración del frontend (docs/plan-migracion-backend.md)
- * no cambie su comportamiento.
+ * el usuario.
  *
  *   npm run build:web    # la interfaz que se prueba
  *   npm run test:e2e     # levanta el servidor solo (o reusa uno en E2E_URL)

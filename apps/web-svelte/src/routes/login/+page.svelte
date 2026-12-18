@@ -4,17 +4,21 @@
   import { useQueryClient } from "@tanstack/svelte-query";
   import { hasSession, signInWithPassword } from "@finanzas/client/session";
   import { getRememberedEmail, updateRememberedEmail } from "@finanzas/client/remembered-email";
+  import { isNative } from "@finanzas/client/platform";
   import AuthShell from "#lib/components/shared/AuthShell.svelte";
+  import ServerPicker from "#lib/components/shared/ServerPicker.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Checkbox from "#lib/components/ui/Checkbox.svelte";
   import Input from "#lib/components/ui/Input.svelte";
   import Label from "#lib/components/ui/Label.svelte";
   import { createPublicConfig } from "#lib/queries.ts";
-
-  // TODO(migración): el selector de servidor de las apps nativas (ServerPicker)
+  import { needsServer } from "#lib/native-server.svelte.ts";
 
   const queryClient = useQueryClient();
-  const config = createPublicConfig();
+  const native = isNative();
+  // La app nativa no sabe a quién preguntar hasta elegir servidor
+  const ready = $derived(!needsServer());
+  const config = createPublicConfig(() => ready);
 
   const callbackUrl = page.url.searchParams.get("callbackUrl") ?? undefined;
   const remembered = getRememberedEmail();
@@ -30,8 +34,10 @@
     return url && url.startsWith("/") && !url.startsWith("//") ? url : "/";
   }
 
-  // Con una sesión vigente no hay nada que hacer aquí
+  // Con una sesión vigente no hay nada que hacer aquí (la app decide después
+  // si toca cambiar la contraseña o la bienvenida)
   $effect(() => {
+    if (!ready) return;
     let cancelled = false;
     hasSession().then((yes) => {
       if (yes && !cancelled) goto(safeCallback(callbackUrl), { replace: true });
@@ -64,6 +70,7 @@
       Tu contraseña se actualizó. Inicia sesión con la nueva.
     </div>
   {/if}
+  {#if ready}
   <form {onsubmit} class="space-y-4">
     <div class="space-y-2">
       <Label for="email">Email</Label>
@@ -84,7 +91,6 @@
           <a href="/forgot-password/" class="text-xs text-primary hover:underline">¿Olvidaste tu contraseña?</a>
         {/if}
       </div>
-      <!-- svelte-ignore a11y_autofocus -->
       <Input
         id="password"
         name="password"
@@ -118,4 +124,6 @@
       </p>
     {/if}
   </form>
+  {/if}
+  {#if native}<ServerPicker />{/if}
 </AuthShell>

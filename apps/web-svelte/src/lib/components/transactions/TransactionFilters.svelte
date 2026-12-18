@@ -19,6 +19,7 @@
   const params = $derived(page.url.searchParams);
 
   function update(key: string, value: string | null) {
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- local, solo arma la URL
     const next = new URLSearchParams(params.toString());
     if (value && value !== "all" && value !== "none") next.set(key, value);
     else next.delete(key);

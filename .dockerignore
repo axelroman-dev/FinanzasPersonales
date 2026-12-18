@@ -1,6 +1,4 @@
 **/node_modules
-**/.next
-**/.next-web
 **/.svelte-kit
 **/build
 **/dist
@@ -15,7 +13,6 @@ apps/desktop/src-tauri
 .DS_Store
 .vscode
 .idea
-**/next-env.d.ts
 **/*.tsbuildinfo
 README.md
 docker-compose.*.yml

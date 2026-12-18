@@ -1,10 +1,10 @@
 # Docker Compose para DESARROLLO
-# Solo levanta PostgreSQL. La app Next.js corre con `npm run dev` localmente
+# Solo levanta PostgreSQL. La app corre con `npm run dev` localmente
 # y se conecta a esta DB.
 #
 # Uso:
 #   npm run db:up      # levantar DB
-#   npm run dev        # arrancar Next.js en modo desarrollo
+#   npm run dev        # arrancar la app en modo desarrollo
 #   npm run db:down    # detener DB
 #   npm run db:reset   # reset completo (BORRA DATOS)
 

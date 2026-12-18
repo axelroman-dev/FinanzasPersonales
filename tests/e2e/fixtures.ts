@@ -52,6 +52,7 @@ export async function navigate(page: Page, section: string) {
  */
 export const test = base.extend<{ user: TestUser; signedIn: boolean }>({
   signedIn: [false, { option: true }],
+  // eslint-disable-next-line no-empty-pattern -- Playwright exige desestructurar
   user: async ({}, provide) => {
     await provide(await createUser());
   },

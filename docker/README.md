@@ -1,6 +1,6 @@
 # Finanzas Personales
 
-App web para gestionar finanzas personales, construida con **Next.js 14 + PostgreSQL + Prisma**.
+App web para gestionar finanzas personales, construida con **SvelteKit + Hono + PostgreSQL + Prisma**.
 
 Imagen pensada para uso personal / self-hosted.
 

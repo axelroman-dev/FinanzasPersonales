@@ -76,7 +76,6 @@
 
   <div class="space-y-2">
     <Label for="currentPassword">Contraseña actual</Label>
-    <!-- svelte-ignore a11y_autofocus -->
     <Input
       id="currentPassword"
       type="password"

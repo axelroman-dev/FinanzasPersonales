@@ -17,6 +17,7 @@
   const activeMonths = $derived(activePreset(from, to));
 
   function pushRange(newFrom: string, newTo: string) {
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- local, solo arma la URL
     const next = new URLSearchParams();
     if (newFrom && newFrom !== defaultFrom) next.set("from", newFrom);
     if (newTo && newTo !== defaultTo) next.set("to", newTo);
