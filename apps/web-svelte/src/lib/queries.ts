@@ -4,6 +4,7 @@ import type { AccountDTO } from "@finanzas/api/lib/queries/accounts";
 import type { MeDTO } from "@finanzas/api/lib/queries/me";
 import type { DashboardDTO } from "@finanzas/api/lib/queries/dashboard";
 import type { SubscriptionsDTO } from "@finanzas/api/lib/queries/subscriptions";
+import type { WishlistDTO } from "@finanzas/api/lib/queries/wishlist";
 import type { CategoryNode } from "@finanzas/api/lib/categories";
 import type { ConverterSnapshot } from "@finanzas/shared/converter";
 import type { PublicConfigDTO } from "@finanzas/api/lib/queries/public-config";
@@ -25,6 +26,7 @@ export const queryKeys = {
   dashboard: ["dashboard"] as const,
   categories: ["categories"] as const,
   subscriptions: ["subscriptions"] as const,
+  wishlist: ["wishlist"] as const,
   transactionFormOptions: ["transactions", "form-options"] as const,
   transactions: (filters: TransactionFilters) => ["transactions", "list", filters] as const,
 };
@@ -98,6 +100,13 @@ export function createSubscriptions() {
   return createQuery(() => ({
     queryKey: queryKeys.subscriptions,
     queryFn: () => apiGet<SubscriptionsDTO>("/api/subscriptions"),
+  }));
+}
+
+export function createWishlist() {
+  return createQuery(() => ({
+    queryKey: queryKeys.wishlist,
+    queryFn: () => apiGet<WishlistDTO>("/api/wishlist"),
   }));
 }
 
