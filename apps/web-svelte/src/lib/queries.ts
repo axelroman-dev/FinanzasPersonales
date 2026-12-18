@@ -6,6 +6,7 @@ import type { DashboardDTO } from "@finanzas/api/lib/queries/dashboard";
 import type { CategoryMonthTotalsDTO } from "@finanzas/api/lib/queries/categories";
 import type { ReportDTO } from "@finanzas/api/lib/queries/reports";
 import type { getCurrencyFormProps } from "@finanzas/api/lib/onboarding";
+import type { AdminSettingsDTO, AdminStatsDTO, AdminUsersDTO } from "@finanzas/api/lib/queries/admin";
 import type { SubscriptionsDTO } from "@finanzas/api/lib/queries/subscriptions";
 import type { WishlistDTO } from "@finanzas/api/lib/queries/wishlist";
 import type { CategoryNode } from "@finanzas/api/lib/categories";
@@ -31,6 +32,9 @@ export const queryKeys = {
   categoryMonthTotals: ["categories", "month-totals"] as const,
   subscriptions: ["subscriptions"] as const,
   wishlist: ["wishlist"] as const,
+  adminStats: ["admin", "stats"] as const,
+  adminUsers: ["admin", "users"] as const,
+  adminSettings: ["admin", "settings"] as const,
   currencySettings: ["profile", "currencies"] as const,
   report: (from: string, to: string) => ["reports", from, to] as const,
   transactionFormOptions: ["transactions", "form-options"] as const,
@@ -141,6 +145,21 @@ export function createCurrencySettings() {
   return createQuery(() => ({
     queryKey: queryKeys.currencySettings,
     queryFn: () => apiGet<CurrencyFormProps>("/api/profile/currencies"),
+  }));
+}
+
+export function createAdminStats() {
+  return createQuery(() => ({ queryKey: queryKeys.adminStats, queryFn: () => apiGet<AdminStatsDTO>("/api/admin/stats") }));
+}
+
+export function createAdminUsers() {
+  return createQuery(() => ({ queryKey: queryKeys.adminUsers, queryFn: () => apiGet<AdminUsersDTO>("/api/admin/users") }));
+}
+
+export function createAdminSettings() {
+  return createQuery(() => ({
+    queryKey: queryKeys.adminSettings,
+    queryFn: () => apiGet<AdminSettingsDTO>("/api/admin/settings"),
   }));
 }
 
