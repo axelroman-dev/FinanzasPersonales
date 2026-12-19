@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Registro, recuperación y bienvenida · escritorio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.cell{display:flex;align-items:center;justify-content:center;padding:56px 32px;border:1px solid var(--ln);border-radius:16px;background:var(--bg)}
+.fm{width:100%;max-width:380px;display:flex;flex-direction:column;gap:16px}
+.in{height:44px;padding:0 14px;border:1px solid var(--ln);border-radius:10px;background:var(--s1);font-size:15px}
+.pb{height:46px;border:0;border-radius:10px;background:var(--ac);color:var(--acx);font-size:15px;font-weight:600}
+.cd{flex:1;height:56px;border:1px solid var(--ln);border-radius:10px;background:var(--s1);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600}
+.lb{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="width:1280px;min-height:1000px;box-sizing:border-box;padding:40px;background:var(--s1);color:var(--tx);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
+
+<section class="cell" aria-labelledby="d1"><div class="fm">
+<span class="lb">Registro · paso 2 de 2</span>
+<h1 id="d1" style="margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em">Revisa tu correo</h1>
+<p style="margin:0;font-size:15px;line-height:22px;color:var(--t2)">Escribe el código de 6 dígitos que enviamos a <strong style="color:var(--tx);font-weight:500">ana@correo.mx</strong>.</p>
+<div role="group" aria-label="Código" style="display:flex;gap:8px"><span class="cd">4</span><span class="cd">8</span><span class="cd">2</span><span class="cd">9</span><span class="cd">1</span><span class="cd" style="border-color:var(--ac)">7</span></div>
+<button class="pb">Verificar y crear cuenta</button>
+<p style="margin:0;font-size:14px;color:var(--t3)">¿No llegó? <a href="#" style="text-decoration:none;font-weight:500">Reenviar código</a></p>
+</div></section>
+
+<section class="cell" aria-labelledby="d2"><div class="fm">
+<span class="lb">Recuperar acceso</span>
+<h1 id="d2" style="margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em">Recupera tu contraseña</h1>
+<p style="margin:0;font-size:15px;line-height:22px;color:var(--t2)">Te enviaremos un enlace para crear una nueva.</p>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)">Correo<input class="in" type="email" value="ana@correo.mx"></label>
+<button class="pb">Enviar enlace</button>
+<a href="#" style="font-size:14px;text-decoration:none">← Volver a iniciar sesión</a>
+</div></section>
+
+<section class="cell" aria-labelledby="d3"><div class="fm">
+<span class="lb" style="color:var(--warn)">◷ Cambio obligatorio</span>
+<h1 id="d3" style="margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em">Crea tu contraseña</h1>
+<p style="margin:0;font-size:15px;line-height:22px;color:var(--t2)">Entraste con una contraseña temporal. Cámbiala para continuar.</p>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)">Nueva contraseña<input class="in" type="password" value="nuevacontraseña"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)">Confirmar<input class="in" type="password" value="nuevacontr" style="border-color:var(--neg)"><span style="font-size:12px;color:var(--neg)">⚠ Las contraseñas no coinciden</span></label>
+<button class="pb">Guardar y continuar</button>
+</div></section>
+
+<section class="cell" aria-labelledby="d4"><div class="fm">
+<span class="lb">Bienvenida</span>
+<h1 id="d4" style="margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em">Hola, Ana. Elige tus monedas</h1>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)">Principal<select class="in"><option>MXN · Peso mexicano</option></select></label>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;color:var(--t2)">Secundarias</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button aria-pressed="true" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ac);background:var(--acs);color:var(--ac);font-size:14px;font-weight:600">✓ USD</button>
+<button aria-pressed="true" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ac);background:var(--acs);color:var(--ac);font-size:14px;font-weight:600">✓ EUR</button>
+<button aria-pressed="false" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:transparent;font-size:14px;color:var(--t2)">CAD</button>
+<button aria-pressed="false" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:transparent;font-size:14px;color:var(--t2)">GBP</button>
+</div></div>
+<button class="pb">Empezar</button>
+</div></section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>

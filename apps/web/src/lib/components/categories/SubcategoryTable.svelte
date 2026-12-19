@@ -38,7 +38,7 @@
       class: "col-span-2 lg:col-span-1",
       label: monthLabel,
       value: formatCurrency(monthTotal, currency),
-      color: isExpense ? "text-red-400" : "text-emerald-400",
+      color: isExpense ? "text-destructive" : "text-success",
     },
     { label: "Movimientos del mes", value: totalMovements.toString() },
     { label: "Subcategorías", value: `${subcategories.length}`, sublabel: `${usedSubs} con uso` },
@@ -123,7 +123,7 @@
                 <td
                   class={cn(
                     "px-3 py-2.5 text-sm text-right tabular-nums font-semibold sm:px-4",
-                    isExpense ? "text-red-400" : "text-emerald-400"
+                    isExpense ? "text-destructive" : "text-success"
                   )}
                 >
                   {formatCurrency(monthTotal, currency)}

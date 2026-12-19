@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Panel admin · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.fp *{scrollbar-width:none}
+.ur{display:flex;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid var(--ln);text-decoration:none;color:inherit}
+.gh{margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--tx)">
+<div style="height:844px;overflow-y:auto;box-sizing:border-box;padding:56px 20px 120px;display:flex;flex-direction:column;gap:22px">
+<header style="display:flex;align-items:center;gap:4px;height:52px">
+<a href="#" aria-label="Volver a Más" style="width:44px;height:44px;margin-left:-12px;display:flex;align-items:center;justify-content:center;color:var(--t2)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></a>
+<h1 style="margin:0;font-size:22px;font-weight:600">Panel admin</h1>
+</header>
+
+<section aria-label="Conteos" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--ln);border-radius:14px">
+<div style="padding:14px;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln)"><div style="font-size:12px;color:var(--t3)">Usuarios</div><div style="font-size:20px;font-weight:600">4</div></div>
+<div style="padding:14px;border-bottom:1px solid var(--ln)"><div style="font-size:12px;color:var(--t3)">Cuentas</div><div style="font-size:20px;font-weight:600">23</div></div>
+<div style="padding:14px;border-right:1px solid var(--ln)"><div style="font-size:12px;color:var(--t3)">Movimientos</div><div style="font-size:20px;font-weight:600">12,480</div></div>
+<div style="padding:14px"><div style="font-size:12px;color:var(--t3)">Recibos</div><div style="font-size:20px;font-weight:600">1.2 GB</div></div>
+</section>
+
+<section style="display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="gh">Usuarios</h2><button style="height:44px;padding:0 4px;border:0;background:transparent;color:var(--ac);font-size:15px;font-weight:600">+ Invitar</button></div>
+<a href="#" class="ur"><span style="width:40px;height:40px;border-radius:999px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">AL</span><span style="flex:1"><span style="display:block;font-size:15px;font-weight:500">Ana López (tú)</span><span style="display:block;font-size:13px;color:var(--t3)">Admin · activo</span></span></a>
+<a href="#" class="ur"><span style="width:40px;height:40px;border-radius:999px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">CR</span><span style="flex:1"><span style="display:block;font-size:15px;font-weight:500">Carlos Ruiz</span><span style="display:block;font-size:13px;color:var(--t3)">Usuario · activo</span></span><span style="color:var(--t3)">›</span></a>
+<a href="#" class="ur"><span style="width:40px;height:40px;border-radius:999px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">MF</span><span style="flex:1"><span style="display:block;font-size:15px;font-weight:500">María Fernández</span><span style="display:block;font-size:13px;color:var(--warn)">◷ Invitación enviada</span></span><span style="color:var(--t3)">›</span></a>
+<a href="#" class="ur" style="border-bottom:0"><span style="width:40px;height:40px;border-radius:999px;background:var(--s2);color:var(--t3);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">JP</span><span style="flex:1"><span style="display:block;font-size:15px;font-weight:500;color:var(--t2)">Jorge Pérez</span><span style="display:block;font-size:13px;color:var(--t3)">⊘ Desactivado</span></span><span style="color:var(--t3)">›</span></a>
+</section>
+
+<section style="display:flex;flex-direction:column">
+<h2 class="gh">Ajustes</h2>
+<div style="display:flex;justify-content:space-between;align-items:center;min-height:56px;border-bottom:1px solid var(--ln);font-size:15px"><span>Permitir registro</span><span role="switch" aria-checked="false" aria-label="Permitir registro" style="width:48px;height:28px;border-radius:999px;background:var(--s2);border:1px solid var(--ln);display:flex;align-items:center;padding:3px;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:999px;background:var(--t3)"></span></span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;min-height:56px;border-bottom:1px solid var(--ln);font-size:15px"><span><span style="display:block">Correo</span><span style="display:block;font-size:13px;color:var(--pos)">✓ Configurado</span></span><button style="height:44px;padding:0 12px;border:1px solid var(--ln);border-radius:10px;background:transparent;font-size:14px">Probar</button></div>
+<a href="#" style="display:flex;justify-content:space-between;align-items:center;min-height:56px;color:inherit;text-decoration:none;font-size:15px"><span>Exportar / importar todo</span><span style="color:var(--t3)">›</span></a>
+</section>
+</div>
+<div style="position:absolute;left:0;bottom:0;width:390px"><dc-import name="TabBar" active="mas" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>

@@ -26,7 +26,7 @@
   {@const totalExpense = flow.reduce((s, d) => s + d.expense, 0)}
   <div class="p-4 sm:p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
     <div>
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Hola, {me.data.name.split(" ")[0]}</h1>
+      <h1 class="page-title">Hola, {me.data.name.split(" ")[0]}</h1>
       <p class="text-muted-foreground">Resumen de tus finanzas</p>
     </div>
 
@@ -37,8 +37,8 @@
           <p class="text-sm font-medium text-muted-foreground uppercase tracking-wider">Balance real</p>
           <p
             class="text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight tabular-nums break-words {balance.realBalance >= 0
-              ? 'text-emerald-400'
-              : 'text-red-400'}"
+              ? 'text-success'
+              : 'text-destructive'}"
           >
             {money(balance.realBalance)}
           </p>
@@ -73,13 +73,13 @@
         "Deuda total",
         money(balance.creditUsed),
         `${balance.creditUsagePercent.toFixed(0)}% de uso global`,
-        "text-red-400"
+        "text-destructive"
       )}
       {@render kpi(
         "Compromisos del mes",
         money(balance.subscriptionsPending + balance.msiMonthlyTotal),
         "Suscripciones pendientes + MSI",
-        "text-amber-400",
+        "text-warning",
         "sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-1"
       )}
     </div>
@@ -95,7 +95,7 @@
             <span>Gastos: {money(totalExpense)}</span>
             <!-- Ajustes de cuenta: no son ingreso ni gasto, pero muestran lo que faltó registrar -->
             {#if unrecorded.count > 0}
-              <span class="text-amber-400" title="Neto de los ajustes de cuenta del mes; no se suma a ingresos ni gastos">
+              <span class="text-warning" title="Neto de los ajustes de cuenta del mes; no se suma a ingresos ni gastos">
                 Sin registrar: {money(unrecorded.net)}
               </span>
             {/if}
@@ -104,8 +104,8 @@
             data={flow}
             xKey="day"
             series={[
-              { key: "income", name: "Ingresos", color: "hsl(142 76% 50%)" },
-              { key: "expense", name: "Gastos", color: "hsl(0 84% 60%)" },
+              { key: "income", name: "Ingresos", color: "rgb(var(--success))" },
+              { key: "expense", name: "Gastos", color: "rgb(var(--destructive))" },
             ]}
             formatValue={money}
           />
@@ -142,7 +142,7 @@
       </div>
       <div class="p-6 pt-0">
         <div class="grid gap-4 grid-cols-2 xl:grid-cols-4">
-          {#each [{ label: "Débito", value: balance.accountSubtotals.DEBIT, cls: "" }, { label: "Crédito (deuda)", value: balance.accountSubtotals.CREDIT, cls: "text-red-400" }, { label: "Ahorro", value: balance.accountSubtotals.SAVINGS, cls: "" }, { label: "Vales", value: balance.accountSubtotals.VOUCHER, cls: "text-muted-foreground" }] as sub (sub.label)}
+          {#each [{ label: "Débito", value: balance.accountSubtotals.DEBIT, cls: "" }, { label: "Crédito (deuda)", value: balance.accountSubtotals.CREDIT, cls: "text-destructive" }, { label: "Ahorro", value: balance.accountSubtotals.SAVINGS, cls: "" }, { label: "Vales", value: balance.accountSubtotals.VOUCHER, cls: "text-muted-foreground" }] as sub (sub.label)}
             <div>
               <p class="text-xs text-muted-foreground">{sub.label}</p>
               <p class="text-lg font-semibold tabular-nums break-words {sub.cls}">{money(sub.value)}</p>

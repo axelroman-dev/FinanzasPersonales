@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Reportes · escritorio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.rw{display:grid;grid-template-columns:20px minmax(0,1fr) 56px 120px 160px;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--ln);font-size:15px;width:100%;border-left:0;border-right:0;border-top:0;background:transparent;padding:0;text-align:left}
+.sr{display:grid;grid-template-columns:20px minmax(0,1fr) 56px 120px 160px;align-items:center;gap:12px;min-height:40px;font-size:14px;color:var(--t2)}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="min-height:100vh;display:flex;flex-wrap:wrap;background:var(--bg);color:var(--tx)">
+<dc-import name="Sidebar" active="reportes" collapsed="{{ true }}" hint-size="72px,100%"></dc-import>
+<main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:40px 48px 56px">
+<div style="max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:36px">
+
+<header style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
+<h1 style="margin:0;font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.02em">Reportes</h1>
+<div role="group" aria-label="Periodo" style="display:flex;gap:8px;flex-wrap:wrap">
+<button aria-pressed="true" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ac);background:var(--acs);color:var(--ac);font-size:14px;font-weight:500">Este mes</button>
+<button aria-pressed="false" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:transparent;font-size:14px;color:var(--t2)">3 meses</button>
+<button aria-pressed="false" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:transparent;font-size:14px;color:var(--t2)">6 meses</button>
+<button aria-pressed="false" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:transparent;font-size:14px;color:var(--t2)">12 meses</button>
+<button style="height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:transparent;font-size:14px;color:var(--t2)">1 – 17 dic 2026 ▾</button>
+</div>
+</header>
+
+<section aria-label="Totales del periodo" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-bottom:32px;border-bottom:1px solid var(--ln)">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Ingresos</span><span style="font-size:26px;font-weight:600;letter-spacing:-.02em;color:var(--pos)">+$52,400.00</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Gastos</span><span style="font-size:26px;font-weight:600;letter-spacing:-.02em">−$31,862.40</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Ahorro</span><span style="font-size:26px;font-weight:600;letter-spacing:-.02em">$20,537.60</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Tasa de ahorro</span><span style="font-size:26px;font-weight:600;letter-spacing:-.02em">39.2%</span></div>
+</section>
+
+<section aria-labelledby="gc" style="display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+<div style="flex:0 0 240px;display:flex;flex-direction:column;gap:16px">
+<h2 id="gc" style="margin:0;font-size:17px;font-weight:600">Gastos por categoría</h2>
+<svg viewBox="0 0 200 200" width="240" height="240" role="img" aria-label="Dona: Vivienda 29.8%, Comida 26.4%, Compras 18.8%, Transporte 10.1%, Salud 5.8%, resto 9.1%">
+<g transform="rotate(-90 100 100)" fill="none" stroke-width="22">
+<circle cx="100" cy="100" r="70" stroke="#7C8CF8" stroke-dasharray="129.07 439.82" stroke-dashoffset="0"/>
+<circle cx="100" cy="100" r="70" stroke="#E7A35C" stroke-dasharray="114.11 439.82" stroke-dashoffset="-131.07"/>
+<circle cx="100" cy="100" r="70" stroke="#5FB7C9" stroke-dasharray="80.69 439.82" stroke-dashoffset="-247.18"/>
+<circle cx="100" cy="100" r="70" stroke="#C98BD9" stroke-dasharray="42.42 439.82" stroke-dashoffset="-329.87"/>
+<circle cx="100" cy="100" r="70" stroke="#6CC08B" stroke-dasharray="23.51 439.82" stroke-dashoffset="-374.29"/>
+<circle cx="100" cy="100" r="70" stroke="var(--t3)" stroke-dasharray="38.02 439.82" stroke-dashoffset="-399.80"/>
+</g>
+<text x="100" y="96" text-anchor="middle" font-size="18" font-weight="600" fill="var(--tx)">$31,862</text>
+<text x="100" y="116" text-anchor="middle" font-size="11" fill="var(--t3)">en 8 categorías</text>
+</svg>
+</div>
+
+<div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column">
+<div class="sr" style="min-height:28px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);border-bottom:1px solid var(--ln)"><span></span><span>Categoría</span><span style="text-align:right">%</span><span style="text-align:right">Monto</span><span></span></div>
+<button class="rw" aria-expanded="false"><span style="width:10px;height:10px;border-radius:3px;background:#7C8CF8"></span><span>Vivienda <span style="color:var(--t3)">›</span></span><span style="text-align:right;color:var(--t2)">29.8%</span><span style="text-align:right;font-weight:600">$9,500.00</span><span style="height:4px;border-radius:999px;background:var(--s2)"><span style="display:block;width:100%;height:4px;border-radius:999px;background:#7C8CF8"></span></span></button>
+<button class="rw" aria-expanded="true" style="border-bottom:0"><span style="width:10px;height:10px;border-radius:3px;background:#E7A35C"></span><span style="font-weight:600">Comida <span style="color:var(--t3)">⌄</span></span><span style="text-align:right;color:var(--t2)">26.4%</span><span style="text-align:right;font-weight:600">$8,420.50</span><span style="height:4px;border-radius:999px;background:var(--s2)"><span style="display:block;width:89%;height:4px;border-radius:999px;background:#E7A35C"></span></span></button>
+<div style="display:flex;flex-direction:column;padding:0 0 8px;border-bottom:1px solid var(--ln)">
+<div class="sr"><span></span><span style="padding-left:14px">Súper</span><span style="text-align:right">16.4%</span><span style="text-align:right">$5,210.50</span><span></span></div>
+<div class="sr"><span></span><span style="padding-left:14px">Restaurantes</span><span style="text-align:right">7.8%</span><span style="text-align:right">$2,480.00</span><span></span></div>
+<div class="sr"><span></span><span style="padding-left:14px">Café</span><span style="text-align:right">2.3%</span><span style="text-align:right">$730.00</span><span></span></div>
+</div>
+<button class="rw" aria-expanded="false"><span style="width:10px;height:10px;border-radius:3px;background:#5FB7C9"></span><span>Compras <span style="color:var(--t3)">›</span></span><span style="text-align:right;color:var(--t2)">18.8%</span><span style="text-align:right;font-weight:600">$5,981.42</span><span style="height:4px;border-radius:999px;background:var(--s2)"><span style="display:block;width:63%;height:4px;border-radius:999px;background:#5FB7C9"></span></span></button>
+<button class="rw" aria-expanded="false"><span style="width:10px;height:10px;border-radius:3px;background:#C98BD9"></span><span>Transporte <span style="color:var(--t3)">›</span></span><span style="text-align:right;color:var(--t2)">10.1%</span><span style="text-align:right;font-weight:600">$3,218.00</span><span style="height:4px;border-radius:999px;background:var(--s2)"><span style="display:block;width:34%;height:4px;border-radius:999px;background:#C98BD9"></span></span></button>
+<button class="rw" aria-expanded="false"><span style="width:10px;height:10px;border-radius:3px;background:#6CC08B"></span><span>Salud <span style="color:var(--t3)">›</span></span><span style="text-align:right;color:var(--t2)">5.8%</span><span style="text-align:right;font-weight:600">$1,850.00</span><span style="height:4px;border-radius:999px;background:var(--s2)"><span style="display:block;width:19%;height:4px;border-radius:999px;background:#6CC08B"></span></span></button>
+<button class="rw" aria-expanded="false" style="border-bottom:0"><span style="width:10px;height:10px;border-radius:3px;background:var(--t3)"></span><span>Resto <span style="color:var(--t3)">· Entretenimiento, Otros, Suscripciones ›</span></span><span style="text-align:right;color:var(--t2)">9.1%</span><span style="text-align:right;font-weight:600">$2,892.48</span><span style="height:4px;border-radius:999px;background:var(--s2)"><span style="display:block;width:30%;height:4px;border-radius:999px;background:var(--t3)"></span></span></button>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>

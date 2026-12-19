@@ -6,5 +6,5 @@
 </script>
 
 <div class={cn("p-4 sm:p-6 md:p-8 mx-auto", width)}>
-  <p class="text-sm text-red-400">No se pudieron cargar {what}: {error.message}</p>
+  <p class="text-sm text-destructive">No se pudieron cargar {what}: {error.message}</p>
 </div>

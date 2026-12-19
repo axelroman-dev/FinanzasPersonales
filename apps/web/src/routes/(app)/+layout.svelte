@@ -7,6 +7,7 @@
   import { SIDEBAR_COOKIE } from "@finanzas/client/utils";
   import { CHANGE_PASSWORD_PATH, WELCOME_PATH } from "@finanzas/shared/routes";
   import Sidebar from "#lib/components/shared/Sidebar.svelte";
+  import TabBar from "#lib/components/shared/TabBar.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import { createAvailableUpdate, createMe } from "#lib/queries.ts";
   import { needsServer } from "#lib/native-server.svelte.ts";
@@ -47,7 +48,7 @@
 {#if me.error}
   <div class="flex min-h-screen items-center justify-center p-4">
     <div class="max-w-sm space-y-4 text-center">
-      <p class="text-sm text-red-400">{me.error.message}</p>
+      <p class="text-sm text-destructive">{me.error.message}</p>
       {#if me.error instanceof NetworkError}
         <p class="text-xs text-muted-foreground">
           Revisa que el servidor esté encendido y que acepte este origen en CORS_ORIGINS.
@@ -67,12 +68,14 @@
 {:else if needsServer() || !me.data || redirectTo}
   <div class="min-h-screen" aria-busy="true"></div>
 {:else}
-  <div class="flex min-h-screen flex-col md:flex-row">
+  <div class="flex min-h-screen">
     <Sidebar
       user={{ name: me.data.name, email: me.data.email, role: me.data.role }}
       update={update.data ?? null}
       {defaultCollapsed}
     />
-    <main class="flex-1 min-w-0 md:min-h-screen">{@render children()}</main>
+    <!-- El espacio de abajo es el de la barra inferior (0 en escritorio) -->
+    <main class="min-w-0 flex-1 pb-[var(--tab-bar)]">{@render children()}</main>
+    <TabBar />
   </div>
 {/if}

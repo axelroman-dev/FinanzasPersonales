@@ -18,7 +18,7 @@
   <div class="min-h-screen flex items-center justify-center bg-background p-4">
     <div class="w-full max-w-md">
       <div class="mb-6 text-center">
-        <div class="mx-auto h-12 w-12 rounded-lg bg-amber-500/20 flex items-center justify-center mb-4">
+        <div class="mx-auto h-12 w-12 rounded-lg bg-warning/20 flex items-center justify-center mb-4">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
@@ -27,7 +27,7 @@
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
-            class="h-6 w-6 text-amber-500"
+            class="h-6 w-6 text-warning"
           >
             <path d="M12 9v2a2 2 0 0 1-2 2H6" />
             <path d="M12 9V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4" />

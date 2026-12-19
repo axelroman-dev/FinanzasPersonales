@@ -20,7 +20,7 @@
   <div class="p-4 sm:p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
     <div class="mb-2">
       <p class="text-xs uppercase tracking-wider text-muted-foreground">Panel de administración</p>
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Administración</h1>
+      <h1 class="page-title">Administración</h1>
     </div>
     {@render children()}
   </div>

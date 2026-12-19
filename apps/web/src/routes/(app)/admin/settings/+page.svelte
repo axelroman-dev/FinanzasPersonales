@@ -12,7 +12,7 @@
 </script>
 
 {#if settings.error}
-  <p class="text-sm text-red-400">No se pudo cargar la configuración: {settings.error.message}</p>
+  <p class="text-sm text-destructive">No se pudo cargar la configuración: {settings.error.message}</p>
 {:else if !settings.data}
   <div class="h-64 rounded-lg bg-muted animate-pulse" aria-busy="true"></div>
 {:else}

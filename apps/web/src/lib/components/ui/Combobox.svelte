@@ -86,7 +86,7 @@
         aria-label={ariaLabel}
         onkeydown={onTriggerKeyDown}
         class={cn(
-          "flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 py-2 text-left text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+          "flex h-[var(--control)] w-full items-center justify-between gap-2 rounded-md border border-input bg-card px-3 py-2 text-left text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
           className
         )}
       >
@@ -116,7 +116,7 @@
         e.preventDefault();
         input?.focus();
       }}
-      class="z-[60] w-[var(--bits-popover-anchor-width)] min-w-[14rem] rounded-md border bg-popover p-0 text-popover-foreground shadow-md outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2"
+      class="z-[60] w-[var(--bits-popover-anchor-width)] min-w-[14rem] rounded-md border bg-popover p-0 text-popover-foreground outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2"
     >
       <Command.Root filter={comboboxFilter} loop shouldFilter>
         <div class="flex items-center gap-2 border-b px-3">
@@ -125,7 +125,7 @@
             bind:ref={input}
             bind:value={search}
             placeholder={searchPlaceholder}
-            class="h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            class="h-[var(--control)] w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
         </div>
         <Command.List class="max-h-72 overflow-y-auto overscroll-contain p-1">

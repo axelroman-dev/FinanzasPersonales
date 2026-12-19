@@ -30,18 +30,18 @@
   {@const totalIncome = incomes.reduce((s, i) => s + i.total, 0)}
   {@const net = totalIncome - totalExpense}
   {@const kpis = [
-    { label: "Total ingresos", value: totalIncome, color: "text-emerald-400", class: "" },
-    { label: "Total gastos", value: totalExpense, color: "text-red-400", class: "" },
+    { label: "Total ingresos", value: totalIncome, color: "text-success", class: "" },
+    { label: "Total gastos", value: totalExpense, color: "text-destructive", class: "" },
     {
       label: "Balance del período",
       value: net,
-      color: net >= 0 ? "text-emerald-400" : "text-red-400",
+      color: net >= 0 ? "text-success" : "text-destructive",
       class: "sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-1",
     },
   ]}
   <div class="p-4 sm:p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
     <div>
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Reportes</h1>
+      <h1 class="page-title">Reportes</h1>
       <p class="text-muted-foreground">En qué se va y de dónde viene tu dinero</p>
     </div>
 
@@ -74,7 +74,7 @@
               no se suman a ingresos ni gastos
             </p>
           </div>
-          <p class="text-xl font-bold tabular-nums text-amber-400">{formatCurrency(unrecorded.net, currency)}</p>
+          <p class="text-xl font-bold tabular-nums text-warning">{formatCurrency(unrecorded.net, currency)}</p>
         </div>
       </Card>
     {/if}

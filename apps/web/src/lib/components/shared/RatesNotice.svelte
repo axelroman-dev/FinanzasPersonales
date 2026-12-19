@@ -16,7 +16,7 @@
     Totales en {rates.base}{#if rates.fetchedAt}
       {" "}al tipo de cambio de {rates.provider} del {formatDate(rates.fetchedAt)}{/if}.
     {#if missing.length > 0}
-      <span class="text-amber-400">
+      <span class="text-warning">
         Sin tipo de cambio para {missing.join(", ")}: no se incluye en los totales.
       </span>
     {/if}

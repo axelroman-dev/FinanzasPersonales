@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Dashboard · celular · claro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.fp *{scrollbar-width:none}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--tx)">
+<div style="height:844px;overflow-y:auto;box-sizing:border-box;padding:60px 20px 120px;display:flex;flex-direction:column;gap:28px">
+
+<header style="display:flex;justify-content:space-between;align-items:center">
+<div><h1 style="margin:0;font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.01em">Hola, Ana</h1><p style="margin:2px 0 0;font-size:13px;color:var(--t3)">Jueves 17 dic</p></div>
+<a href="#" aria-label="Mi perfil" style="width:44px;height:44px;border-radius:999px;background:var(--s2);color:var(--tx);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;text-decoration:none">AL</a>
+</header>
+
+<section aria-labelledby="mbr" style="display:flex;flex-direction:column;gap:16px">
+<div>
+<h2 id="mbr" style="margin:0;font-size:14px;font-weight:500;color:var(--t2)">Balance real</h2>
+<div style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-.035em;margin-top:4px">$199,505<span style="color:var(--t3)">.95</span></div>
+</div>
+<dl style="margin:0;display:flex;flex-direction:column;gap:8px;font-size:14px">
+<div style="display:flex;justify-content:space-between"><dt style="color:var(--t3)">Dinero en cuentas</dt><dd style="margin:0;font-weight:500">$273,646.25</dd></div>
+<div style="display:flex;justify-content:space-between"><dt style="color:var(--t3)">Deuda de tarjetas</dt><dd style="margin:0;font-weight:500">−$59,540.30</dd></div>
+<div style="display:flex;justify-content:space-between"><dt style="color:var(--t3)">MSI pendientes</dt><dd style="margin:0;font-weight:500">−$14,600.00</dd></div>
+</dl>
+</section>
+
+<section aria-label="Indicadores de diciembre" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ln);border-radius:12px">
+<div style="padding:14px 12px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--ln)"><span style="font-size:12px;color:var(--t3)">Ingresos</span><span style="font-size:15px;font-weight:600">$52,400</span><span style="font-size:12px;color:var(--pos)">↑ 4.0%</span></div>
+<div style="padding:14px 12px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--ln)"><span style="font-size:12px;color:var(--t3)">Gastos</span><span style="font-size:15px;font-weight:600">$31,862</span><span style="font-size:12px;color:var(--pos)">↓ 6.3%</span></div>
+<div style="padding:14px 12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:var(--t3)">Ahorro</span><span style="font-size:15px;font-weight:600">$20,538</span><span style="font-size:12px;color:var(--t2)">39%</span></div>
+</section>
+
+<section aria-labelledby="mpc" style="display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><h2 id="mpc" style="margin:0;font-size:17px;font-weight:600">Próximos cortes y pagos</h2></div>
+<a href="#" style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid var(--ln);color:inherit;text-decoration:none"><span><span style="display:block;font-size:15px;font-weight:500">Amex Oro</span><span style="display:block;font-size:13px;color:var(--warn)">◷ Corte mañana · paga antes 7 ene</span></span><span style="font-size:15px;font-weight:600">$31,250.00</span></a>
+<a href="#" style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid var(--ln);color:inherit;text-decoration:none"><span><span style="display:block;font-size:15px;font-weight:500">Nu</span><span style="display:block;font-size:13px;color:var(--t3)">Corte 20 dic · paga antes 9 ene</span></span><span style="font-size:15px;font-weight:600">$9,870.00</span></a>
+<a href="#" style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;color:inherit;text-decoration:none"><span><span style="display:block;font-size:15px;font-weight:500">BBVA Azul</span><span style="display:block;font-size:13px;color:var(--t3)">Pago límite 25 dic · en 8 días</span></span><span style="font-size:15px;font-weight:600">$12,940.00</span></a>
+</section>
+
+<section aria-labelledby="mfl" style="display:flex;flex-direction:column;gap:8px">
+<h2 id="mfl" style="margin:0;font-size:17px;font-weight:600">Flujo de diciembre</h2>
+<svg viewBox="0 0 350 170" width="350" role="img" aria-label="Ingresos 52,400 contra gastos 31,862.40 al 17 de diciembre" style="display:block;overflow:visible">
+<line x1="0" y1="140" x2="350" y2="140" stroke="var(--ln)"/>
+<path d="M0 140V95H86V90H164V30H184" fill="none" stroke="var(--pos)" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="0,128 22,125 44,122 86,114 130,104 164,94 175,82 184,78" fill="none" stroke="var(--neg)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="184" cy="30" r="3.5" fill="var(--pos)"/><circle cx="184" cy="78" r="3.5" fill="var(--neg)"/>
+<text x="196" y="28" font-size="12" fill="var(--t2)">↑ Ingresos</text><text x="196" y="44" font-size="13" font-weight="600" fill="var(--tx)">$52,400</text>
+<text x="196" y="78" font-size="12" fill="var(--t2)">↓ Gastos</text><text x="196" y="94" font-size="13" font-weight="600" fill="var(--tx)">$31,862</text>
+<text x="0" y="160" font-size="11" fill="var(--t3)">1 dic</text><text x="350" y="160" font-size="11" text-anchor="end" fill="var(--t3)">31 dic</text>
+</svg>
+</section>
+
+<section aria-labelledby="mst" style="display:flex;flex-direction:column">
+<h2 id="mst" style="margin:0 0 4px;font-size:17px;font-weight:600">Por tipo de cuenta</h2>
+<div style="display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid var(--ln);font-size:15px"><span>Débito</span><span style="font-weight:600">$60,645.50</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid var(--ln);font-size:15px"><span>Efectivo</span><span style="font-weight:600">$1,850.00</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid var(--ln);font-size:15px"><span>Ahorro</span><span style="font-weight:600">$106,840.00</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid var(--ln);font-size:15px"><span>Inversión</span><span style="font-weight:600">$104,310.75</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;min-height:48px;font-size:15px"><span>Tarjetas de crédito</span><span style="font-weight:600;color:var(--neg)">−$59,540.30</span></div>
+<p style="margin:12px 0 0;font-size:12px;line-height:18px;color:var(--t3)">Totales en MXN al tipo de cambio del Banco Central Europeo del 17 dic 2026</p>
+</section>
+</div>
+
+<a href="#" aria-label="Nuevo movimiento" style="position:absolute;right:20px;bottom:104px;width:56px;height:56px;border-radius:16px;background:var(--ac);color:var(--acx);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+<div style="position:absolute;left:0;bottom:0;width:390px"><dc-import name="TabBar" active="inicio" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"claro"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'claro' };
+}
+}
+</script>
+</body>
+</html>

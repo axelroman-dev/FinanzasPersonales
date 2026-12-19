@@ -307,7 +307,7 @@
       <div class="-mt-2 space-y-2">
         {#if previewRate === null && chargedManual === null}
           <p class="text-xs text-muted-foreground">
-            <span class="text-amber-400">
+            <span class="text-warning">
               Sin tipo de cambio {amountCurrency}→{sourceCurrency}: revisa tu proveedor en Mi perfil
             </span>
             o
@@ -402,7 +402,7 @@
             <p class="text-xs text-muted-foreground">Esta tarjeta no tiene deuda</p>
           {:else}
             <p class="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-              Deuda actual: <span class="tabular-nums text-red-400">{formatCurrency(card.balance, card.currency)}</span>
+              Deuda actual: <span class="tabular-nums text-destructive">{formatCurrency(card.balance, card.currency)}</span>
               <button type="button" onclick={() => (amount = card.balance)} class="text-primary hover:underline">
                 Pagar todo
               </button>

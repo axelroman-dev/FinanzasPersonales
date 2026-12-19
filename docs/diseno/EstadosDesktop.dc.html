@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Estados vacío, carga y error · escritorio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.pn{border:1px solid var(--ln);border-radius:16px;background:var(--bg);padding:36px 40px;display:flex;flex-direction:column;gap:20px}
+.lb{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.sk{background:var(--s2);border-radius:6px;animation:pulse 1.1s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.55}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.sk{animation:none}}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="width:1280px;box-sizing:border-box;padding:40px;background:var(--s1);color:var(--tx);display:flex;flex-direction:column;gap:24px">
+
+<section class="pn" aria-labelledby="x1">
+<span class="lb">Vacío · Movimientos con filtros sin resultados</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><span style="height:36px;padding:0 12px;border:1px solid var(--ln);border-radius:8px;display:flex;align-items:center;font-size:14px">1 – 17 dic 2026</span><span style="height:36px;padding:0 12px;border:1px solid var(--ac);border-radius:8px;display:flex;align-items:center;font-size:14px;color:var(--ac);background:var(--acs)">Categoría: Salud ✕</span><span style="height:36px;padding:0 12px;border:1px solid var(--ac);border-radius:8px;display:flex;align-items:center;font-size:14px;color:var(--ac);background:var(--acs)">Cuenta: Efectivo ✕</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:32px 0">
+<h2 id="x1" style="margin:0;font-size:18px;font-weight:600">Nada con estos filtros</h2>
+<p style="margin:0;font-size:15px;color:var(--t2)">No hay gastos de Salud pagados con Efectivo en este periodo.</p>
+<div style="display:flex;gap:8px;margin-top:8px"><button style="height:38px;padding:0 16px;border:1px solid var(--ln);border-radius:8px;background:transparent;font-size:14px;font-weight:500">Quitar filtros</button><button style="height:38px;padding:0 16px;border:0;border-radius:8px;background:var(--ac);color:var(--acx);font-size:14px;font-weight:600">Nuevo movimiento</button></div>
+</div>
+</section>
+
+<section class="pn" aria-label="Dashboard cargando" aria-busy="true">
+<span class="lb">Cargando · Dashboard</span>
+<div style="display:flex;gap:64px;align-items:flex-end">
+<div style="flex:1;display:flex;flex-direction:column;gap:12px"><span class="sk" style="width:100px;height:14px"></span><span class="sk" style="width:340px;height:56px;border-radius:10px"></span><span class="sk" style="width:420px;height:14px"></span></div>
+<div style="flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px"><span class="sk" style="height:64px;border-radius:10px"></span><span class="sk" style="height:64px;border-radius:10px"></span><span class="sk" style="height:64px;border-radius:10px"></span></div>
+</div>
+<div style="display:flex;gap:40px"><span class="sk" style="flex:2;height:180px;border-radius:12px"></span><span style="flex:1;display:flex;flex-direction:column;gap:14px"><span class="sk" style="height:44px"></span><span class="sk" style="height:44px"></span><span class="sk" style="height:44px"></span></span></div>
+</section>
+
+<section class="pn" aria-labelledby="x3">
+<span class="lb">Error · Reportes</span>
+<div role="alert" style="display:flex;align-items:center;gap:16px;padding:16px 20px;border:1px solid var(--neg);border-radius:12px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--neg)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+<div style="flex:1"><h2 id="x3" style="margin:0;font-size:15px;font-weight:600">No pudimos generar el reporte</h2><p style="margin:2px 0 0;font-size:14px;color:var(--t2)">El servidor tardó demasiado en responder. Tus datos están a salvo.</p></div>
+<button style="height:38px;padding:0 16px;border:0;border-radius:8px;background:var(--ac);color:var(--acx);font-size:14px;font-weight:600">Reintentar</button>
+</div>
+<div role="status" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--ln);border-radius:12px;font-size:14px;color:var(--t2)"><span style="color:var(--warn)">◷</span>Tipo de cambio de hoy no disponible: usamos el del Banco Central Europeo del 16 dic 2026.</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":1280,"height":1120}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>

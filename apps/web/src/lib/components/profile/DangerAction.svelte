@@ -68,7 +68,7 @@
   <div>
     <p class="font-medium">{title}</p>
     <p class="text-sm text-muted-foreground">{description}</p>
-    {#if success}<p class="text-sm text-emerald-400 mt-1">Listo.</p>{/if}
+    {#if success}<p class="text-sm text-success mt-1">Listo.</p>{/if}
   </div>
   <Dialog.Root {open} {onOpenChange}>
     <Dialog.Trigger>

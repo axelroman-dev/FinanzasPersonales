@@ -68,10 +68,10 @@ export function txVisuals(tx: Tx) {
   const color = tx.isInitialBalance
     ? "text-foreground"
     : tx.type === "INCOME"
-      ? "text-emerald-400"
+      ? "text-success"
       : tx.type === "EXPENSE"
-        ? "text-red-400"
-        : "text-blue-400";
+        ? "text-foreground"
+        : "text-muted-foreground";
   const sign = tx.type === "INCOME" ? "+" : tx.type === "EXPENSE" ? "−" : "";
   const label = tx.isAdjustment
     ? "Ajuste"

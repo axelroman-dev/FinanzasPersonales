@@ -4,12 +4,25 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!-- Color de --background: barra del navegador en móvil -->
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#0e0f11" />
     <meta name="description" content="Gestión de finanzas personales con balance real" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Finanzas Personales</title>
+    <script>
+      // El tema antes de pintar, para que no destelle (ver lib/theme.svelte.ts)
+      (function () {
+        var theme = "dark";
+        try {
+          theme = localStorage.getItem("finanzas.theme") || "dark";
+        } catch (e) {}
+        var android = "__TAURI_INTERNALS__" in window && /android/i.test(navigator.userAgent);
+        var light = theme === "light" || (theme === "system" && matchMedia("(prefers-color-scheme: light)").matches);
+        if (android || !light) document.documentElement.classList.add("dark");
+        else document.querySelector('meta[name="theme-color"]').content = "#f6f6f4";
+      })();
+    </script>
     %sveltekit.head%
   </head>
   <body class="min-h-screen bg-background text-foreground font-sans antialiased" data-sveltekit-preload-data="hover">

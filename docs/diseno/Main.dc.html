@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Sistema de diseño · Finanzas Personales</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+.fp button,.fp input,.fp select{font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="width:1440px;min-height:2480px;box-sizing:border-box;padding:80px 96px;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;gap:72px">
+
+<header style="display:flex;justify-content:space-between;align-items:flex-end;gap:48px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ac)">Finanzas Personales · v1</div>
+<h1 style="margin:0;font-size:56px;line-height:60px;font-weight:650;letter-spacing:-.03em">Sistema de diseño</h1>
+<p style="margin:0;font-size:17px;line-height:26px;color:var(--t2);max-width:640px">Minimalista y esencial: la tipografía y los montos son los protagonistas. Un solo acento; lo positivo y lo negativo siempre llevan signo o ícono además del color.</p>
+</div>
+<div style="text-align:right">
+<div style="font-size:13px;color:var(--t3)">Balance real</div>
+<div style="font-size:56px;line-height:60px;font-weight:600;letter-spacing:-.03em">$199,505<span style="color:var(--t3)">.95</span></div>
+</div>
+</header>
+
+<section style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px">
+<div style="background:#0E0F11;color:#F3F4F6;border:1px solid #272A30;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:20px;font-weight:600">Modo oscuro <span style="font-weight:400;color:#A6ABB3">· principal</span></h2><span style="font-size:12px;color:#858B94">Contraste de texto ≥ 4.5:1</span></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px">
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#0E0F11;border:1px solid #33373D"></div><div><div style="font-size:14px;font-weight:600">Fondo</div><div style="font-size:12px;color:#858B94">--bg · #0E0F11</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#15171A;border:1px solid #33373D"></div><div><div style="font-size:14px;font-weight:600">Superficie</div><div style="font-size:12px;color:#858B94">--s1 · #15171A</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#1C1F23;border:1px solid #33373D"></div><div><div style="font-size:14px;font-weight:600">Superficie 2</div><div style="font-size:12px;color:#858B94">--s2 · #1C1F23</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#272A30"></div><div><div style="font-size:14px;font-weight:600">Línea</div><div style="font-size:12px;color:#858B94">--ln · #272A30</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#F3F4F6"></div><div><div style="font-size:14px;font-weight:600">Texto</div><div style="font-size:12px;color:#858B94">--tx · #F3F4F6</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#A6ABB3"></div><div><div style="font-size:14px;font-weight:600">Texto 2 / 3</div><div style="font-size:12px;color:#858B94">#A6ABB3 · #858B94</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#8E9BFF"></div><div><div style="font-size:14px;font-weight:600">Acento</div><div style="font-size:12px;color:#858B94">--ac · #8E9BFF</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#F2C46D"></div><div><div style="font-size:14px;font-weight:600">Aviso</div><div style="font-size:12px;color:#858B94">--warn · #F2C46D</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#5DD39E"></div><div><div style="font-size:14px;font-weight:600">Positivo <span style="color:#5DD39E">↑ +</span></div><div style="font-size:12px;color:#858B94">--pos · #5DD39E</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#FF9B7A"></div><div><div style="font-size:14px;font-weight:600">Negativo <span style="color:#FF9B7A">↓ −</span></div><div style="font-size:12px;color:#858B94">--neg · #FF9B7A</div></div></div>
+</div>
+</div>
+<div style="background:#F6F6F4;color:#121316;border:1px solid #E2E2DE;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:20px;font-weight:600">Modo claro <span style="font-weight:400;color:#4E535B">· equivalente</span></h2><span style="font-size:12px;color:#62676F">Mismos tokens, otros valores</span></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px">
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#F6F6F4;border:1px solid #D6D6D1"></div><div><div style="font-size:14px;font-weight:600">Fondo</div><div style="font-size:12px;color:#62676F">--bg · #F6F6F4</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#FFFFFF;border:1px solid #D6D6D1"></div><div><div style="font-size:14px;font-weight:600">Superficie</div><div style="font-size:12px;color:#62676F">--s1 · #FFFFFF</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#EFEFEC;border:1px solid #D6D6D1"></div><div><div style="font-size:14px;font-weight:600">Superficie 2</div><div style="font-size:12px;color:#62676F">--s2 · #EFEFEC</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#E2E2DE"></div><div><div style="font-size:14px;font-weight:600">Línea</div><div style="font-size:12px;color:#62676F">--ln · #E2E2DE</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#121316"></div><div><div style="font-size:14px;font-weight:600">Texto</div><div style="font-size:12px;color:#62676F">--tx · #121316</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#4E535B"></div><div><div style="font-size:14px;font-weight:600">Texto 2 / 3</div><div style="font-size:12px;color:#62676F">#4E535B · #62676F</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#3B4BD6"></div><div><div style="font-size:14px;font-weight:600">Acento</div><div style="font-size:12px;color:#62676F">--ac · #3B4BD6</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#8A5A00"></div><div><div style="font-size:14px;font-weight:600">Aviso</div><div style="font-size:12px;color:#62676F">--warn · #8A5A00</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#0E7A49"></div><div><div style="font-size:14px;font-weight:600">Positivo <span style="color:#0E7A49">↑ +</span></div><div style="font-size:12px;color:#62676F">--pos · #0E7A49</div></div></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;background:#B5400F"></div><div><div style="font-size:14px;font-weight:600">Negativo <span style="color:#B5400F">↓ −</span></div><div style="font-size:12px;color:#62676F">--neg · #B5400F</div></div></div>
+</div>
+</div>
+</section>
+
+<section style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:64px">
+<div style="display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Tipografía · Inter, cifras tabulares</h2>
+<div style="display:flex;align-items:baseline;gap:24px;border-bottom:1px solid var(--ln);padding-bottom:16px"><span style="width:140px;flex:none;font-size:12px;color:var(--t3)">Monto XL · 48/52 · 600</span><span style="font-size:48px;line-height:52px;font-weight:600;letter-spacing:-.03em">$273,646.25</span></div>
+<div style="display:flex;align-items:baseline;gap:24px;border-bottom:1px solid var(--ln);padding-bottom:16px"><span style="width:140px;flex:none;font-size:12px;color:var(--t3)">Título · 28/34 · 600</span><span style="font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.02em">Movimientos</span></div>
+<div style="display:flex;align-items:baseline;gap:24px;border-bottom:1px solid var(--ln);padding-bottom:16px"><span style="width:140px;flex:none;font-size:12px;color:var(--t3)">Monto M · 22/28 · 600</span><span style="font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.01em">$52,400.00</span></div>
+<div style="display:flex;align-items:baseline;gap:24px;border-bottom:1px solid var(--ln);padding-bottom:16px"><span style="width:140px;flex:none;font-size:12px;color:var(--t3)">Subtítulo · 17/24 · 600</span><span style="font-size:17px;line-height:24px;font-weight:600">Próximos cortes y pagos</span></div>
+<div style="display:flex;align-items:baseline;gap:24px;border-bottom:1px solid var(--ln);padding-bottom:16px"><span style="width:140px;flex:none;font-size:12px;color:var(--t3)">Cuerpo · 15/22 · 400</span><span style="font-size:15px;line-height:22px;color:var(--t2)">Súper Chedraui · BBVA Nómina · Comida › Súper</span></div>
+<div style="display:flex;align-items:baseline;gap:24px"><span style="width:140px;flex:none;font-size:12px;color:var(--t3)">Etiqueta · 12/16 · 600</span><span style="font-size:12px;line-height:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Ingresos del mes</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Montos y signo</h2>
+<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ln);padding-bottom:16px"><span style="font-size:15px;color:var(--t2)">Ingreso</span><span style="font-size:22px;font-weight:600;color:var(--pos)">+$25,000.00</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ln);padding-bottom:16px"><span style="font-size:15px;color:var(--t2)">Gasto</span><span style="font-size:22px;font-weight:600;color:var(--tx)">−$856.50</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ln);padding-bottom:16px"><span style="font-size:15px;color:var(--t2)">Transferencia</span><span style="font-size:22px;font-weight:600;color:var(--t2)">⇄ $5,000.00</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ln);padding-bottom:16px"><span style="font-size:15px;color:var(--t2)">Variación</span><span style="display:flex;gap:16px"><span style="font-size:15px;font-weight:600;color:var(--pos)">↑ 4.0%</span><span style="font-size:15px;font-weight:600;color:var(--neg)">↓ 6.3%</span></span></div>
+<p style="margin:0;font-size:13px;line-height:20px;color:var(--t3)">Los gastos se muestran en color de texto con signo “−” para no saturar de rojo; el color negativo se reserva para alertas (deuda, sobre límite, precio que subió). Centavos en Texto 3 en montos XL.</p>
+</div>
+</section>
+
+<section style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px">
+<div style="display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Espaciado · base 4</h2>
+<div style="display:flex;align-items:flex-end;gap:20px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:4px;height:4px;background:var(--ac);border-radius:1px"></div><span style="font-size:12px;color:var(--t3)">4</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:8px;height:8px;background:var(--ac);border-radius:1px"></div><span style="font-size:12px;color:var(--t3)">8</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:12px;height:12px;background:var(--ac);border-radius:2px"></div><span style="font-size:12px;color:var(--t3)">12</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:16px;height:16px;background:var(--ac);border-radius:2px"></div><span style="font-size:12px;color:var(--t3)">16</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:24px;height:24px;background:var(--ac);border-radius:3px"></div><span style="font-size:12px;color:var(--t3)">24</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:32px;height:32px;background:var(--ac);border-radius:4px"></div><span style="font-size:12px;color:var(--t3)">32</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:48px;height:48px;background:var(--ac);border-radius:4px"></div><span style="font-size:12px;color:var(--t3)">48</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:64px;height:64px;background:var(--ac);border-radius:4px"></div><span style="font-size:12px;color:var(--t3)">64</span></div>
+</div>
+<p style="margin:0;font-size:13px;line-height:20px;color:var(--t3)">Radios: 8 (controles), 12 (paneles), 20 (hojas inferiores), 999 (chips). Sin sombras: la profundidad se marca con Superficie y Línea de 1 px.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Íconos · línea 1.6 px, 24 px de caja</h2>
+<div style="display:flex;flex-wrap:wrap;gap:24px;color:var(--t2)">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Dashboard"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Movimientos"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 12 4 4-4 4"/><path d="M21 16H7"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Cuentas"><path d="M4 7h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7Z"/><path d="M4 7V6a2 2 0 0 1 2-2h10"/><path d="M16 13.5h.01"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Suscripciones"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Wishlist"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Categorías"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1.5"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Reportes"><path d="M12 3a9 9 0 1 0 9 9h-9V3Z"/><path d="M15.5 3.7A9 9 0 0 1 20.3 8.5h-4.8V3.7Z"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Tarjeta"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Calendario"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Adjuntar"><path d="m20 11-8 8a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17a2 2 0 0 1-3-3l7.5-7.5"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Buscar"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Sube"><path d="M7 17 17 7M8 7h9v9"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Baja"><path d="M7 7l10 10M17 8v9H8"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Perfil"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Admin"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Alerta"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+</div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:32px">
+<h2 style="margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Componentes base</h2>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px">
+
+<div style="border:1px solid var(--ln);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:20px">
+<h3 style="margin:0;font-size:15px;font-weight:600">Botones</h3>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<button style="height:44px;padding:0 20px;border:0;border-radius:8px;background:var(--ac);color:var(--acx);font-weight:600;font-size:15px">Guardar</button>
+<button style="height:44px;padding:0 20px;border:1px solid var(--ln);border-radius:8px;background:transparent;font-weight:500;font-size:15px">Cancelar</button>
+<button style="height:44px;padding:0 16px;border:0;border-radius:8px;background:transparent;color:var(--ac);font-weight:500;font-size:15px">Ver todo</button>
+<button style="height:44px;padding:0 20px;border:1px solid var(--neg);border-radius:8px;background:transparent;color:var(--neg);font-weight:600;font-size:15px">Eliminar</button>
+</div>
+<p style="margin:0;font-size:13px;line-height:20px;color:var(--t3)">Altura 44 en celular, 36 en escritorio. Un solo primario por vista.</p>
+</div>
+
+<div style="border:1px solid var(--ln);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<h3 style="margin:0;font-size:15px;font-weight:600">Campos</h3>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)">Monto
+<span style="display:flex;align-items:center;height:56px;padding:0 16px;border:1px solid var(--ac);border-radius:8px;background:var(--s1);gap:6px"><span style="font-size:22px;color:var(--t3)">$</span><input value="856.50" inputmode="decimal" style="border:0;background:transparent;outline:0;font-size:22px;font-weight:600;width:100%"><span style="font-size:13px;color:var(--t3)">MXN</span></span></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)">Descripción
+<input value="" placeholder="Ej. Súper Chedraui" style="height:44px;padding:0 14px;border:1px solid var(--ln);border-radius:8px;background:var(--s1);font-size:15px"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)">Nombre de la cuenta
+<input value="BBVA" style="height:44px;padding:0 14px;border:1px solid var(--neg);border-radius:8px;background:var(--s1);font-size:15px"><span style="color:var(--neg);font-size:12px">⚠ El nombre no coincide</span></label>
+</div>
+
+<div style="border:1px solid var(--ln);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:20px">
+<h3 style="margin:0;font-size:15px;font-weight:600">Selección</h3>
+<div role="tablist" aria-label="Tipo de movimiento" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;background:var(--s2);border-radius:10px">
+<button role="tab" aria-selected="true" style="height:36px;border:0;border-radius:7px;background:var(--bg);font-size:13px;font-weight:600">Gasto</button>
+<button role="tab" aria-selected="false" style="height:36px;border:0;border-radius:7px;background:transparent;font-size:13px;color:var(--t2)">Ingreso</button>
+<button role="tab" aria-selected="false" style="height:36px;border:0;border-radius:7px;background:transparent;font-size:13px;color:var(--t2)">Transf.</button>
+<button role="tab" aria-selected="false" style="height:36px;border:0;border-radius:7px;background:transparent;font-size:13px;color:var(--t2)">Pago TDC</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button style="height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--ac);background:var(--acs);color:var(--ac);font-size:13px;font-weight:500">Este mes</button>
+<button style="height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:transparent;font-size:13px;color:var(--t2)">3 meses</button>
+<button style="height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:transparent;font-size:13px;color:var(--t2)">Cuenta ▾</button>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:15px">Permitir registro</span><span role="switch" aria-checked="true" style="width:44px;height:26px;border-radius:999px;background:var(--ac);display:flex;align-items:center;justify-content:flex-end;padding:3px;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:999px;background:var(--acx)"></span></span></div>
+</div>
+
+<div style="border:1px solid var(--ln);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:4px">
+<h3 style="margin:0 0 12px;font-size:15px;font-weight:600">Fila de movimiento</h3>
+<div style="display:flex;align-items:center;gap:14px;min-height:56px">
+<span style="width:40px;height:40px;border-radius:10px;background:rgba(231,163,92,.16);color:#E7A35C;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.5 11a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+<span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:500">Súper Chedraui</span><span style="display:block;font-size:13px;color:var(--t3)">Comida › Súper · BBVA Nómina</span></span>
+<span style="font-size:15px;font-weight:600">−$856.50</span>
+</div>
+<div style="display:flex;align-items:center;gap:14px;min-height:56px">
+<span style="width:40px;height:40px;border-radius:10px;background:rgba(93,211,158,.14);color:var(--pos);display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>
+<span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:500">Nómina · quincena</span><span style="display:block;font-size:13px;color:var(--t3)">Ingreso › Sueldo · BBVA Nómina</span></span>
+<span style="font-size:15px;font-weight:600;color:var(--pos)">+$25,000.00</span>
+</div>
+</div>
+
+<div style="border:1px solid var(--ln);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<h3 style="margin:0;font-size:15px;font-weight:600">Uso y estado</h3>
+<div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--t2)">Usado 39%</span><span style="color:var(--t3)">$31,250.00 de $80,000.00</span></div>
+<div style="height:6px;border-radius:999px;background:var(--s2)"><div style="width:39%;height:6px;border-radius:999px;background:var(--tx)"></div></div>
+<div style="height:6px;border-radius:999px;background:var(--s2)"><div style="width:86%;height:6px;border-radius:999px;background:var(--neg)"></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:600">
+<span style="padding:4px 10px;border-radius:999px;background:var(--acs);color:var(--ac)">● Activa</span>
+<span style="padding:4px 10px;border-radius:999px;background:var(--s2);color:var(--t2)">❙❙ Pausada</span>
+<span style="padding:4px 10px;border-radius:999px;border:1px solid var(--ln);color:var(--pos)">✓ Pagada</span>
+<span style="padding:4px 10px;border-radius:999px;border:1px solid var(--ln);color:var(--warn)">◷ Pendiente</span>
+</div>
+</div>
+
+<div style="border:1px solid var(--ln);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<h3 style="margin:0;font-size:15px;font-weight:600">Navegación móvil</h3>
+<div style="position:relative;height:150px;border-radius:12px;background:var(--bg);border:1px solid var(--ln);overflow:hidden">
+<span style="position:absolute;right:16px;top:12px;width:56px;height:56px;border-radius:16px;background:var(--ac);color:var(--acx);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+<div style="position:absolute;left:0;right:0;bottom:0;transform:scale(.86);transform-origin:bottom left;width:390px"><dc-import name="TabBar" active="inicio" hint-size="390px,84px"></dc-import></div>
+</div>
+<p style="margin:0;font-size:13px;line-height:20px;color:var(--t3)">Barra inferior con 5 destinos y “Más”; botón flotante “Nuevo movimiento” sobre ella, al alcance del pulgar.</p>
+</div>
+
+</div>
+</section>
+
+<section style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;border-top:1px solid var(--ln);padding-top:40px">
+<div style="display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-size:15px;font-weight:600">Celular · 390 px</h3><p style="margin:0;font-size:14px;line-height:22px;color:var(--t2)">Zona segura superior de 56 px y de gestos de 24 px. Formularios en hojas inferiores. Teclado numérico para montos. Áreas táctiles ≥ 44 px. Tablas → listas.</p></div>
+<div style="display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-size:15px;font-weight:600">Escritorio · 1280 px</h3><p style="margin:0;font-size:14px;line-height:22px;color:var(--t2)">Menú lateral colapsable (248 → 72 px). Contenido a máx. 1040 px. Tablas cuando hay muchos datos; diálogos centrados de 560 px.</p></div>
+<div style="display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-size:15px;font-weight:600">Gráficas</h3><p style="margin:0;font-size:14px;line-height:22px;color:var(--t2)">Máximo 2 series o 6 segmentos. Etiquetas directas sobre la línea, sin leyenda aparte. Una línea guía de cero, sin cuadrícula.</p></div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":1440,"height":2480}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>

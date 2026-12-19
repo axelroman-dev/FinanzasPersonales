@@ -2,11 +2,13 @@
   import ChangePasswordForm from "#lib/components/auth/ChangePasswordForm.svelte";
   import CurrencySettingsForm from "#lib/components/profile/CurrencySettingsForm.svelte";
   import DangerZone from "#lib/components/profile/DangerZone.svelte";
+  import ThemeSelector from "#lib/components/profile/ThemeSelector.svelte";
   import ProfileForm from "#lib/components/profile/ProfileForm.svelte";
   import UserImportExportPanel from "#lib/components/profile/UserImportExportPanel.svelte";
   import PageError from "#lib/components/shared/PageError.svelte";
   import PageSkeleton from "#lib/components/shared/PageSkeleton.svelte";
   import Card from "#lib/components/ui/Card.svelte";
+  import { themeLocked } from "#lib/theme.svelte.ts";
   import { createCurrencySettings, createMe } from "#lib/queries.ts";
 
   /** Mi perfil: lee de la API (ver /api/me y /api/profile/currencies) */
@@ -30,7 +32,7 @@
   {@const isSystem = me.data.isSystem}
   <div class="p-4 sm:p-6 md:p-8 max-w-3xl mx-auto space-y-6">
     <div>
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Mi perfil</h1>
+      <h1 class="page-title">Mi perfil</h1>
       <p class="text-muted-foreground">Administra tu información personal, contraseña y datos</p>
     </div>
 
@@ -40,6 +42,13 @@
         <ProfileForm initialName={me.data.name} initialEmail={me.data.email} role={me.data.role} {isSystem} />
       </div>
     </Card>
+
+    {#if !themeLocked}
+      <Card>
+        {@render header("Apariencia", "Se guarda en este dispositivo.")}
+        <div class="p-6 pt-0"><ThemeSelector /></div>
+      </Card>
+    {/if}
 
     <Card>
       {@render header(

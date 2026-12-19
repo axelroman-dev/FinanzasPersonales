@@ -9,7 +9,7 @@
 </script>
 
 {#if stats.error}
-  <p class="text-sm text-red-400">No se pudieron cargar los datos: {stats.error.message}</p>
+  <p class="text-sm text-destructive">No se pudieron cargar los datos: {stats.error.message}</p>
 {:else if !stats.data}
   <div class="h-32 rounded-lg bg-muted animate-pulse" aria-busy="true"></div>
 {:else}

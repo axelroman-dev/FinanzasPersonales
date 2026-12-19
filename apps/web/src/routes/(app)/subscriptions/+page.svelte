@@ -47,7 +47,7 @@
   <div class="p-4 sm:p-6 md:p-8 space-y-6 max-w-5xl mx-auto">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Suscripciones</h1>
+        <h1 class="page-title">Suscripciones</h1>
         <p class="text-muted-foreground">Tus cargos recurrentes; se registran solos en su fecha</p>
       </div>
       <SubscriptionDialog mode="create" categories={expenseCategories} {currencies} accounts={accountList}>
@@ -66,17 +66,17 @@
         <div class="grid grid-cols-2 gap-3 text-sm">
           <div>
             <p class="text-muted-foreground">Pagado este mes</p>
-            <p class="font-semibold text-emerald-400 tabular-nums">{formatCurrency(summary.paidTotal, rates.base)}</p>
+            <p class="font-semibold text-success tabular-nums">{formatCurrency(summary.paidTotal, rates.base)}</p>
           </div>
           <div>
             <p class="text-muted-foreground">Pendiente este mes</p>
-            <p class="font-semibold text-amber-400 tabular-nums">{formatCurrency(summary.pendingTotal, rates.base)}</p>
+            <p class="font-semibold text-warning tabular-nums">{formatCurrency(summary.pendingTotal, rates.base)}</p>
           </div>
         </div>
         <div class="pt-3 border-t space-y-1">
           <div class="flex justify-between items-baseline">
             <p class="text-sm text-muted-foreground">Después de pagar las pendientes, tu balance quedaría en:</p>
-            <p class="text-xl font-bold {realBalance >= 0 ? 'text-emerald-400' : 'text-red-400'}">
+            <p class="text-xl font-bold {realBalance >= 0 ? 'text-success' : 'text-destructive'}">
               {formatCurrency(realBalance, rates.base)}
             </p>
           </div>
@@ -135,7 +135,7 @@
                 <!-- Se cobra convertido a la moneda de la cuenta con la tasa del día -->
                 {#if sub.currency !== sub.accountCurrency}
                   {#if !sub.accountRate}
-                    <p class="text-xs text-amber-400">
+                    <p class="text-xs text-warning">
                       Sin tipo de cambio {sub.currency}→{sub.accountCurrency}: no se cobrará hasta tenerlo
                     </p>
                   {:else}

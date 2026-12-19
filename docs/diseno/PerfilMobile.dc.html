@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Mi perfil · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.fp *{scrollbar-width:none}
+.gr{display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:14px}
+.ri{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:0 16px;border:0;border-bottom:1px solid var(--ln);background:transparent;text-decoration:none;color:inherit;font-size:15px;text-align:left;width:100%;box-sizing:border-box}
+.gh{margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--tx)">
+<div style="height:844px;overflow-y:auto;box-sizing:border-box;padding:56px 20px 120px;display:flex;flex-direction:column;gap:22px">
+<header style="display:flex;align-items:center;gap:4px;height:52px">
+<a href="#" aria-label="Volver a Más" style="width:44px;height:44px;margin-left:-12px;display:flex;align-items:center;justify-content:center;color:var(--t2)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></a>
+<h1 style="margin:0;font-size:22px;font-weight:600">Mi perfil</h1>
+</header>
+
+<section><h2 class="gh">Datos</h2><div class="gr">
+<a href="#" class="ri"><span style="color:var(--t3)">Nombre</span><span>Ana López ›</span></a>
+<div class="ri" style="border-bottom:0"><span style="color:var(--t3)">Correo</span><span style="color:var(--t2)">ana@correo.mx</span></div>
+</div></section>
+
+<section><h2 class="gh">Monedas</h2><div class="gr">
+<a href="#" class="ri"><span style="color:var(--t3)">Principal</span><span>MXN ›</span></a>
+<a href="#" class="ri"><span style="color:var(--t3)">Secundarias</span><span>USD, EUR ›</span></a>
+<a href="#" class="ri" style="border-bottom:0"><span style="color:var(--t3)">Tipo de cambio</span><span>Banco Central Europeo ›</span></a>
+</div></section>
+
+<section><h2 class="gh">Cuenta</h2><div class="gr">
+<a href="#" class="ri"><span>Cambiar contraseña</span><span style="color:var(--t3)">›</span></a>
+<a href="#" class="ri"><span>Exportar mis datos</span><span style="color:var(--t3)">.zip ›</span></a>
+<a href="#" class="ri" style="border-bottom:0"><span>Importar datos</span><span style="color:var(--t3)">›</span></a>
+</div></section>
+
+<section><h2 class="gh" style="color:var(--neg)">Zona de peligro</h2><div class="gr">
+<button class="ri" style="color:var(--neg)">Borrar todos mis movimientos</button>
+<button class="ri" style="border-bottom:0;color:var(--neg)">Eliminar mi cuenta</button>
+</div></section>
+</div>
+<div style="position:absolute;left:0;bottom:0;width:390px"><dc-import name="TabBar" active="mas" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>

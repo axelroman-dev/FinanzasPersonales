@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Mi perfil · escritorio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.ps{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;padding:28px 0;border-bottom:1px solid var(--ln)}
+.ps h2{margin:0;font-size:15px;font-weight:600}
+.ps p{margin:4px 0 0;font-size:13px;line-height:19px;color:var(--t3)}
+.in{height:40px;padding:0 12px;border:1px solid var(--ln);border-radius:8px;background:var(--s1);font-size:15px}
+.bt{height:36px;padding:0 14px;border:1px solid var(--ln);border-radius:8px;background:transparent;font-size:14px;font-weight:500}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="min-height:100vh;display:flex;flex-wrap:wrap;background:var(--bg);color:var(--tx)">
+<dc-import name="Sidebar" active="perfil" hint-size="248px,100%"></dc-import>
+<main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:40px 48px 56px">
+<div style="max-width:880px;margin:0 auto;display:flex;flex-direction:column">
+<h1 style="margin:0 0 8px;font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.02em">Mi perfil</h1>
+
+<section class="ps"><div><h2>Datos</h2><p>Así te saludamos en el Dashboard.</p></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)">Nombre<input class="in" value="Ana López"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)">Correo<input class="in" value="ana@correo.mx" readonly style="color:var(--t2)"></label>
+<div style="grid-column:1 / -1"><button class="bt">Guardar</button></div>
+</div></section>
+
+<section class="ps"><div><h2>Monedas</h2><p>Los totales se muestran en tu moneda principal.</p></div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2);max-width:280px">Principal<select class="in"><option>MXN · Peso mexicano</option></select></label>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;color:var(--t2)">Secundarias</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<span style="display:flex;align-items:center;gap:4px;height:34px;padding:0 4px 0 12px;border:1px solid var(--ln);border-radius:999px;font-size:14px">USD<button aria-label="Quitar USD" style="width:28px;height:28px;border:0;background:transparent;color:var(--t3)">✕</button></span>
+<span style="display:flex;align-items:center;gap:4px;height:34px;padding:0 4px 0 12px;border:1px solid var(--ln);border-radius:999px;font-size:14px">EUR<button aria-label="Quitar EUR" style="width:28px;height:28px;border:0;background:transparent;color:var(--t3)">✕</button></span>
+<button style="height:34px;padding:0 12px;border:1px dashed var(--ln);border-radius:999px;background:transparent;font-size:14px;color:var(--t2)">+ Agregar</button>
+</div></div>
+</div></section>
+
+<section class="ps"><div><h2>Tipo de cambio</h2><p>Se actualiza cada día hábil.</p></div>
+<div role="radiogroup" aria-label="Proveedor" style="display:flex;flex-direction:column;gap:8px">
+<label style="display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border:1px solid var(--ac);border-radius:10px;background:var(--acs)"><input type="radio" name="tc" checked style="accent-color:var(--ac);width:18px;height:18px;margin:0"><span style="flex:1"><span style="display:block;font-size:15px;font-weight:500">Banco Central Europeo</span><span style="display:block;font-size:13px;color:var(--t3)">Último: 17 dic 2026 · 1 USD = $18.20</span></span></label>
+<label style="display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border:1px solid var(--ln);border-radius:10px"><input type="radio" name="tc" style="accent-color:var(--ac);width:18px;height:18px;margin:0"><span style="flex:1"><span style="display:block;font-size:15px;font-weight:500">Banco de México (FIX)</span><span style="display:block;font-size:13px;color:var(--t3)">Requiere token de Banxico</span></span></label>
+</div></section>
+
+<section class="ps"><div><h2>Seguridad</h2><p>Último cambio hace 4 meses.</p></div>
+<div><button class="bt">Cambiar contraseña</button></div></section>
+
+<section class="ps"><div><h2>Mis datos</h2><p>Cuentas, movimientos, categorías y recibos.</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="bt">Exportar (.zip)</button><button class="bt">Importar…</button></div></section>
+
+<section class="ps" style="border-bottom:0"><div><h2 style="color:var(--neg)">Zona de peligro</h2><p>Estas acciones no se pueden deshacer.</p></div>
+<div style="display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px;border-bottom:1px solid var(--ln)"><span><span style="display:block;font-size:15px">Borrar todos mis movimientos</span><span style="display:block;font-size:13px;color:var(--t3)">Conserva cuentas y categorías.</span></span><button class="bt" style="color:var(--neg);border-color:var(--neg)">Borrar</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px"><span><span style="display:block;font-size:15px">Eliminar mi cuenta</span><span style="display:block;font-size:13px;color:var(--t3)">Se borran todos tus datos del servidor.</span></span><button class="bt" style="color:var(--neg);border-color:var(--neg)">Eliminar</button></div>
+</div></section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>

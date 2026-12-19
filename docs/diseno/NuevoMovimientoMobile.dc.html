@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Nuevo movimiento · hoja inferior</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.fp *{scrollbar-width:none}
+.kp button{height:50px;border:0;border-radius:10px;background:var(--s2);font-size:22px;font-weight:500}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--tx)">
+<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,.6)"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="shT" style="position:absolute;left:0;right:0;bottom:0;height:792px;box-sizing:border-box;background:var(--s1);border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding:8px 16px 24px">
+<div aria-hidden="true" style="width:36px;height:4px;border-radius:999px;background:var(--ln);align-self:center;margin-bottom:8px"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;height:44px">
+<button aria-label="Cerrar" style="width:44px;height:44px;border:0;background:transparent;color:var(--t2);display:flex;align-items:center;justify-content:center;margin-left:-10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+<h2 id="shT" style="margin:0;font-size:16px;font-weight:600">Nuevo movimiento</h2>
+<span style="width:44px"></span>
+</div>
+
+<div role="tablist" aria-label="Tipo" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;background:var(--s2);border-radius:10px;margin-top:4px">
+<button role="tab" aria-selected="true" style="height:36px;border:0;border-radius:7px;background:var(--bg);font-size:13px;font-weight:600">Gasto</button>
+<button role="tab" aria-selected="false" style="height:36px;border:0;border-radius:7px;background:transparent;font-size:13px;color:var(--t2)">Ingreso</button>
+<button role="tab" aria-selected="false" style="height:36px;border:0;border-radius:7px;background:transparent;font-size:13px;color:var(--t2)">Transf.</button>
+<button role="tab" aria-selected="false" style="height:36px;border:0;border-radius:7px;background:transparent;font-size:13px;color:var(--t2)">Pago TDC</button>
+</div>
+
+<div style="display:flex;justify-content:center;align-items:baseline;gap:4px;padding:18px 0 14px"><span style="font-size:28px;color:var(--t3)">$</span><span style="font-size:48px;line-height:52px;font-weight:600;letter-spacing:-.03em">3,599</span><span style="width:2px;height:40px;background:var(--ac);align-self:center"></span></div>
+
+<div style="display:flex;flex-direction:column;border-top:1px solid var(--ln)">
+<label style="display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--ln);font-size:15px"><span style="width:96px;color:var(--t3)">Descripción</span><input value="Liverpool · audífonos" style="flex:1;border:0;outline:0;background:transparent;font-size:15px"></label>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--ln)">
+<button style="min-height:50px;border:0;background:transparent;text-align:left;padding:0;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--ln)"><span style="font-size:12px;color:var(--t3)">Cuenta</span><span style="font-size:15px">Amex Oro</span></button>
+<button style="min-height:50px;border:0;background:transparent;text-align:left;padding:0 0 0 12px;display:flex;flex-direction:column;justify-content:center"><span style="font-size:12px;color:var(--t3)">Fecha y hora</span><span style="font-size:15px">Hoy · 19:05</span></button>
+</div>
+<button style="display:flex;align-items:center;gap:12px;min-height:50px;border:0;border-bottom:1px solid var(--ln);background:transparent;padding:0;text-align:left;font-size:15px"><span style="width:96px;color:var(--t3)">Categoría</span><span style="flex:1">Compras › Electrónica</span><span style="color:var(--t3)">›</span></button>
+</div>
+
+<div style="display:flex;gap:8px;padding:12px 0;overflow-x:auto">
+<button aria-pressed="true" style="flex:none;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--ac);background:var(--acs);color:var(--ac);font-size:13px;font-weight:600">6 MSI · $599.83/mes</button>
+<button aria-pressed="false" style="flex:none;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--ln);background:transparent;font-size:13px;color:var(--t2)">Otra moneda</button>
+<button style="flex:none;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--ln);background:transparent;font-size:13px;color:var(--t2);display:flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4V8Z"/><circle cx="12" cy="13" r="3.5"/></svg>Recibo</button>
+</div>
+
+<button style="height:52px;border:0;border-radius:12px;background:var(--ac);color:var(--acx);font-size:16px;font-weight:600;margin:4px 0 12px">Guardar gasto</button>
+
+<div class="kp" role="group" aria-label="Teclado numérico" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+<button>1</button><button>2</button><button>3</button>
+<button>4</button><button>5</button><button>6</button>
+<button>7</button><button>8</button><button>9</button>
+<button>.</button><button>0</button><button aria-label="Borrar" style="font-size:18px">⌫</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>

@@ -15,7 +15,7 @@ Cada fase es un PR que se puede fusionar y publicar por separado. La app funcion
 Actualizar esta sección con cada PR del plan.
 
 - **Hecho:** la migración del backend (fases 0 a 5). La API y el servidor son Hono (`apps/api/src/server`).
-- **Hecho:** el frontend en SvelteKit con el mismo diseño (`apps/web`), un sitio estático que es el mismo para la web y las apps de Tauri (ver «Migración del frontend»). Next ya no está en el repo. Lo que sigue es el rediseño.
+- **Hecho:** el frontend en SvelteKit con el mismo diseño (`apps/web`), un sitio estático que es el mismo para la web y las apps de Tauri (ver «Migración del frontend»). Next ya no está en el repo. Lo que sigue es el rediseño (ver `plan-rediseno.md`).
 - **Hallazgos de la fase 0, corregidos después de migrar** (con sus tests de contrato ajustados a propósito):
   - El filtro de fechas de `GET /api/transactions` usa días locales (`from` a las 00:00 y `to` a las 23:59:59.999 locales), como se guardan los movimientos. El job de contrato del CI corre con `TZ=America/Mexico_City` para que estos errores se noten.
   - Las categorías principales ya no se pueden repetir (409): el índice único usa `NULLS NOT DISTINCT`. La migración renombra las repetidas que hubiera (`Nombre (2)`…).

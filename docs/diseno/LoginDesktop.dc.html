@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Iniciar sesión · escritorio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.in{height:44px;padding:0 14px;border:1px solid var(--ln);border-radius:10px;background:var(--s1);font-size:15px}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="min-height:100vh;box-sizing:border-box;padding:32px 40px;background:var(--bg);color:var(--tx);display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650"><span style="width:22px;height:22px;border-radius:6px;background:var(--ac)"></span>Finanzas Personales</div>
+<main style="flex:1;display:flex;align-items:center;justify-content:center;padding:48px 0">
+<form style="width:100%;max-width:380px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px">
+<h1 style="margin:0;font-size:28px;font-weight:600;letter-spacing:-.02em">Inicia sesión</h1>
+<p style="margin:0;font-size:15px;color:var(--t2)">Tu balance real te espera.</p>
+</div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)">Correo<input class="in" type="email" value="ana@correo.mx" autocomplete="email"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)"><span style="display:flex;justify-content:space-between"><span>Contraseña</span><a href="#" style="font-size:13px;text-decoration:none">¿Olvidaste tu contraseña?</a></span><input class="in" type="password" value="contraseña" autocomplete="current-password"></label>
+<label style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--t2);min-height:32px"><input type="checkbox" checked style="width:18px;height:18px;margin:0;accent-color:var(--ac)">Recordar mi correo</label>
+<button type="button" style="height:46px;border:0;border-radius:10px;background:var(--ac);color:var(--acx);font-size:15px;font-weight:600">Entrar</button>
+<p style="margin:8px 0 0;font-size:14px;color:var(--t3);text-align:center">¿No tienes cuenta? <a href="#" style="text-decoration:none;font-weight:500">Regístrate</a></p>
+</form>
+</main>
+<p style="margin:0;font-size:12px;color:var(--t3)">Autoalojado · finanzas.casalopez.mx</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>
