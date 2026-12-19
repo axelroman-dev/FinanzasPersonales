@@ -52,7 +52,7 @@ RUN node -e 'const v=(n)=>require("./node_modules/"+n+"/package.json").version; 
   require("fs").writeFileSync("runtime/package.json", JSON.stringify({private:true,dependencies:deps,prisma:pkg.prisma}));'
 
 # ─────────────────────────────────────────────────────────────
-# Stage 3: runner — imagen final ligera (~180 MB)
+# Stage 3: runner — imagen final
 # ─────────────────────────────────────────────────────────────
 FROM node:24-alpine AS runner
 RUN apk add --no-cache openssl dumb-init

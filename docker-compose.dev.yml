@@ -6,7 +6,7 @@
 #   npm run db:up      # levantar DB
 #   npm run dev        # arrancar la app en modo desarrollo
 #   npm run db:down    # detener DB
-#   npm run db:reset   # reset completo (BORRA DATOS)
+#   npm run db:reset   # reset completo (BORRA DATOS) y migraciones
 
 services:
   postgres:

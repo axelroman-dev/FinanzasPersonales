@@ -14,12 +14,12 @@ Cada fase es un PR que se puede fusionar y publicar por separado. La app funcion
 
 Actualizar esta sección con cada PR del plan.
 
-- **Hecho:** la migración del backend (fases 0 a 5). La API y el servidor son Hono (`src/server`); Next solo genera la interfaz, un export estático que es el mismo para la web y las apps de Tauri.
-- **Hecho:** el frontend en SvelteKit con el mismo diseño (`apps/web-svelte`; ver «Migración del frontend»). Next ya no está en el repo. Lo que sigue es el rediseño.
+- **Hecho:** la migración del backend (fases 0 a 5). La API y el servidor son Hono (`apps/api/src/server`).
+- **Hecho:** el frontend en SvelteKit con el mismo diseño (`apps/web`), un sitio estático que es el mismo para la web y las apps de Tauri (ver «Migración del frontend»). Next ya no está en el repo. Lo que sigue es el rediseño.
 - **Hallazgos de la fase 0, corregidos después de migrar** (con sus tests de contrato ajustados a propósito):
   - El filtro de fechas de `GET /api/transactions` usa días locales (`from` a las 00:00 y `to` a las 23:59:59.999 locales), como se guardan los movimientos. El job de contrato del CI corre con `TZ=America/Mexico_City` para que estos errores se noten.
   - Las categorías principales ya no se pueden repetir (409): el índice único usa `NULLS NOT DISTINCT`. La migración renombra las repetidas que hubiera (`Nombre (2)`…).
-- **Cómo se trabaja:** un PR por grupo contra `main`, cada uno con los tests de contrato en verde contra `next dev` y contra el build (`npm run build` + `.next/standalone/server.js`). Los tests de contrato no se cambian para que pasen. Solo se ajustan cuando se corrige a propósito un hallazgo de la fase 0, y eso se anota aquí.
+- **Cómo se trabaja:** un PR por grupo contra `main`, cada uno con los tests de contrato en verde contra el build (`npm run build` + `apps/api/dist/server.cjs`). Los tests de contrato no se cambian para que pasen. Solo se ajustan cuando se corrige a propósito un hallazgo de la fase 0, y eso se anota aquí.
 
 ## Punto de partida
 
