@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { get, patch } from "./helpers/http";
+import { get, patch, post } from "./helpers/http";
 import { createAccount, createTransaction, loggedInUser, subcategory, today } from "./helpers/fixtures";
 import { dashboard, ratesSnapshot, report } from "./helpers/schemas";
 
@@ -29,6 +29,34 @@ describe("GET /api/dashboard", () => {
     const body = dashboard.parse(res.body);
     expect(body.balance.realBalance).toBe(0);
     expect(body.events).toEqual([]);
+  });
+});
+
+describe("compras a MSI", () => {
+  it("cuentan una sola vez en el balance, el flujo, los reportes y las categorías", async () => {
+    const user = await loggedInUser();
+    await createAccount(user.session, { name: "Débito", balance: 5000 });
+    const card = await createAccount(user.session, { name: "Tarjeta", type: "CREDIT", balance: 0, creditLimit: 10000 });
+    const categoryId = await subcategory(user.session, "EXPENSE");
+    const purchase = await post(
+      "/api/transactions",
+      { type: "EXPENSE", amount: 1200, date: today(), description: "Laptop", accountId: card, categoryId, isMsi: true, msiInstallments: 3 },
+      { session: user.session }
+    );
+    expect(purchase.status).toBe(201);
+
+    const { balance, flow } = dashboard.parse((await get("/api/dashboard", { session: user.session })).body);
+    // La compra completa está en la deuda: la mensualidad solo se informa
+    expect(balance).toMatchObject({ creditUsed: 1200, msiMonthlyTotal: 400, realBalance: 3800 });
+    expect(flow.at(-1)!.expenseCum).toBe(1200);
+
+    // El periodo abarca también las mensualidades de los meses siguientes
+    const res = await get(`/api/reports?from=${today(-1)}&to=${today(90)}`, { session: user.session });
+    expect(report.parse(res.body).expenses[0]).toMatchObject({ total: 1200, count: 1 });
+
+    const month = await get("/api/categories/month-totals", { session: user.session });
+    const stat = month.body.bySubcategory.find((s: { subcategoryId: string }) => s.subcategoryId === categoryId);
+    expect(stat).toMatchObject({ total: 1200, count: 1 });
   });
 });
 

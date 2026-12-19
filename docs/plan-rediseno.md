@@ -11,7 +11,7 @@ Actualizar esta tabla en cada PR.
 
 | # | PR | Estado |
 |---|---|---|
-| 1 | Base: tokens, tema, componentes, menú lateral, barra inferior y «Más» | En curso |
+| 1 | Base: tokens, tema, componentes, menú lateral, barra inferior y «Más» | Hecho (#151) |
 | 2 | Dashboard | Pendiente |
 | 3 | Movimientos y «Nuevo movimiento» | Pendiente |
 | 4 | Cuentas (con Efectivo e Inversión) | Pendiente |
@@ -26,7 +26,7 @@ Actualizar esta tabla en cada PR.
 
 ## Decisiones
 
-1. **El balance real se calcula como hasta ahora** (`apps/api/src/lib/balance.ts`): dinero disponible − deuda de tarjetas − suscripciones pendientes del mes − mensualidades MSI del mes. El diseño resta todos los MSI pendientes y omite las suscripciones: no se sigue. El desglose muestra los cuatro conceptos, para que la suma cuadre a la vista.
+1. **Balance real** (`apps/api/src/lib/balance.ts`): dinero disponible − deuda de tarjetas − suscripciones pendientes del mes. El diseño resta los MSI aparte y omite las suscripciones: no se sigue. El desglose muestra los tres conceptos, para que la suma cuadre a la vista, y los MSI como parte de la deuda.
 2. **«Balance tras pagar»** (Suscripciones) es el balance real tal cual: ya tiene restado lo pendiente. No se resta otra vez.
 3. **Seis tipos de cuenta:** Débito, Efectivo, Ahorro, Inversión, Crédito y Vales. Efectivo e Inversión son nuevos y cuentan en el balance como Débito. Vales sigue fuera del balance.
 4. **Tema:** Oscuro, Claro o Sistema, en Mi perfil. Por defecto Oscuro, como hasta ahora. Se guarda por dispositivo.
@@ -35,14 +35,9 @@ Actualizar esta tabla en cada PR.
 7. **Corte entre celular y escritorio:** 1024 px (`lg`). Debajo, barra inferior; desde ahí, menú lateral.
 8. **Nada de lo que hoy existe se pierde** aunque el diseño no lo dibuje: aviso de versión nueva, «Sin registrar» (ajustes de cuenta), tasas manuales o con URL propia, aviso de tasas faltantes, vales, editar y borrar.
 
-## Pendiente de decidir: los MSI cuentan doble
+## Los MSI cuentan una sola vez
 
-Encontrado al revisar el balance. No es del rediseño y no se cambia sin que Axel lo pida:
-
-- Al comprar a MSI, `createMsiPurchase` suma el total a la deuda de la tarjeta. `calculateBalance` resta esa deuda y, además, las mensualidades del mes: la mensualidad de cada mes se resta dos veces.
-- `getMonthlyFlow` y los totales por categoría no distinguen la compra de sus mensualidades: el mes de la compra suma el total y también la primera mensualidad.
-
-Si se corrige, va en un PR propio de la API con tests, y afecta los números del Dashboard, Reportes y Categorías.
+Corregido antes del Dashboard, a petición de Axel. La compra entra completa en la deuda de la tarjeta, así que las mensualidades no se restan del balance (`msiMonthlyTotal` es informativo). En el flujo del mes, Reportes y Categorías cuenta la compra y no sus mensualidades (`excludeInstallments`), como ya hacía el total por día de Movimientos. **Toda suma nueva de gastos debe usar ese filtro.**
 
 ## Tokens
 

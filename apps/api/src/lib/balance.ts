@@ -1,6 +1,7 @@
 import { prisma } from "@finanzas/api/lib/db";
 import { nextOccurrence } from "@finanzas/api/lib/credit-dates";
 import { INTERNAL_CATEGORIES, excludeInternal } from "@finanzas/api/lib/internal-categories";
+import { excludeInstallments } from "@finanzas/api/lib/msi-installments";
 import { adjustmentsNet } from "@finanzas/api/lib/transaction-balance";
 import { getPaidSubscriptionIds, summarizeSubscriptions } from "@finanzas/api/lib/subscriptions";
 import type { Converter } from "@finanzas/shared/converter";
@@ -14,7 +15,7 @@ export type BalanceSummary = {
   // Suscripciones activas aún sin pagar este mes (las pagadas ya bajaron el
   // saldo de su cuenta: restarlas otra vez las contaría dos veces)
   subscriptionsPending: number;
-  // Total mensualidades MSI pendientes
+  // Mensualidades MSI de este mes. Informativo: ya son parte de creditUsed
   msiMonthlyTotal: number;
   // Balance real final
   realBalance: number;
@@ -84,7 +85,8 @@ export async function calculateBalance(
     paidSubIds
   );
 
-  // MSI: mensualidades pendientes del mes actual
+  // MSI: mensualidades del mes actual. La compra completa ya está en la deuda
+  // de la tarjeta, así que no se restan otra vez del balance
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
@@ -107,8 +109,7 @@ export async function calculateBalance(
     0
   );
 
-  const realBalance =
-    cashAvailable - creditUsed - subscriptionsPending - msiMonthlyTotal;
+  const realBalance = cashAvailable - creditUsed - subscriptionsPending;
 
   const creditUsagePercent =
     totalCreditLimit > 0 ? (creditUsed / totalCreditLimit) * 100 : 0;
@@ -191,6 +192,7 @@ export async function getMonthlyFlow(userId: string, converter: Converter) {
       type: { in: ["INCOME", "EXPENSE"] },
       // Ni los ajustes de balance
       ...excludeInternal,
+      ...excludeInstallments,
     },
     select: {
       type: true,

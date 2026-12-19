@@ -1,6 +1,12 @@
 import { Prisma } from "@prisma/client";
 
 /**
+ * Filtro de Prisma para sumar gastos sin contar dos veces una compra a MSI:
+ * cuenta la compra, por su total y en su fecha, y no sus mensualidades.
+ */
+export const excludeInstallments = { msiParentId: null } satisfies Prisma.TransactionWhereInput;
+
+/**
  * Divide el total de una compra MSI en mensualidades de centavos exactos.
  * Los centavos que sobran se reparten en las primeras mensualidades, así que
  * la suma siempre es igual al total (100 / 3 → 33.34, 33.33, 33.33).

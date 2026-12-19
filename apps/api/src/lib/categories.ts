@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@finanzas/api/lib/db";
 import { defaultCategories } from "../../prisma/default-categories";
+import { excludeInstallments } from "@finanzas/api/lib/msi-installments";
 import { excludeInternal } from "@finanzas/api/lib/internal-categories";
 import type { Converter } from "@finanzas/shared/converter";
 
@@ -245,7 +246,7 @@ export async function getCategoryTotals(params: {
   const { userId, type, from, to, converter } = params;
 
   // Los ajustes de balance no son ingresos ni gastos reales
-  const where: Prisma.TransactionWhereInput = { userId, type, ...excludeInternal };
+  const where: Prisma.TransactionWhereInput = { userId, type, ...excludeInternal, ...excludeInstallments };
   if (from || to) where.date = { gte: from, lte: to };
 
   const txs = await prisma.transaction.findMany({
@@ -290,7 +291,7 @@ export async function getSubcategoryStats(params: {
 }): Promise<SubcategoryStat[]> {
   const { userId, parentId, type, from, to, converter } = params;
 
-  const where: Prisma.TransactionWhereInput = { userId, categoryRef: { parentId } };
+  const where: Prisma.TransactionWhereInput = { userId, categoryRef: { parentId }, ...excludeInstallments };
   if (type) where.type = type;
   if (from || to) where.date = { gte: from, lte: to };
 
@@ -382,6 +383,7 @@ export async function getMonthlyTotalsByRoot(params: {
       type: { in: ["INCOME", "EXPENSE"] },
       ...(Object.keys(dateWhere).length > 0 ? { date: dateWhere } : {}),
       categoryRef: { isNot: null },
+      ...excludeInstallments,
     },
     select: {
       type: true,
