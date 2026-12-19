@@ -30,6 +30,10 @@ describe("describeCard", () => {
     });
   });
 
+  it("avisa el mismo día", () => {
+    expect(describeCard(groupByCard([event("payment", 19, 0)])[0])).toMatchObject({ next: "Pago límite 19 dic · hoy", soon: true });
+  });
+
   it("un pago próximo sin deuda no urge", () => {
     expect(describeCard(groupByCard([event("payment", 21, 2)])[0])).toMatchObject({ soon: true, other: null });
     expect(describeCard(groupByCard([event("payment", 21, 2, "a", 0)])[0]).soon).toBe(false);

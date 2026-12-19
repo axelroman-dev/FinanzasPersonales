@@ -22,6 +22,13 @@ describe("GET /api/dashboard", () => {
     expect(body.rates).toMatchObject({ base: "MXN", missing: [] });
   });
 
+  it("una tarjeta que vence hoy aparece con cero días", async () => {
+    const user = await loggedInUser({ categories: false });
+    await createAccount(user.session, { type: "CREDIT", balance: 100, paymentDay: new Date().getDate() });
+    const body = dashboard.parse((await get("/api/dashboard", { session: user.session })).body);
+    expect(body.events).toEqual([expect.objectContaining({ type: "payment", daysUntil: 0 })]);
+  });
+
   it("un usuario sin datos recibe todo en cero", async () => {
     const user = await loggedInUser({ categories: false });
     const res = await get("/api/dashboard", { session: user.session });
