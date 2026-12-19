@@ -44,8 +44,13 @@
           </p>
           <p class="text-sm text-muted-foreground pt-2">
             Dinero disponible {money(balance.cashAvailable)} − Deuda {money(balance.creditUsed)} − Suscripciones
-            pendientes {money(balance.subscriptionsPending)} − MSI {money(balance.msiMonthlyTotal)}
+            pendientes {money(balance.subscriptionsPending)}
           </p>
+          {#if balance.msiMonthlyTotal > 0}
+            <p class="text-sm text-muted-foreground">
+              La deuda ya incluye tus compras a MSI. Mensualidades de este mes: {money(balance.msiMonthlyTotal)}
+            </p>
+          {/if}
           <RatesNotice {rates} />
         </div>
       </div>

@@ -258,9 +258,10 @@ scripts/dev.mjs               # npm run dev: Hono y Vite juntos
 Balance real =
   (suma débitos + ahorro)
   − (suma deuda usada en créditos)
-  − (total suscripciones activas del mes)
-  − (total mensualidades MSI pendientes del mes)
+  − (suscripciones del mes aún sin cobrar)
 ```
+
+Una compra a **MSI** entra completa en la deuda de la tarjeta al registrarla, así que sus mensualidades no se restan aparte. En los gastos del mes, Reportes y Categorías también cuenta la compra, en su fecha, y no las mensualidades.
 
 Los **vales de despensa** no cuentan en el balance.
 
