@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Dashboard · escritorio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.sub tbody tr:last-child td,.sub tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="min-height:100vh;display:flex;flex-wrap:wrap;background:var(--bg);color:var(--tx)">
+<dc-import name="Sidebar" active="dashboard" hint-size="248px,100%"></dc-import>
+<main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:40px 48px 56px">
+<div style="max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:40px">
+
+<header style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
+<div>
+<h1 style="margin:0;font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.02em">Hola, Ana</h1>
+<p style="margin:4px 0 0;font-size:14px;color:var(--t3)">Jueves 17 de diciembre de 2026</p>
+</div>
+<button style="height:40px;padding:0 18px 0 14px;border:0;border-radius:8px;background:var(--ac);color:var(--acx);font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo movimiento</button>
+</header>
+
+<section aria-labelledby="br" style="display:flex;flex-wrap:wrap;gap:40px 64px;align-items:flex-end;padding-bottom:40px;border-bottom:1px solid var(--ln)">
+<div style="flex:1 1 380px;display:flex;flex-direction:column;gap:20px">
+<div>
+<h2 id="br" style="margin:0;font-size:14px;font-weight:500;color:var(--t2)">Balance real</h2>
+<div style="font-size:64px;line-height:68px;font-weight:600;letter-spacing:-.035em;margin-top:6px">$199,505<span style="color:var(--t3)">.95</span></div>
+</div>
+<dl style="margin:0;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px">
+<div style="display:flex;flex-direction:column;gap:2px"><dt style="color:var(--t3)">Dinero en cuentas</dt><dd style="margin:0;font-weight:600">$273,646.25</dd></div>
+<div style="display:flex;flex-direction:column;gap:2px"><dt style="color:var(--t3)">− Deuda de tarjetas</dt><dd style="margin:0;font-weight:600">−$59,540.30</dd></div>
+<div style="display:flex;flex-direction:column;gap:2px"><dt style="color:var(--t3)">− Meses sin intereses pendientes</dt><dd style="margin:0;font-weight:600">−$14,600.00</dd></div>
+</dl>
+</div>
+<div style="flex:1 1 440px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Ingresos</span><span style="font-size:20px;font-weight:600;letter-spacing:-.01em;white-space:nowrap">+$52,400.00</span><span style="font-size:13px;color:var(--pos)">↑ 4.0% vs. nov</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Gastos</span><span style="font-size:20px;font-weight:600;letter-spacing:-.01em;white-space:nowrap">−$31,862.40</span><span style="font-size:13px;color:var(--pos)">↓ 6.3% vs. nov</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Ahorro</span><span style="font-size:20px;font-weight:600;letter-spacing:-.01em;white-space:nowrap">$20,537.60</span><span style="font-size:13px;color:var(--t2)">39% de tus ingresos</span></div>
+</div>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:40px">
+<section aria-labelledby="fl" style="flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="fl" style="margin:0;font-size:17px;font-weight:600">Flujo de diciembre</h2><span style="font-size:13px;color:var(--t3)">Acumulado diario</span></div>
+<svg viewBox="0 0 640 236" width="100%" role="img" aria-label="Ingresos acumulados 52,400 pesos contra gastos acumulados 31,862.40 pesos al 17 de diciembre" style="display:block;overflow:visible">
+<line x1="40" y1="200" x2="620" y2="200" stroke="var(--ln)" stroke-width="1"/>
+<line x1="349.3" y1="24" x2="349.3" y2="200" stroke="var(--t3)" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="349.3" y="16" text-anchor="middle" font-size="11" fill="var(--t3)">Hoy</text>
+<path d="M40 200V125H194.7V117.8H310.7V42.8H349.3" fill="none" stroke="var(--pos)" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="40,170.2 59.3,167.6 78.7,165.2 117.3,160.4 156,153.8 194.7,148.7 233.3,140.6 272,133.1 291.3,125 310.7,120.7 330,108.3 349.3,104.4" fill="none" stroke="var(--neg)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="349.3" cy="42.8" r="3.5" fill="var(--pos)"/>
+<circle cx="349.3" cy="104.4" r="3.5" fill="var(--neg)"/>
+<text x="362" y="40" font-size="12" fill="var(--t2)">↑ Ingresos</text>
+<text x="362" y="56" font-size="13" font-weight="600" fill="var(--tx)">$52,400.00</text>
+<text x="362" y="102" font-size="12" fill="var(--t2)">↓ Gastos</text>
+<text x="362" y="118" font-size="13" font-weight="600" fill="var(--tx)">$31,862.40</text>
+<text x="40" y="222" font-size="11" fill="var(--t3)">1 dic</text>
+<text x="310.7" y="222" font-size="11" text-anchor="middle" fill="var(--t3)">15</text>
+<text x="620" y="222" font-size="11" text-anchor="end" fill="var(--t3)">31 dic</text>
+<text x="34" y="203" font-size="11" text-anchor="end" fill="var(--t3)">$0</text>
+</svg>
+</section>
+
+<section aria-labelledby="pc" style="flex:1 1 300px;display:flex;flex-direction:column;gap:8px">
+<h2 id="pc" style="margin:0 0 8px;font-size:17px;font-weight:600">Próximos cortes y pagos</h2>
+<div style="display:flex;flex-direction:column;gap:4px;padding:14px 0;border-bottom:1px solid var(--ln)">
+<div style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:15px;font-weight:500">Amex Oro</span><span style="font-size:15px;font-weight:600">$31,250.00</span></div>
+<div style="display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--t3)"><span><span style="color:var(--warn)">◷ Corte mañana, 18 dic</span> · Paga antes del 7 ene</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px;padding:14px 0;border-bottom:1px solid var(--ln)">
+<div style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:15px;font-weight:500">Nu</span><span style="font-size:15px;font-weight:600">$9,870.00</span></div>
+<div style="font-size:13px;color:var(--t3)">Corte 20 dic · Paga antes del 9 ene</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:14px 0">
+<div style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:15px;font-weight:500">BBVA Azul</span><span style="font-size:15px;font-weight:600">$12,940.00</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-size:13px;color:var(--t3)">Pago límite 25 dic · en 8 días</span><button style="height:32px;padding:0 12px;border:1px solid var(--ln);border-radius:8px;background:transparent;font-size:13px;font-weight:500">Pagar tarjeta</button></div>
+</div>
+</section>
+</div>
+
+<section aria-labelledby="st" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="st" style="margin:0;font-size:17px;font-weight:600">Por tipo de cuenta</h2><a href="#" style="font-size:14px;text-decoration:none">Ver cuentas</a></div>
+<table class="sub" style="width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:15px">
+<thead><tr>
+<th scope="col" style="width:30%;text-align:left;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);padding:0 0 10px;border-bottom:1px solid var(--ln)">Tipo</th>
+<th scope="col" style="width:14%;text-align:left;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);padding:0 0 10px;border-bottom:1px solid var(--ln)">Cuentas</th>
+<th scope="col" style="width:36%;text-align:left;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);padding:0 0 10px;border-bottom:1px solid var(--ln)">Peso</th>
+<th scope="col" style="width:20%;text-align:right;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);padding:0 0 10px;border-bottom:1px solid var(--ln)">Subtotal</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align:left;font-weight:500;padding:14px 0;border-bottom:1px solid var(--ln)">Débito</th><td style="color:var(--t3);padding:14px 0;border-bottom:1px solid var(--ln)">2</td><td style="padding:14px 24px 14px 0;border-bottom:1px solid var(--ln)"><div style="height:4px;border-radius:999px;background:var(--s2)"><div style="width:22%;height:4px;border-radius:999px;background:var(--t2)"></div></div></td><td style="text-align:right;font-weight:600;padding:14px 0;border-bottom:1px solid var(--ln)">$60,645.50</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500;padding:14px 0;border-bottom:1px solid var(--ln)">Efectivo</th><td style="color:var(--t3);padding:14px 0;border-bottom:1px solid var(--ln)">1</td><td style="padding:14px 24px 14px 0;border-bottom:1px solid var(--ln)"><div style="height:4px;border-radius:999px;background:var(--s2)"><div style="width:1%;height:4px;border-radius:999px;background:var(--t2)"></div></div></td><td style="text-align:right;font-weight:600;padding:14px 0;border-bottom:1px solid var(--ln)">$1,850.00</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500;padding:14px 0;border-bottom:1px solid var(--ln)">Ahorro</th><td style="color:var(--t3);padding:14px 0;border-bottom:1px solid var(--ln)">2 · incl. USD</td><td style="padding:14px 24px 14px 0;border-bottom:1px solid var(--ln)"><div style="height:4px;border-radius:999px;background:var(--s2)"><div style="width:39%;height:4px;border-radius:999px;background:var(--t2)"></div></div></td><td style="text-align:right;font-weight:600;padding:14px 0;border-bottom:1px solid var(--ln)">$106,840.00</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500;padding:14px 0;border-bottom:1px solid var(--ln)">Inversión</th><td style="color:var(--t3);padding:14px 0;border-bottom:1px solid var(--ln)">2</td><td style="padding:14px 24px 14px 0;border-bottom:1px solid var(--ln)"><div style="height:4px;border-radius:999px;background:var(--s2)"><div style="width:38%;height:4px;border-radius:999px;background:var(--t2)"></div></div></td><td style="text-align:right;font-weight:600;padding:14px 0;border-bottom:1px solid var(--ln)">$104,310.75</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500;padding:14px 0;border-bottom:1px solid var(--ln)">Tarjetas de crédito</th><td style="color:var(--t3);padding:14px 0;border-bottom:1px solid var(--ln)">3</td><td style="padding:14px 24px 14px 0;border-bottom:1px solid var(--ln)"><div style="height:4px;border-radius:999px;background:var(--s2)"><div style="width:22%;height:4px;border-radius:999px;background:var(--neg)"></div></div></td><td style="text-align:right;font-weight:600;color:var(--neg);padding:14px 0;border-bottom:1px solid var(--ln)">−$59,540.30</td></tr>
+</tbody>
+</table>
+</section>
+
+<p style="margin:0;font-size:12px;color:var(--t3)">Totales en MXN al tipo de cambio del Banco Central Europeo del 17 dic 2026 · 1 USD = $18.20</p>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>

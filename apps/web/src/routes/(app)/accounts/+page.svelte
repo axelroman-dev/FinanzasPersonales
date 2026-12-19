@@ -62,7 +62,7 @@
   <div class="p-4 sm:p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Cuentas</h1>
+        <h1 class="page-title">Cuentas</h1>
         <p class="text-muted-foreground">Gestiona tus cuentas, tarjetas y vales</p>
         <RatesNotice rates={view.rates} />
       </div>
@@ -127,7 +127,7 @@
 
                 <div>
                   <!-- Tarjeta: rojo solo si se debe algo; en 0 está pagada -->
-                  <p class="text-2xl font-bold {acc.type === 'CREDIT' && acc.balance > 0 ? 'text-red-400' : ''}">
+                  <p class="text-2xl font-bold {acc.type === 'CREDIT' && acc.balance > 0 ? 'text-destructive' : ''}">
                     {formatCurrency(acc.balance, acc.currency)}
                   </p>
                   {#if acc.type === "CREDIT" && limit > 0}
@@ -139,7 +139,7 @@
                   <div class="space-y-1">
                     <Progress
                       value={percent}
-                      indicatorClass={percent > 80 ? "bg-red-500" : percent > 50 ? "bg-amber-500" : "bg-primary"}
+                      indicatorClass={percent > 80 ? "bg-destructive" : percent > 50 ? "bg-warning" : "bg-primary"}
                     />
                     <div class="flex justify-between text-xs text-muted-foreground">
                       <span>{percent.toFixed(0)}% usado</span>

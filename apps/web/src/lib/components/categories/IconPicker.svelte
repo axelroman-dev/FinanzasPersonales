@@ -20,7 +20,7 @@
 
 <div
   bind:this={box}
-  class="relative max-h-60 min-w-0 overflow-y-auto overscroll-contain rounded-md border [scrollbar-color:hsl(var(--border))_transparent] [scrollbar-width:thin]"
+  class="relative max-h-60 min-w-0 overflow-y-auto overscroll-contain rounded-md border [scrollbar-color:rgb(var(--border))_transparent] [scrollbar-width:thin]"
 >
   {#each CATEGORY_ICON_GROUPS as group (group.label)}
     <div role="group" aria-label={group.label}>

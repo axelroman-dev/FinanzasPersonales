@@ -28,7 +28,7 @@
   const X_AXIS = 30;
   const TICK = 6 + 2; // tickSize + tickMargin
   const BAR_GAP = 4;
-  const AXIS_COLOR = "hsl(var(--muted-foreground))";
+  const AXIS_COLOR = "rgb(var(--muted-foreground))";
 
   let width = $state(0);
   let legendHeight = $state(0);
@@ -143,10 +143,10 @@
       <svg class="recharts-surface" {width} {height} viewBox="0 0 {width} {height}">
         <g class="recharts-cartesian-grid">
           {#each gridY as y, i (i)}
-            <line x1={plot.x} y1={y} x2={plot.x + plot.width} y2={y} stroke="hsl(var(--border))" fill="none" stroke-dasharray="3 3" />
+            <line x1={plot.x} y1={y} x2={plot.x + plot.width} y2={y} stroke="rgb(var(--border))" fill="none" stroke-dasharray="3 3" />
           {/each}
           {#each gridX as x, i (i)}
-            <line x1={x} y1={plot.y} x2={x} y2={plot.y + plot.height} stroke="hsl(var(--border))" fill="none" stroke-dasharray="3 3" />
+            <line x1={x} y1={plot.y} x2={x} y2={plot.y + plot.height} stroke="rgb(var(--border))" fill="none" stroke-dasharray="3 3" />
           {/each}
         </g>
         <g class="recharts-xAxis">
@@ -170,7 +170,7 @@
             y={plot.y}
             width={band}
             height={plot.height}
-            fill="hsl(var(--accent))"
+            fill="rgb(var(--accent))"
             opacity="0.3"
           />
         {/if}
@@ -222,8 +222,8 @@
             bind:this={tooltip}
             style:margin="0"
             style:padding="10px"
-            style:background-color="hsl(var(--popover))"
-            style:border="1px solid hsl(var(--border))"
+            style:background-color="rgb(var(--popover))"
+            style:border="1px solid rgb(var(--border))"
             style:border-radius="6px"
             style:font-size="12px"
             style:white-space="nowrap"

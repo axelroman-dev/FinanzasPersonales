@@ -50,7 +50,7 @@
 {/snippet}
 
 {#if users.error}
-  <p class="text-sm text-red-400">No se pudieron cargar los usuarios: {users.error.message}</p>
+  <p class="text-sm text-destructive">No se pudieron cargar los usuarios: {users.error.message}</p>
 {:else if !users.data}
   <div class="h-64 rounded-lg bg-muted animate-pulse" aria-busy="true"></div>
 {:else}

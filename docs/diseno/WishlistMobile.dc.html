@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Wishlist · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.fp *{scrollbar-width:none}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--tx)">
+<div style="height:844px;overflow-y:auto;box-sizing:border-box;padding:56px 20px 120px;display:flex;flex-direction:column;gap:22px">
+
+<header style="display:flex;align-items:center;gap:4px;height:52px">
+<a href="#" aria-label="Volver a Más" style="width:44px;height:44px;margin-left:-12px;display:flex;align-items:center;justify-content:center;color:var(--t2)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></a>
+<h1 style="flex:1;margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em">Wishlist</h1>
+<button aria-label="Agregar desde link" style="width:44px;height:44px;border:1px solid var(--ln);border-radius:12px;background:transparent;display:flex;align-items:center;justify-content:center;margin-right:-4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</header>
+
+<section aria-label="Resumen" style="display:flex;justify-content:space-between;padding:4px 0 18px;border-bottom:1px solid var(--ln)">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--t3)">Total</span><span style="font-size:20px;font-weight:600">$20,586.00</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--t3)">Por comprar</span><span style="font-size:20px;font-weight:600">5</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--t3)">En objetivo</span><span style="font-size:20px;font-weight:600;color:var(--pos)">✓ 2</span></div>
+</section>
+
+<section style="display:flex;flex-direction:column">
+<a href="#" style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid var(--ln);color:inherit;text-decoration:none">
+<span style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:15px;font-weight:500">Tenis Nike Pegasus 41</span><span style="font-size:15px;font-weight:600">$2,599.00</span></span>
+<span style="display:flex;justify-content:space-between;gap:12px;font-size:13px"><span style="color:var(--t3)">liverpool.com.mx · objetivo $2,600</span><span style="color:var(--pos)">↓ $700</span></span>
+<span style="align-self:flex-start;font-size:12px;font-weight:600;color:var(--pos);padding:3px 8px;border-radius:999px;border:1px solid var(--ln)">✓ Llegó a tu precio</span>
+</a>
+<a href="#" style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid var(--ln);color:inherit;text-decoration:none">
+<span style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:15px;font-weight:500">AirPods Pro 2</span><span style="font-size:15px;font-weight:600">$4,299.00</span></span>
+<span style="display:flex;justify-content:space-between;gap:12px;font-size:13px"><span style="color:var(--t3)">apple.com/mx · objetivo $4,300</span><span style="color:var(--pos)">↓ $700</span></span>
+<span style="align-self:flex-start;font-size:12px;font-weight:600;color:var(--pos);padding:3px 8px;border-radius:999px;border:1px solid var(--ln)">✓ Llegó a tu precio</span>
+</a>
+<a href="#" style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid var(--ln);color:inherit;text-decoration:none">
+<span style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:15px;font-weight:500">Kindle Paperwhite</span><span style="font-size:15px;font-weight:600">$3,299.00</span></span>
+<span style="display:flex;justify-content:space-between;gap:12px;font-size:13px"><span style="color:var(--t3)">amazon.com.mx · objetivo $2,800</span><span style="color:var(--pos)">↓ $400</span></span>
+</a>
+<a href="#" style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid var(--ln);color:inherit;text-decoration:none">
+<span style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:15px;font-weight:500">Cafetera Nespresso Vertuo</span><span style="font-size:15px;font-weight:600">$3,890.00</span></span>
+<span style="display:flex;justify-content:space-between;gap:12px;font-size:13px"><span style="color:var(--t3)">elpalaciodehierro.com · objetivo $3,500</span><span style="color:var(--t3)">— igual</span></span>
+</a>
+<a href="#" style="display:flex;flex-direction:column;gap:6px;padding:14px 0;color:inherit;text-decoration:none">
+<span style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:15px;font-weight:500">Silla ergonómica Kölln</span><span style="font-size:15px;font-weight:600">$6,499.00</span></span>
+<span style="display:flex;justify-content:space-between;gap:12px;font-size:13px"><span style="color:var(--t3)">mercadolibre.com.mx · objetivo $5,500</span><span style="color:var(--neg)">↑ $300</span></span>
+</a>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:4px">
+<h2 style="margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)">Comprados · 1</h2>
+<a href="#" style="display:flex;justify-content:space-between;align-items:center;min-height:52px;color:var(--t3);text-decoration:none;font-size:15px"><span>Mochila Bellroy Classic</span><span>$2,150.00</span></a>
+</section>
+</div>
+
+<a href="#" aria-label="Nuevo movimiento" style="position:absolute;right:20px;bottom:104px;width:56px;height:56px;border-radius:16px;background:var(--ac);color:var(--acx);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+<div style="position:absolute;left:0;bottom:0;width:390px"><dc-import name="TabBar" active="mas" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>

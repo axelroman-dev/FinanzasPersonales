@@ -53,7 +53,7 @@
               <span class="font-medium flex-1 truncate">{cat.name}</span>
               {#if total > 0}
                 <span
-                  class={cn("text-xs tabular-nums", group.variant === "destructive" ? "text-red-400" : "text-emerald-400")}
+                  class={cn("text-xs tabular-nums", group.variant === "destructive" ? "text-destructive" : "text-success")}
                 >
                   {formatCurrency(total, currency)}
                 </span>

@@ -82,7 +82,7 @@
                 <path
                   d={sectorPath(cx, cy, inner, outer, angles[i].startAngle, angles[i].endAngle)}
                   fill={s.color ?? FALLBACK_COLOR}
-                  stroke="hsl(var(--card))"
+                  stroke="rgb(var(--card))"
                   stroke-width="2"
                   onmouseenter={() => (active = i)}
                   onmouseleave={() => (active = null)}
@@ -102,7 +102,7 @@
           >
             {#if active !== null}
               {@const s = slices[active]}
-              <div bind:this={tooltip} class="rounded-md border bg-popover px-3 py-2 text-sm shadow-md">
+              <div bind:this={tooltip} class="rounded-md border bg-popover px-3 py-2 text-sm">
                 <p class="flex items-center gap-2 font-medium">
                   <span class="h-2.5 w-2.5 rounded-full" style:background-color={s.color ?? FALLBACK_COLOR}></span>
                   {s.name}

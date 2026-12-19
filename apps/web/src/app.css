@@ -3,30 +3,40 @@
 @tailwind utilities;
 
 @layer base {
-  :root,
-  .dark {
-    --background: 240 10% 4%;
-    --foreground: 0 0% 98%;
-    --card: 240 6% 10%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 4%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 142 76% 36%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4% 16%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 4% 16%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 240 4% 16%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --success: 142 76% 36%;
-    --success-foreground: 0 0% 98%;
-    --border: 240 4% 16%;
-    --input: 240 4% 16%;
-    --ring: 142 76% 36%;
-    --radius: 0.5rem;
+  /* Tokens del diseño (docs/plan-rediseno.md) como canales RGB, para poder
+     usarlos con opacidad. La clase .dark la pone lib/theme.svelte.ts */
+  :root {
+    color-scheme: light;
+    --background: 246 246 244;
+    --foreground: 18 19 22;
+    --card: 255 255 255;
+    --card-foreground: 18 19 22;
+    --popover: 255 255 255;
+    --popover-foreground: 18 19 22;
+    --primary: 59 75 214;
+    --primary-foreground: 255 255 255;
+    --primary-soft-alpha: 0.1;
+    --secondary: 239 239 236;
+    --secondary-foreground: 18 19 22;
+    --muted: 239 239 236;
+    --muted-foreground: 78 83 91;
+    --subtle: 98 103 111;
+    --accent: 239 239 236;
+    --accent-foreground: 18 19 22;
+    --destructive: 181 64 15;
+    --destructive-foreground: 255 255 255;
+    --success: 14 122 73;
+    --success-foreground: 255 255 255;
+    --warning: 138 90 0;
+    --warning-foreground: 255 255 255;
+    --border: 226 226 222;
+    --input: 226 226 222;
+    --ring: 59 75 214;
+    --radius: 0.75rem;
+    /* Alto de botones y campos: 44 px al tacto, 40 en escritorio */
+    --control: 2.75rem;
+    /* Barra inferior del celular (TabBar) */
+    --tab-bar: 3.875rem;
 
     /* Zonas que tapan las barras del sistema y los recortes de la pantalla
        (viewport-fit=cover, ver app.html). En la app móvil, las barras; en
@@ -35,6 +45,42 @@
     --safe-right: env(safe-area-inset-right, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: 14 15 17;
+    --foreground: 243 244 246;
+    --card: 21 23 26;
+    --card-foreground: 243 244 246;
+    --popover: 21 23 26;
+    --popover-foreground: 243 244 246;
+    --primary: 142 155 255;
+    --primary-foreground: 11 12 14;
+    --primary-soft-alpha: 0.14;
+    --secondary: 28 31 35;
+    --secondary-foreground: 243 244 246;
+    --muted: 28 31 35;
+    --muted-foreground: 166 171 179;
+    --subtle: 133 139 148;
+    --accent: 28 31 35;
+    --accent-foreground: 243 244 246;
+    --destructive: 255 155 122;
+    --destructive-foreground: 11 12 14;
+    --success: 93 211 158;
+    --success-foreground: 11 12 14;
+    --warning: 242 196 109;
+    --warning-foreground: 11 12 14;
+    --border: 39 42 48;
+    --input: 39 42 48;
+    --ring: 142 155 255;
+  }
+
+  @media (min-width: 1024px) {
+    :root {
+      --control: 2.5rem;
+      --tab-bar: 0px;
+    }
   }
 
   html {
@@ -47,7 +93,7 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    font-feature-settings: "rlig" 1, "calt" 1, "tnum" 1;
     padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
   }
 
@@ -60,6 +106,12 @@
     height: var(--safe-top);
     z-index: 40;
     @apply bg-background;
+  }
+}
+
+@layer components {
+  .page-title {
+    @apply text-[1.375rem] font-semibold leading-7 tracking-[-0.01em] lg:text-[1.75rem] lg:leading-[2.125rem] lg:tracking-[-0.02em];
   }
 }
 

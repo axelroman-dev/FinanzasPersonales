@@ -7,9 +7,12 @@
   import "@finanzas/client/session";
   import ConfirmHost from "#lib/components/shared/ConfirmHost.svelte";
   import { makeQueryClient } from "#lib/queries.ts";
+  import { watchTheme } from "#lib/theme.svelte.ts";
 
   let { children }: { children: Snippet } = $props();
   const queryClient = makeQueryClient();
+
+  $effect(() => watchTheme());
 </script>
 
 <QueryClientProvider client={queryClient}>

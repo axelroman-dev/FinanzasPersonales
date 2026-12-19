@@ -15,7 +15,7 @@
     currency,
   }: { title: string; items: CategoryTotal[]; emptyText: string; negative: boolean; currency: string } = $props();
 
-  const amountColor = $derived(negative ? "text-red-400" : "text-emerald-400");
+  const amountColor = $derived(negative ? "text-destructive" : "text-success");
   const total = $derived(items.reduce((s, i) => s + i.total, 0));
   const hasChart = $derived(items.length > 0);
 </script>
@@ -35,7 +35,7 @@
     <!-- Con gráfica, la barra lleva el color de la categoría para relacionarla con su rebanada -->
     <Progress
       value={item.percent}
-      indicatorClass={negative ? "bg-red-500" : "bg-emerald-500"}
+      indicatorClass={negative ? "bg-destructive" : "bg-success"}
       indicatorColor={hasChart ? (item.color ?? undefined) : undefined}
     />
   </div>

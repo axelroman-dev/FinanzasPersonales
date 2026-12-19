@@ -77,7 +77,7 @@
     <div class="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive">{error}</div>
   {/if}
   {#if success}
-    <div class="rounded-md bg-emerald-500/10 border border-emerald-500/20 p-3 text-sm text-emerald-400">
+    <div class="rounded-md bg-success/10 border border-success/20 p-3 text-sm text-success">
       Perfil actualizado correctamente
     </div>
   {/if}

@@ -48,7 +48,7 @@
     <Select.Portal>
       <Select.Content
         sideOffset={4}
-        class="relative z-[60] max-h-96 min-w-[8rem] w-[var(--bits-select-anchor-width)] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2"
+        class="relative z-[60] max-h-96 min-w-[8rem] w-[var(--bits-select-anchor-width)] overflow-hidden rounded-md border bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2"
       >
         <Select.ScrollUpButton class="flex cursor-default items-center justify-center py-1">
           <ChevronUp class="h-4 w-4" />

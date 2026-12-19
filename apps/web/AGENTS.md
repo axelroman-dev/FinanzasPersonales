@@ -10,3 +10,7 @@ SvelteKit 3 cambió cosas respecto a lo conocido de la versión 2. Antes de escr
 - Es una SPA: `ssr = false`. No se prerenderiza nada, así que `page.url.searchParams` y `window` se pueden leer.
 
 Los tests e2e (`tests/e2e`) buscan por rol y etiqueta: al cambiar un texto o un control, revisa que sigan encontrándolo.
+
+## Rediseño en curso
+
+Antes de tocar la interfaz lee `docs/plan-rediseno.md`: estado de cada sección, decisiones y tokens. El diseño está en `docs/diseno/`. Usa los colores de Tailwind del tema (`text-success`, `text-destructive`, `text-subtle`…), nunca colores fijos, y revisa los cambios en oscuro y en claro.

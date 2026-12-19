@@ -98,7 +98,7 @@
       onCloseAutoFocus={(e) => e.preventDefault()}
       interactOutsideBehavior="ignore"
       escapeKeydownBehavior="ignore"
-      class="z-[60] w-[var(--bits-popover-anchor-width)] rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2"
+      class="z-[60] w-[var(--bits-popover-anchor-width)] rounded-md border bg-popover p-1 text-popover-foreground outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2"
     >
       <ul id={listId} role="listbox" aria-label="Descripciones usadas">
         {#each suggestions as text, i (text)}

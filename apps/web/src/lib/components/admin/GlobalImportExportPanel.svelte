@@ -106,11 +106,11 @@
     ["Adjuntos", preview.totalAttachments],
   ] as const}
   <div class="space-y-4">
-    <div class="rounded-md border border-amber-500/20 bg-amber-500/10 p-3 flex items-start gap-2">
-      <ShieldAlert class="h-5 w-5 text-amber-400 mt-0.5 shrink-0" />
+    <div class="rounded-md border border-warning/20 bg-warning/10 p-3 flex items-start gap-2">
+      <ShieldAlert class="h-5 w-5 text-warning mt-0.5 shrink-0" />
       <div class="text-sm">
-        <p class="font-medium text-amber-400">Importación global</p>
-        <p class="text-amber-300/80 mt-1">
+        <p class="font-medium text-warning">Importación global</p>
+        <p class="text-warning mt-1">
           Este import contiene datos de {preview.users.length} usuario(s). Los datos de cada uno se importan a la cuenta
           con su mismo email; las que no existen se crean con una contraseña temporal.
         </p>
@@ -152,7 +152,7 @@
         {/each}
       </div>
       {#if preview.attachmentsDisabled}
-        <p class="text-xs text-amber-400">
+        <p class="text-xs text-warning">
           Los adjuntos no se importarán: este servidor no tiene configurada ATTACHMENTS_KEY.
         </p>
       {/if}
@@ -177,9 +177,9 @@
   </div>
 {:else if step === "done" && result}
   <div class="space-y-4">
-    <div class="rounded-md border border-emerald-500/20 bg-emerald-500/10 p-4">
-      <p class="font-medium text-emerald-400">Importación global completada</p>
-      <ul class="text-sm text-emerald-300/80 mt-1 space-y-0.5">
+    <div class="rounded-md border border-success/20 bg-success/10 p-4">
+      <p class="font-medium text-success">Importación global completada</p>
+      <ul class="text-sm text-success mt-1 space-y-0.5">
         <li>{result.created} creado(s)</li>
         <li>{result.updated} actualizado(s)</li>
         <li>{result.skipped} saltado(s)</li>
@@ -187,9 +187,9 @@
       </ul>
     </div>
     {#if result.createdUsers.length > 0}
-      <div class="rounded-md border border-amber-500/20 bg-amber-500/10 p-4 space-y-2">
-        <p class="font-medium text-amber-400">Usuarios creados con contraseña temporal</p>
-        <p class="text-sm text-amber-300/80">
+      <div class="rounded-md border border-warning/20 bg-warning/10 p-4 space-y-2">
+        <p class="font-medium text-warning">Usuarios creados con contraseña temporal</p>
+        <p class="text-sm text-warning">
           Compártelas con cada usuario: tendrán que cambiarlas al iniciar sesión. No se volverán a mostrar.
         </p>
         <ul class="text-sm space-y-1">

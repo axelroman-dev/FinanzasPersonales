@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Panel admin · escritorio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.ct{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:15px}
+.ct th,.ct td{padding:12px 0;border-bottom:1px solid var(--ln);vertical-align:middle}
+.ct thead th{padding:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.ct tbody tr:last-child td,.ct tbody tr:last-child th{border-bottom:0}
+.bt{height:34px;padding:0 12px;border:1px solid var(--ln);border-radius:8px;background:transparent;font-size:13px;font-weight:500}
+.st{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--ln)}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="min-height:100vh;display:flex;flex-wrap:wrap;background:var(--bg);color:var(--tx)">
+<dc-import name="Sidebar" active="admin" hint-size="248px,100%"></dc-import>
+<main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:40px 48px 56px">
+<div style="max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:36px">
+<h1 style="margin:0;font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.02em">Panel admin</h1>
+
+<section aria-label="Conteos" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-bottom:28px;border-bottom:1px solid var(--ln)">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Usuarios</span><span style="font-size:26px;font-weight:600">4</span><span style="font-size:13px;color:var(--t3)">3 activos · 1 invitado</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Cuentas</span><span style="font-size:26px;font-weight:600">23</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Movimientos</span><span style="font-size:26px;font-weight:600">12,480</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Recibos</span><span style="font-size:26px;font-weight:600">1.2 GB</span><span style="font-size:13px;color:var(--t3)">2,318 archivos</span></div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:600">Usuarios</h2></div>
+<form style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px;border:1px solid var(--ln);border-radius:12px">
+<div role="group" aria-label="Forma de alta" style="display:flex;padding:3px;background:var(--s2);border-radius:9px">
+<button type="button" aria-pressed="true" style="height:32px;padding:0 12px;border:0;border-radius:6px;background:var(--bg);font-size:13px;font-weight:600">Invitar por correo</button>
+<button type="button" aria-pressed="false" style="height:32px;padding:0 12px;border:0;border-radius:6px;background:transparent;font-size:13px;color:var(--t2)">Crear con contraseña temporal</button>
+</div>
+<input aria-label="Correo" placeholder="correo@ejemplo.com" style="flex:1 1 200px;height:38px;padding:0 12px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);font-size:14px">
+<select aria-label="Rol" style="height:38px;padding:0 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);font-size:14px"><option>Usuario</option><option>Admin</option></select>
+<button type="button" style="height:38px;padding:0 16px;border:0;border-radius:8px;background:var(--ac);color:var(--acx);font-size:14px;font-weight:600">Enviar invitación</button>
+</form>
+<table class="ct">
+<thead><tr>
+<th scope="col" style="width:30%;text-align:left">Usuario</th>
+<th scope="col" style="width:10%;text-align:left">Rol</th>
+<th scope="col" style="width:18%;text-align:left">Estado</th>
+<th scope="col" style="width:14%;text-align:left">Último acceso</th>
+<th scope="col" style="width:26%;text-align:right"><br></th>
+</tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align:left;font-weight:500"><span style="display:block">Ana López <span style="font-weight:400;color:var(--t3);font-size:13px">(tú)</span></span><span style="display:block;font-size:13px;font-weight:400;color:var(--t3)">ana@correo.mx</span></th><td style="color:var(--t2)">Admin</td><td><span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--acs);color:var(--ac)">● Activo</span></td><td style="color:var(--t2)">Ahora</td><td style="text-align:right;color:var(--t3);font-size:13px">—</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500"><span style="display:block">Carlos Ruiz</span><span style="display:block;font-size:13px;font-weight:400;color:var(--t3)">carlos.ruiz@correo.mx</span></th><td style="color:var(--t2)">Usuario</td><td><span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--acs);color:var(--ac)">● Activo</span></td><td style="color:var(--t2)">Ayer</td><td style="text-align:right"><button class="bt">Restablecer</button> <button class="bt">Desactivar</button></td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500"><span style="display:block">María Fernández</span><span style="display:block;font-size:13px;font-weight:400;color:var(--t3)">maria.fdz@correo.mx</span></th><td style="color:var(--t2)">Usuario</td><td><span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--ln);color:var(--warn)">◷ Invitación enviada</span></td><td style="color:var(--t3)">—</td><td style="text-align:right"><button class="bt">Reenviar</button> <button class="bt">Cancelar</button></td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500;color:var(--t2)"><span style="display:block">Jorge Pérez</span><span style="display:block;font-size:13px;font-weight:400;color:var(--t3)">jorge.p@correo.mx</span></th><td style="color:var(--t3)">Usuario</td><td><span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--s2);color:var(--t2)">⊘ Desactivado</span></td><td style="color:var(--t3)">3 sep</td><td style="text-align:right"><button class="bt">Activar</button> <button class="bt" style="color:var(--neg)">Eliminar</button></td></tr>
+</tbody>
+</table>
+</section>
+
+<section style="display:flex;flex-direction:column">
+<h2 style="margin:0 0 4px;font-size:17px;font-weight:600">Ajustes del sistema</h2>
+<div class="st"><span><span style="display:block;font-size:15px">Permitir registro</span><span style="display:block;font-size:13px;color:var(--t3)">Si está apagado, solo entran personas invitadas.</span></span><span role="switch" aria-checked="false" aria-label="Permitir registro" style="width:44px;height:26px;border-radius:999px;background:var(--s2);border:1px solid var(--ln);display:flex;align-items:center;padding:3px;box-sizing:border-box"><span style="width:18px;height:18px;border-radius:999px;background:var(--t3)"></span></span></div>
+<div class="st"><span><span style="display:block;font-size:15px">Correo saliente</span><span style="display:block;font-size:13px;color:var(--pos)">✓ Configurado · smtp.fastmail.com · último envío hace 2 h</span></span><button class="bt">Enviar correo de prueba</button></div>
+<div class="st" style="border-bottom:0"><span><span style="display:block;font-size:15px">Respaldo del sistema</span><span style="display:block;font-size:13px;color:var(--t3)">Todos los usuarios, datos y recibos.</span></span><span style="display:flex;gap:8px"><button class="bt">Exportar todo</button><button class="bt">Importar…</button></span></div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":1280,"height":1140}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>

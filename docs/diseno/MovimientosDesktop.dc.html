@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Movimientos · escritorio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.mv{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:15px}
+.mv td{padding:10px 0;border-bottom:1px solid var(--ln);vertical-align:middle}
+.mv tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="min-height:100vh;display:flex;flex-wrap:wrap;background:var(--bg);color:var(--tx)">
+<dc-import name="Sidebar" active="movimientos" hint-size="248px,100%"></dc-import>
+<main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:40px 48px 56px">
+<div style="max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:28px">
+
+<header style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
+<h1 style="margin:0;font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.02em">Movimientos</h1>
+<button style="height:40px;padding:0 18px 0 14px;border:0;border-radius:8px;background:var(--ac);color:var(--acx);font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo movimiento</button>
+</header>
+
+<div role="search" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<button style="height:36px;padding:0 12px;border:1px solid var(--ln);border-radius:8px;background:var(--s1);font-size:14px;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>1 – 17 dic 2026</button>
+<div role="group" aria-label="Tipo" style="display:flex;padding:3px;background:var(--s2);border-radius:9px">
+<button aria-pressed="true" style="height:30px;padding:0 12px;border:0;border-radius:6px;background:var(--bg);font-size:13px;font-weight:600">Todos</button>
+<button aria-pressed="false" style="height:30px;padding:0 12px;border:0;border-radius:6px;background:transparent;font-size:13px;color:var(--t2)">Gastos</button>
+<button aria-pressed="false" style="height:30px;padding:0 12px;border:0;border-radius:6px;background:transparent;font-size:13px;color:var(--t2)">Ingresos</button>
+<button aria-pressed="false" style="height:30px;padding:0 12px;border:0;border-radius:6px;background:transparent;font-size:13px;color:var(--t2)">Transferencias</button>
+<button aria-pressed="false" style="height:30px;padding:0 12px;border:0;border-radius:6px;background:transparent;font-size:13px;color:var(--t2)">Pagos de tarjeta</button>
+</div>
+<button style="height:36px;padding:0 12px;border:1px solid var(--ln);border-radius:8px;background:var(--s1);font-size:14px;color:var(--t2)">Cuenta: todas ▾</button>
+<button style="height:36px;padding:0 12px;border:1px solid var(--ln);border-radius:8px;background:var(--s1);font-size:14px;color:var(--t2)">Categoría: todas ▾</button>
+<label style="flex:1 1 180px;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--ln);border-radius:8px;background:var(--s1);color:var(--t3)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input aria-label="Buscar" placeholder="Buscar" style="border:0;outline:0;background:transparent;font-size:14px;width:100%"></label>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:8px 32px;font-size:14px;color:var(--t3);padding-bottom:8px">
+<span>64 movimientos</span>
+<span>Ingresos <strong style="color:var(--pos);font-weight:600">+$52,400.00</strong></span>
+<span>Gastos <strong style="color:var(--tx);font-weight:600">−$31,862.40</strong></span>
+<span>Neto <strong style="color:var(--tx);font-weight:600">+$20,537.60</strong></span>
+</div>
+
+<section style="display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 0 8px;border-bottom:1px solid var(--ln)"><h2 style="margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)">Hoy · jueves 17 dic</h2><span style="font-size:14px;font-weight:600;color:var(--t2)">−$1,284.50</span></div>
+<table class="mv">
+<tbody>
+<tr><td style="width:38%"><div style="display:flex;align-items:center;gap:14px"><span style="width:36px;height:36px;border-radius:10px;background:rgba(231,163,92,.16);color:#E7A35C;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.5 11a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><span style="font-weight:500">Súper Chedraui</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="1.6" stroke-linecap="round" role="img" aria-label="Con recibo"><path d="m20 11-8 8a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17a2 2 0 0 1-3-3l7.5-7.5"/></svg></div></td><td style="width:20%;color:var(--t2)">Comida › Súper</td><td style="width:24%;color:var(--t2)">BBVA Nómina</td><td style="width:6%;color:var(--t3);font-size:13px">13:42</td><td style="width:12%;text-align:right;font-weight:600">−$856.50</td></tr>
+<tr><td><div style="display:flex;align-items:center;gap:14px"><span style="width:36px;height:36px;border-radius:10px;background:rgba(201,139,217,.16);color:#C98BD9;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3l2.5-5h11l2.5 5v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><path d="M4 12h16M7 19v-3M17 19v-3"/></svg></span><span style="font-weight:500">Uber</span></div></td><td style="color:var(--t2)">Transporte › Apps</td><td style="color:var(--t2)">Nu</td><td style="color:var(--t3);font-size:13px">09:15</td><td style="text-align:right;font-weight:600">−$148.00</td></tr>
+<tr><td><div style="display:flex;align-items:center;gap:14px"><span style="width:36px;height:36px;border-radius:10px;background:rgba(231,163,92,.16);color:#E7A35C;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V8Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/></svg></span><span style="font-weight:500">Café Punta del Cielo</span></div></td><td style="color:var(--t2)">Comida › Café</td><td style="color:var(--t2)">Efectivo</td><td style="color:var(--t3);font-size:13px">08:40</td><td style="text-align:right;font-weight:600">−$95.00</td></tr>
+<tr><td><div style="display:flex;align-items:center;gap:14px"><span style="width:36px;height:36px;border-radius:10px;background:rgba(179,164,106,.16);color:#B3A46A;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span><span style="font-weight:500">Spotify Familiar</span><span style="font-size:12px;color:var(--t3);border:1px solid var(--ln);border-radius:999px;padding:2px 8px">Automático</span></div></td><td style="color:var(--t2)">Suscripciones</td><td style="color:var(--t2)">Nu</td><td style="color:var(--t3);font-size:13px">06:00</td><td style="text-align:right;font-weight:600">−$185.00</td></tr>
+</tbody>
+</table>
+</section>
+
+<section style="display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 0 8px;border-bottom:1px solid var(--ln)"><h2 style="margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)">Ayer · miércoles 16 dic</h2><span style="font-size:14px;font-weight:600;color:var(--t2)">−$4,129.00</span></div>
+<table class="mv">
+<tbody>
+<tr><td style="width:38%"><div style="display:flex;align-items:center;gap:14px"><span style="width:36px;height:36px;border-radius:10px;background:rgba(95,183,201,.16);color:#5FB7C9;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4V8Z"/><path d="m4 8 8 4 8-4M12 12v8"/></svg></span><span style="font-weight:500">Liverpool · audífonos</span><span style="font-size:12px;color:var(--ac);background:var(--acs);border-radius:999px;padding:2px 8px">6 MSI · $599.83/mes</span></div></td><td style="width:20%;color:var(--t2)">Compras › Electrónica</td><td style="width:24%;color:var(--t2)">Amex Oro</td><td style="width:6%;color:var(--t3);font-size:13px">19:05</td><td style="width:12%;text-align:right;font-weight:600">−$3,599.00</td></tr>
+<tr><td><div style="display:flex;align-items:center;gap:14px"><span style="width:36px;height:36px;border-radius:10px;background:rgba(201,139,217,.16);color:#C98BD9;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3l2.5-5h11l2.5 5v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><path d="M4 12h16M7 19v-3M17 19v-3"/></svg></span><span style="font-weight:500">Gasolina Pemex</span></div></td><td style="color:var(--t2)">Transporte › Gasolina</td><td style="color:var(--t2)">BBVA Azul</td><td style="color:var(--t3);font-size:13px">08:10</td><td style="text-align:right;font-weight:600">−$530.00</td></tr>
+<tr><td><div style="display:flex;align-items:center;gap:14px"><span style="width:36px;height:36px;border-radius:10px;background:var(--s2);color:var(--t2);display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 12 4 4-4 4"/><path d="M21 16H7"/></svg></span><span style="font-weight:500">Apartado para ahorro</span></div></td><td style="color:var(--t2)">Transferencia</td><td style="color:var(--t2)">BBVA Nómina → Hey Ahorro</td><td style="color:var(--t3);font-size:13px">07:30</td><td style="text-align:right;font-weight:600;color:var(--t2)">⇄ $5,000.00</td></tr>
+</tbody>
+</table>
+</section>
+
+<section style="display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 0 8px;border-bottom:1px solid var(--ln)"><h2 style="margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)">Martes 15 dic</h2><span style="font-size:14px;font-weight:600;color:var(--pos)">+$24,217.58</span></div>
+<table class="mv">
+<tbody>
+<tr><td style="width:38%"><div style="display:flex;align-items:center;gap:14px"><span style="width:36px;height:36px;border-radius:10px;background:rgba(93,211,158,.14);color:var(--pos);display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span style="font-weight:500">Nómina · quincena</span></div></td><td style="width:20%;color:var(--t2)">Ingreso › Sueldo</td><td style="width:24%;color:var(--t2)">BBVA Nómina</td><td style="width:6%;color:var(--t3);font-size:13px">00:05</td><td style="width:12%;text-align:right;font-weight:600;color:var(--pos)">+$25,000.00</td></tr>
+<tr><td><div style="display:flex;align-items:center;gap:14px"><span style="width:36px;height:36px;border-radius:10px;background:var(--s2);color:var(--t2);display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/></svg></span><span style="font-weight:500">Pago de tarjeta BBVA Azul</span></div></td><td style="color:var(--t2)">Pago de tarjeta</td><td style="color:var(--t2)">BBVA Nómina → BBVA Azul</td><td style="color:var(--t3);font-size:13px">12:20</td><td style="text-align:right;font-weight:600;color:var(--t2)">⇄ $8,500.00</td></tr>
+<tr><td><div style="display:flex;align-items:center;gap:14px"><span style="width:36px;height:36px;border-radius:10px;background:rgba(95,183,201,.16);color:#5FB7C9;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4V8Z"/><path d="m4 8 8 4 8-4M12 12v8"/></svg></span><span style="font-weight:500">Amazon</span><span style="font-size:12px;color:var(--t3)">US$42.99 × 18.20</span></div></td><td style="color:var(--t2)">Compras › Hogar</td><td style="color:var(--t2)">Amex Oro</td><td style="color:var(--t3);font-size:13px">21:48</td><td style="text-align:right;font-weight:600">−$782.42</td></tr>
+</tbody>
+</table>
+</section>
+
+<button style="align-self:center;height:36px;padding:0 16px;border:1px solid var(--ln);border-radius:8px;background:transparent;font-size:14px;color:var(--t2)">Cargar días anteriores</button>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>

@@ -14,8 +14,8 @@
   {#if totals.length > 0}
     <span class="flex flex-wrap justify-end gap-x-3 tabular-nums">
       {#each totals as { currency, expense, income } (currency)}
-        {#if expense > 0}<span class="text-red-400">−{formatCurrency(expense, currency)}</span>{/if}
-        {#if income > 0}<span class="text-emerald-400">+{formatCurrency(income, currency)}</span>{/if}
+        {#if expense > 0}<span class="text-foreground">−{formatCurrency(expense, currency)}</span>{/if}
+        {#if income > 0}<span class="text-success">+{formatCurrency(income, currency)}</span>{/if}
       {/each}
     </span>
   {/if}

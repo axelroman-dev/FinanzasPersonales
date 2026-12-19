@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Menú lateral</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Principal" style="{{rootStyle}}">
+<div style="display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 4px 0 10px;margin-bottom:24px">
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}"><span style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650;letter-spacing:-.01em"><span style="width:22px;height:22px;border-radius:6px;background:var(--ac,#8E9BFF);display:inline-block"></span>Finanzas</span></sc-if>
+<button aria-label="{{toggleLabel}}" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--t3,#858B94);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+</div>
+<div style="display:flex;flex-direction:column;gap:2px">
+<a href="#" aria-label="Dashboard" style="{{st.dashboard}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span style="{{lbl}}">Dashboard</span></a>
+<a href="#" aria-label="Movimientos" style="{{st.movimientos}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 12 4 4-4 4"/><path d="M21 16H7"/></svg><span style="{{lbl}}">Movimientos</span></a>
+<a href="#" aria-label="Cuentas" style="{{st.cuentas}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7Z"/><path d="M4 7V6a2 2 0 0 1 2-2h10"/><path d="M16 13.5h.01"/></svg><span style="{{lbl}}">Cuentas</span></a>
+<a href="#" aria-label="Suscripciones" style="{{st.suscripciones}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span style="{{lbl}}">Suscripciones</span></a>
+<a href="#" aria-label="Wishlist" style="{{st.wishlist}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg><span style="{{lbl}}">Wishlist</span></a>
+<a href="#" aria-label="Categorías" style="{{st.categorias}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1.5"/></svg><span style="{{lbl}}">Categorías</span></a>
+<a href="#" aria-label="Reportes" style="{{st.reportes}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9V3Z"/><path d="M15.5 3.7A9 9 0 0 1 20.3 8.5h-4.8V3.7Z"/></svg><span style="{{lbl}}">Reportes</span></a>
+</div>
+<div style="flex:1;min-height:40px"></div>
+<div style="display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--ln,#272A30);padding-top:16px">
+<sc-if value="{{admin}}" hint-placeholder-val="{{ true }}"><a href="#" aria-label="Panel admin" style="{{st.admin}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/></svg><span style="{{lbl}}">Panel admin</span></a></sc-if>
+<a href="#" aria-label="Mi perfil" style="{{st.perfil}}"><span style="width:28px;height:28px;flex:none;border-radius:999px;background:var(--s2,#1C1F23);color:var(--tx,#F3F4F6);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;margin-left:-4px">AL</span><span style="{{lblCol}}"><span style="font-size:14px;font-weight:500;color:var(--tx,#F3F4F6)">Ana López</span><span style="font-size:12px;color:var(--t3,#858B94)">ana@correo.mx</span></span></a>
+<a href="#" aria-label="Cerrar sesión" style="{{st.salir}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg><span style="{{lbl}}">Cerrar sesión</span></a>
+</div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["dashboard","movimientos","cuentas","suscripciones","wishlist","categorias","reportes","admin","perfil"],"default":"dashboard"},"collapsed":{"editor":"boolean","default":false},"admin":{"editor":"boolean","default":true},"$preview":{"width":248,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const active = this.props.active ?? 'dashboard';
+const collapsed = this.props.collapsed === true || this.props.collapsed === 'true';
+const admin = !(this.props.admin === false || this.props.admin === 'false');
+const base = 'display:flex;align-items:center;gap:12px;min-height:40px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:500;box-sizing:border-box;' + (collapsed ? 'justify-content:center;padding:0;' : 'padding:0 12px;');
+const on = 'background:var(--s2,#1C1F23);color:var(--tx,#F3F4F6);';
+const off = 'color:var(--t2,#A6ABB3);';
+const keys = ['dashboard','movimientos','cuentas','suscripciones','wishlist','categorias','reportes','admin','perfil','salir'];
+const st = {};
+keys.forEach((k) => { st[k] = base + (k === active ? on : off) + (k === 'perfil' ? 'min-height:52px;' : ''); });
+return {
+open: !collapsed,
+admin,
+st,
+toggleLabel: collapsed ? 'Expandir menú' : 'Colapsar menú',
+lbl: collapsed ? 'display:none' : '',
+lblCol: collapsed ? 'display:none' : 'display:flex;flex-direction:column;min-width:0',
+rootStyle: 'width:' + (collapsed ? 72 : 248) + 'px;min-height:100%;height:100%;box-sizing:border-box;padding:20px ' + (collapsed ? 14 : 16) + 'px 24px;display:flex;flex-direction:column;background:var(--s1,#15171A);border-right:1px solid var(--ln,#272A30);color:var(--tx,#F3F4F6);font-family:Inter,system-ui,sans-serif'
+};
+}
+}
+</script>
+</body>
+</html>

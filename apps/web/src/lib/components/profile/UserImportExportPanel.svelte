@@ -129,7 +129,7 @@
         {/each}
       </div>
       {#if preview.attachmentsDisabled}
-        <p class="text-xs text-amber-400">
+        <p class="text-xs text-warning">
           Los adjuntos no se importarán: este servidor no tiene configurada ATTACHMENTS_KEY.
         </p>
       {/if}
@@ -163,9 +163,9 @@
   </div>
 {:else if step === "done" && result}
   <div class="space-y-4">
-    <div class="rounded-md border border-emerald-500/20 bg-emerald-500/10 p-4">
-      <p class="font-medium text-emerald-400">Importación completada</p>
-      <ul class="text-sm text-emerald-300/80 mt-1 space-y-0.5">
+    <div class="rounded-md border border-success/20 bg-success/10 p-4">
+      <p class="font-medium text-success">Importación completada</p>
+      <ul class="text-sm text-success mt-1 space-y-0.5">
         <li>{result.created} creado(s)</li>
         <li>{result.updated} actualizado(s)</li>
         <li>{result.skipped} saltado(s)</li>

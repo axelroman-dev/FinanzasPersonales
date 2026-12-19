@@ -38,7 +38,7 @@
 {#snippet header(subtitle: string)}
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
     <div>
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Categorías</h1>
+      <h1 class="page-title">Categorías</h1>
       <p class="text-muted-foreground">{subtitle}</p>
     </div>
     <CategoryDialog mode="create" parentId={null}>

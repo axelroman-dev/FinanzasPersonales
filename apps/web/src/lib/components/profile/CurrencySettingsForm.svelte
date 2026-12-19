@@ -233,7 +233,7 @@
       <p class="text-xs text-muted-foreground">{RATE_PROVIDERS[provider].description}</p>
     {/if}
     {#if unsupported.length > 0}
-      <p class="text-xs text-amber-400">{RATE_PROVIDERS[provider].label} no publica {unsupported.join(", ")}</p>
+      <p class="text-xs text-warning">{RATE_PROVIDERS[provider].label} no publica {unsupported.join(", ")}</p>
     {/if}
   </div>
 
@@ -371,7 +371,7 @@
     <div class="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive">{error}</div>
   {/if}
   {#if notice}
-    <div class="rounded-md bg-emerald-500/10 border border-emerald-500/20 p-3 text-sm text-emerald-400">{notice}</div>
+    <div class="rounded-md bg-success/10 border border-success/20 p-3 text-sm text-success">{notice}</div>
   {/if}
 
   <Button type="submit" disabled={pending} class="w-full">

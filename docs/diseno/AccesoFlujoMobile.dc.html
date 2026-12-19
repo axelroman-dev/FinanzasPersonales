@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Registro, recuperación y bienvenida · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.fp *{scrollbar-width:none}
+.ph{width:390px;height:844px;flex:none;box-sizing:border-box;padding:56px 20px 32px;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.in{height:52px;padding:0 16px;border:1px solid var(--ln);border-radius:12px;background:var(--s1);font-size:16px}
+.pb{height:54px;border:0;border-radius:12px;background:var(--ac);color:var(--acx);font-size:16px;font-weight:600}
+.bk{width:44px;height:44px;margin-left:-12px;display:flex;align-items:center;justify-content:center;color:var(--t2)}
+.cd{width:48px;height:60px;border:1px solid var(--ln);border-radius:12px;background:var(--s1);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:600}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="width:1680px;height:844px;display:flex;gap:40px;color:var(--tx);background:var(--s2)">
+
+<section class="ph" aria-labelledby="h1a">
+<a href="#" class="bk" aria-label="Volver"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></a>
+<div style="margin-top:24px;display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;color:var(--t3)">Registro · paso 2 de 2</span><h1 id="h1a" style="margin:0;font-size:26px;font-weight:600;letter-spacing:-.02em">Revisa tu correo</h1><p style="margin:0;font-size:15px;line-height:22px;color:var(--t2)">Enviamos un código de 6 dígitos a <strong style="color:var(--tx);font-weight:500">ana@correo.mx</strong>.</p></div>
+<div role="group" aria-label="Código de 6 dígitos" style="margin-top:32px;display:flex;justify-content:space-between">
+<span class="cd">4</span><span class="cd">8</span><span class="cd">2</span><span class="cd" style="border-color:var(--ac);color:var(--ac)">|</span><span class="cd"></span><span class="cd"></span>
+</div>
+<p style="margin:20px 0 0;font-size:14px;color:var(--t3)">¿No llegó? <a href="#" style="text-decoration:none;font-weight:500">Reenviar en 0:42</a></p>
+<div style="flex:1"></div>
+<button class="pb" style="opacity:.45" disabled>Verificar</button>
+</section>
+
+<section class="ph" aria-labelledby="h1b">
+<a href="#" class="bk" aria-label="Volver"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></a>
+<div style="margin-top:24px;display:flex;flex-direction:column;gap:8px"><h1 id="h1b" style="margin:0;font-size:26px;font-weight:600;letter-spacing:-.02em">Recupera tu contraseña</h1><p style="margin:0;font-size:15px;line-height:22px;color:var(--t2)">Te enviaremos un enlace para crear una nueva.</p></div>
+<label style="margin-top:28px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)">Correo<input class="in" type="email" inputmode="email" value="ana@correo.mx"></label>
+<div role="status" style="margin-top:16px;display:flex;gap:10px;padding:14px;border:1px solid var(--ln);border-radius:12px;font-size:14px;line-height:20px;color:var(--t2)"><span style="color:var(--pos)">✓</span><span>Si el correo existe, recibirás el enlace en unos minutos. Revisa también spam.</span></div>
+<div style="flex:1"></div>
+<button class="pb">Enviar enlace</button>
+</section>
+
+<section class="ph" aria-labelledby="h1c">
+<div style="margin-top:68px;display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--warn)">◷ Obligatorio</span><h1 id="h1c" style="margin:0;font-size:26px;font-weight:600;letter-spacing:-.02em">Crea tu contraseña</h1><p style="margin:0;font-size:15px;line-height:22px;color:var(--t2)">Entraste con una contraseña temporal. Cámbiala para continuar.</p></div>
+<div style="margin-top:28px;display:flex;flex-direction:column;gap:16px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)">Nueva contraseña<input class="in" type="password" value="nuevacontraseña"></label>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px"><span style="height:4px;border-radius:999px;background:var(--pos)"></span><span style="height:4px;border-radius:999px;background:var(--pos)"></span><span style="height:4px;border-radius:999px;background:var(--pos)"></span><span style="height:4px;border-radius:999px;background:var(--s2)"></span></div>
+<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px"><li style="color:var(--pos)">✓ 10 caracteres o más</li><li style="color:var(--pos)">✓ Distinta a la temporal</li></ul>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)">Confirmar<input class="in" type="password" value="nuevacontraseña"></label>
+</div>
+<div style="flex:1"></div>
+<button class="pb">Guardar y continuar</button>
+</section>
+
+<section class="ph" aria-labelledby="h1d">
+<div style="margin-top:68px;display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;color:var(--t3)">Bienvenida</span><h1 id="h1d" style="margin:0;font-size:26px;font-weight:600;letter-spacing:-.02em">Hola, Ana. ¿Con qué monedas trabajas?</h1></div>
+<div style="margin-top:28px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:13px;color:var(--t2)">Moneda principal</span>
+<button style="display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:0 16px;border:1px solid var(--ac);border-radius:12px;background:var(--acs);font-size:16px"><span><strong style="font-weight:600">MXN</strong> · Peso mexicano</span><span style="color:var(--ac)">✓</span></button>
+<span style="font-size:13px;color:var(--t2);margin-top:12px">Secundarias (opcional)</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button aria-pressed="true" style="height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ac);background:var(--acs);color:var(--ac);font-size:15px;font-weight:600">✓ USD</button>
+<button aria-pressed="true" style="height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ac);background:var(--acs);color:var(--ac);font-size:15px;font-weight:600">✓ EUR</button>
+<button aria-pressed="false" style="height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:transparent;font-size:15px;color:var(--t2)">CAD</button>
+<button aria-pressed="false" style="height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:transparent;font-size:15px;color:var(--t2)">GBP</button>
+<button style="height:44px;padding:0 16px;border-radius:999px;border:1px dashed var(--ln);background:transparent;font-size:15px;color:var(--t2)">Otra…</button>
+</div>
+<p style="margin:12px 0 0;font-size:13px;line-height:19px;color:var(--t3)">Usaremos el tipo de cambio del Banco Central Europeo. Puedes cambiarlo en Mi perfil.</p>
+</div>
+<div style="flex:1"></div>
+<button class="pb">Empezar</button>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":1680,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>

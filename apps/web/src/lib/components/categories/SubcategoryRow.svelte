@@ -27,7 +27,7 @@
   const isProtected = $derived(sub.usageCount > 0);
 
   const amount = $derived((stat?.byType.EXPENSE ?? 0) + (stat?.byType.INCOME ?? 0));
-  const amountColor = $derived(category.kind === "INCOME" ? "text-emerald-400" : "text-red-400");
+  const amountColor = $derived(category.kind === "INCOME" ? "text-success" : "text-destructive");
 
   async function onDelete() {
     if (isProtected) return;

@@ -66,7 +66,7 @@
   {#snippet optionAside(opt)}
     {@const a = byId.get(opt.value)}
     {#if a}
-      <span class={cn("text-xs tabular-nums text-muted-foreground", a.type === "CREDIT" && a.balance > 0 && "text-red-400")}>
+      <span class={cn("text-xs tabular-nums text-muted-foreground", a.type === "CREDIT" && a.balance > 0 && "text-destructive")}>
         {formatCurrency(a.balance, a.currency)}
       </span>
     {/if}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Cuentas · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.fp *{scrollbar-width:none}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--tx)">
+<div style="height:844px;overflow-y:auto;box-sizing:border-box;padding:56px 20px 120px;display:flex;flex-direction:column;gap:24px">
+
+<header style="display:flex;justify-content:space-between;align-items:center;height:52px">
+<h1 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em">Cuentas</h1>
+<button aria-label="Nueva cuenta" style="width:44px;height:44px;border:1px solid var(--ln);border-radius:12px;background:transparent;display:flex;align-items:center;justify-content:center;margin-right:-4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</header>
+
+<section aria-labelledby="mtc" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="mtc" style="margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)">Tarjetas de crédito</h2><span style="font-size:14px;font-weight:600;color:var(--neg)">−$59,540.30</span></div>
+
+<div style="border:1px solid var(--ln);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:500">Amex Oro</span><span style="font-size:12px;color:var(--warn)">◷ Corte mañana</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:24px;font-weight:600;letter-spacing:-.02em">$31,250.00</span><span style="font-size:13px;color:var(--t2)">39% usado</span></div>
+<div style="height:4px;border-radius:999px;background:var(--s2)"><div style="width:39%;height:4px;border-radius:999px;background:var(--tx)"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--t3)"><span>Disponible $48,750.00</span><span>Límite $80,000.00</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-size:13px;color:var(--t3)">Corte día 18 · Pago día 7</span><button style="height:44px;padding:0 16px;border:1px solid var(--ln);border-radius:10px;background:transparent;font-size:14px;font-weight:600">Pagar tarjeta</button></div>
+</div>
+
+<div style="border:1px solid var(--ln);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:500">BBVA Azul</span><span style="font-size:12px;color:var(--t3)">Pago en 8 días</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:24px;font-weight:600;letter-spacing:-.02em">$18,420.30</span><span style="font-size:13px;color:var(--t2)">31% usado</span></div>
+<div style="height:4px;border-radius:999px;background:var(--s2)"><div style="width:31%;height:4px;border-radius:999px;background:var(--tx)"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--t3)"><span>Disponible $41,579.70</span><span>Límite $60,000.00</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-size:13px;color:var(--t3)">Corte día 5 · Pago día 25</span><button style="height:44px;padding:0 16px;border:1px solid var(--ln);border-radius:10px;background:transparent;font-size:14px;font-weight:600">Pagar tarjeta</button></div>
+</div>
+
+<div style="border:1px solid var(--ln);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:500">Nu</span><span style="font-size:12px;color:var(--t3)">Corte 20 dic</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:24px;font-weight:600;letter-spacing:-.02em">$9,870.00</span><span style="font-size:13px;color:var(--t2)">28% usado</span></div>
+<div style="height:4px;border-radius:999px;background:var(--s2)"><div style="width:28%;height:4px;border-radius:999px;background:var(--tx)"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--t3)"><span>Disponible $25,130.00</span><span>Límite $35,000.00</span></div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><h2 style="margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)">Débito</h2><span style="font-size:14px;font-weight:600">$60,645.50</span></div>
+<a href="#" style="display:flex;justify-content:space-between;align-items:center;min-height:52px;border-bottom:1px solid var(--ln);color:inherit;text-decoration:none;font-size:15px"><span>BBVA Nómina</span><span style="font-weight:600">$48,230.50</span></a>
+<a href="#" style="display:flex;justify-content:space-between;align-items:center;min-height:52px;color:inherit;text-decoration:none;font-size:15px"><span>Nu Cuenta</span><span style="font-weight:600">$12,415.00</span></a>
+</section>
+<section style="display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><h2 style="margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)">Efectivo</h2><span style="font-size:14px;font-weight:600">$1,850.00</span></div>
+<a href="#" style="display:flex;justify-content:space-between;align-items:center;min-height:52px;color:inherit;text-decoration:none;font-size:15px"><span>Cartera</span><span style="font-weight:600">$1,850.00</span></a>
+</section>
+<section style="display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><h2 style="margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)">Ahorro</h2><span style="font-size:14px;font-weight:600">$106,840.00</span></div>
+<a href="#" style="display:flex;justify-content:space-between;align-items:center;min-height:52px;border-bottom:1px solid var(--ln);color:inherit;text-decoration:none;font-size:15px"><span>Hey Ahorro</span><span style="font-weight:600">$85,000.00</span></a>
+<a href="#" style="display:flex;justify-content:space-between;align-items:center;min-height:52px;color:inherit;text-decoration:none;font-size:15px"><span>Wise <span style="font-size:13px;color:var(--t3)">US$1,200.00</span></span><span style="font-weight:600">$21,840.00</span></a>
+</section>
+<section style="display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><h2 style="margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)">Inversión</h2><span style="font-size:14px;font-weight:600">$104,310.75</span></div>
+<a href="#" style="display:flex;justify-content:space-between;align-items:center;min-height:52px;border-bottom:1px solid var(--ln);color:inherit;text-decoration:none;font-size:15px"><span>GBM+</span><span style="font-weight:600">$64,310.75</span></a>
+<a href="#" style="display:flex;justify-content:space-between;align-items:center;min-height:52px;color:inherit;text-decoration:none;font-size:15px"><span>Cetesdirecto</span><span style="font-weight:600">$40,000.00</span></a>
+</section>
+</div>
+
+<a href="#" aria-label="Nuevo movimiento" style="position:absolute;right:20px;bottom:104px;width:56px;height:56px;border-radius:16px;background:var(--ac);color:var(--acx);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+<div style="position:absolute;left:0;bottom:0;width:390px"><dc-import name="TabBar" active="cuentas" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>

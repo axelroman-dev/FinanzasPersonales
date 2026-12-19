@@ -29,7 +29,7 @@
   <div class="p-4 sm:p-6 md:p-8 space-y-6 max-w-5xl mx-auto">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Wishlist</h1>
+        <h1 class="page-title">Wishlist</h1>
         <p class="text-muted-foreground">Lo que quieres comprar, con su link para ir a verlo</p>
       </div>
       <WishlistDialog mode="create" {currencies}>
@@ -52,7 +52,7 @@
           </div>
           <div>
             <p class="text-muted-foreground">En tu precio objetivo</p>
-            <p class="font-semibold text-emerald-400 tabular-nums">{summary.atTargetCount}</p>
+            <p class="font-semibold text-success tabular-nums">{summary.atTargetCount}</p>
           </div>
         </div>
         <div class="pt-3 border-t space-y-1">

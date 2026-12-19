@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Suscripciones · escritorio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+.fp{--bg:#0E0F11;--s1:#15171A;--s2:#1C1F23;--ln:#272A30;--tx:#F3F4F6;--t2:#A6ABB3;--t3:#858B94;--ac:#8E9BFF;--acs:rgba(142,155,255,.14);--acx:#0B0C0E;--pos:#5DD39E;--neg:#FF9B7A;--warn:#F2C46D;font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.fp[data-theme="claro"]{--bg:#F6F6F4;--s1:#FFFFFF;--s2:#EFEFEC;--ln:#E2E2DE;--tx:#121316;--t2:#4E535B;--t3:#62676F;--ac:#3B4BD6;--acs:rgba(59,75,214,.10);--acx:#FFFFFF;--pos:#0E7A49;--neg:#B5400F;--warn:#8A5A00}
+:where(.fp) :where(button,input,select){font:inherit;color:inherit}
+a{color:var(--ac)}a:hover{color:var(--tx)}
+.ct{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:15px}
+.ct th,.ct td{padding:14px 0;border-bottom:1px solid var(--ln);vertical-align:middle}
+.ct thead th{padding:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.ct tbody tr:last-child td,.ct tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div class="fp" data-theme="{{theme}}" style="min-height:100vh;display:flex;flex-wrap:wrap;background:var(--bg);color:var(--tx)">
+<dc-import name="Sidebar" active="suscripciones" hint-size="248px,100%"></dc-import>
+<main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:40px 48px 56px">
+<div style="max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:36px">
+
+<header style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
+<div>
+<h1 style="margin:0;font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.02em">Suscripciones</h1>
+<p style="margin:6px 0 0;font-size:14px;color:var(--t3)">Los cobros se registran solos como movimientos el día que toca.</p>
+</div>
+<button style="height:40px;padding:0 16px;border:1px solid var(--ln);border-radius:8px;background:transparent;font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva suscripción</button>
+</header>
+
+<section aria-label="Resumen de diciembre" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-bottom:32px;border-bottom:1px solid var(--ln)">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Total activo</span><span style="font-size:26px;font-weight:600;letter-spacing:-.02em">$1,132.00</span><span style="font-size:13px;color:var(--t3)">al mes · 4 activas</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Ya pagado</span><span style="font-size:26px;font-weight:600;letter-spacing:-.02em">$234.00</span><span style="font-size:13px;color:var(--pos)">✓ 2 cobros</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Pendiente</span><span style="font-size:26px;font-weight:600;letter-spacing:-.02em">$898.00</span><span style="font-size:13px;color:var(--warn)">◷ 2 cobros este mes</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)">Balance tras pagar</span><span style="font-size:26px;font-weight:600;letter-spacing:-.02em">$198,607.95</span><span style="font-size:13px;color:var(--t3)">balance real − pendiente</span></div>
+</section>
+
+<section>
+<table class="ct">
+<thead><tr>
+<th scope="col" style="width:24%;text-align:left">Servicio</th>
+<th scope="col" style="width:13%;text-align:right">Monto</th>
+<th scope="col" style="width:12%;text-align:left;padding-left:28px">Periodo</th>
+<th scope="col" style="width:16%;text-align:left">Cuenta de cobro</th>
+<th scope="col" style="width:14%;text-align:left">Estado</th>
+<th scope="col" style="width:16%;text-align:left">Próximo cobro</th>
+<th scope="col" style="width:5%;text-align:right"><br></th>
+</tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align:left;font-weight:500">Netflix Estándar</th><td style="text-align:right;font-weight:600">$299.00</td><td style="padding-left:28px;color:var(--t2)">Mensual</td><td style="color:var(--t2)">Nu</td><td><span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--ln);color:var(--warn)">◷ Pendiente</span></td><td style="color:var(--t2)">22 dic · en 5 días</td><td style="text-align:right"><button aria-label="Opciones de Netflix" style="width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--t3)">⋯</button></td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500">Smart Fit</th><td style="text-align:right;font-weight:600">$599.00</td><td style="padding-left:28px;color:var(--t2)">Mensual</td><td style="color:var(--t2)">BBVA Nómina</td><td><span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--ln);color:var(--warn)">◷ Pendiente</span></td><td style="color:var(--t2)">28 dic</td><td style="text-align:right"><button aria-label="Opciones de Smart Fit" style="width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--t3)">⋯</button></td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500">Spotify Familiar</th><td style="text-align:right;font-weight:600">$185.00</td><td style="padding-left:28px;color:var(--t2)">Mensual</td><td style="color:var(--t2)">Nu</td><td><span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--ln);color:var(--pos)">✓ Pagada hoy</span></td><td style="color:var(--t2)">17 ene</td><td style="text-align:right"><button aria-label="Opciones de Spotify" style="width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--t3)">⋯</button></td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500">iCloud+ 200 GB</th><td style="text-align:right;font-weight:600">$49.00</td><td style="padding-left:28px;color:var(--t2)">Mensual</td><td style="color:var(--t2)">BBVA Azul</td><td><span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--ln);color:var(--pos)">✓ Pagada 3 dic</span></td><td style="color:var(--t2)">3 ene</td><td style="text-align:right"><button aria-label="Opciones de iCloud" style="width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--t3)">⋯</button></td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500">Amazon Prime <span style="font-weight:400;font-size:13px;color:var(--t3)">≈ $99/mes</span></th><td style="text-align:right;font-weight:600">$1,188.00</td><td style="padding-left:28px;color:var(--t2)">Anual</td><td style="color:var(--t2)">Amex Oro</td><td><span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--acs);color:var(--ac)">● Activa</span></td><td style="color:var(--t2)">14 mar 2027</td><td style="text-align:right"><button aria-label="Opciones de Amazon Prime" style="width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--t3)">⋯</button></td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500;color:var(--t3)">Disney+</th><td style="text-align:right;font-weight:600;color:var(--t3)">$219.00</td><td style="padding-left:28px;color:var(--t3)">Mensual</td><td style="color:var(--t3)">Nu</td><td><span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--s2);color:var(--t2)">❙❙ Pausada</span></td><td style="color:var(--t3)">—</td><td style="text-align:right"><button aria-label="Opciones de Disney+" style="width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--t3)">⋯</button></td></tr>
+</tbody>
+</table>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.theme ?? 'oscuro' };
+}
+}
+</script>
+</body>
+</html>
