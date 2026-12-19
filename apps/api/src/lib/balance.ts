@@ -1,4 +1,5 @@
 import { prisma } from "@finanzas/api/lib/db";
+import { nextOccurrence } from "@finanzas/api/lib/credit-dates";
 import { INTERNAL_CATEGORIES, excludeInternal } from "@finanzas/api/lib/internal-categories";
 import { adjustmentsNet } from "@finanzas/api/lib/transaction-balance";
 import { getPaidSubscriptionIds, summarizeSubscriptions } from "@finanzas/api/lib/subscriptions";
@@ -142,7 +143,7 @@ export async function getUpcomingCreditEvents(userId: string) {
 
   for (const acc of credits) {
     if (acc.cutoffDay) {
-      const cutoffDate = getNextOccurrence(acc.cutoffDay);
+      const cutoffDate = nextOccurrence(acc.cutoffDay);
       const days = Math.ceil(
         (cutoffDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
       );
@@ -157,7 +158,7 @@ export async function getUpcomingCreditEvents(userId: string) {
       }
     }
     if (acc.paymentDay) {
-      const payDate = getNextOccurrence(acc.paymentDay);
+      const payDate = nextOccurrence(acc.paymentDay);
       const days = Math.ceil(
         (payDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
       );
@@ -174,23 +175,6 @@ export async function getUpcomingCreditEvents(userId: string) {
   }
 
   return events.sort((a, b) => a.daysUntil - b.daysUntil);
-}
-
-function getNextOccurrence(day: number): Date {
-  const now = new Date();
-  const today = now.getDate();
-  const year = now.getFullYear();
-  const month = now.getMonth();
-
-  // Si el día ya pasó este mes, va para el siguiente
-  const targetMonth = today >= day ? month + 1 : month;
-  // Manejar wrap de año
-  const targetDate = new Date(year, targetMonth, day);
-  // Si el día no existe en ese mes (ej. 31 en febrero), usar último día
-  if (targetDate.getMonth() !== targetMonth) {
-    targetDate.setDate(0);
-  }
-  return targetDate;
 }
 
 // Flujo del mes (ingresos vs gastos) por día
