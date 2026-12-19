@@ -117,7 +117,7 @@ En desarrollo, `npm run db:up` también levanta **Mailpit**, un buzón de prueba
 npm run dev          # Desarrollo: Vite en :3000 y la API (Hono) en :3001; Vite le pasa /api
 npm run db:up        # Levantar PostgreSQL (docker-compose.dev.yml)
 npm run db:down      # Detener PostgreSQL
-npm run db:reset     # Reset completo (BORRA DATOS)
+npm run db:reset     # Reset completo (BORRA DATOS) y aplica las migraciones; reinicia npm run dev después
 npm test             # Tests unitarios (Vitest)
 npm run typecheck    # TypeScript de cada workspace
 
@@ -412,7 +412,7 @@ npm run db:down
 ### Características del Dockerfile
 
 - Multi-stage build (deps → builder → runner)
-- Imagen final basada en `node:20-alpine` (~700 MB con engines de Prisma)
+- Imagen final basada en `node:24-alpine`
 - Usuario no-root (`nextjs`, UID 1001)
 - `dumb-init` para propagación correcta de señales (graceful shutdown)
 - `prisma generate`, `migrate deploy` y `db seed` corren automáticamente al arrancar

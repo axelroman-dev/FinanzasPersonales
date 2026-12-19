@@ -35,7 +35,46 @@ if (running) {
   start();
 }
 
+// Sin estas variables la API termina al arrancar (o falla el login), pero
+// `tsx watch` sigue vivo y solo se vería el 502 del proxy de Vite
+function missingEnv() {
+  const missing = ["DATABASE_URL", "ADMIN_PASSWORD"].filter((name) => !process.env[name]);
+  if (!process.env.AUTH_SECRET && !process.env.NEXTAUTH_SECRET) missing.push("AUTH_SECRET");
+  return missing;
+}
+
+// Avisa si la API no responde (p. ej. un error al arrancar). No detiene nada:
+// al corregir el código, `tsx watch` la vuelve a levantar
+async function warnIfApiDown(stopped) {
+  const deadline = Date.now() + 15_000;
+  while (Date.now() < deadline) {
+    if (stopped()) return;
+    const up = await fetch(`http://127.0.0.1:${apiPort}/api/public/config`, { signal: AbortSignal.timeout(2000) })
+      .then(() => true)
+      .catch(() => false);
+    if (up) return;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
+  if (stopped()) return;
+  console.error(
+    `\n✗ La API no responde en http://127.0.0.1:${apiPort}: las páginas darán error 502.\n` +
+      "  Busca más arriba el error con el que terminó (si cambias el .env, reinicia este comando).\n"
+  );
+}
+
 function start() {
+  const missing = missingEnv();
+  if (missing.length > 0) {
+    console.error(`✗ Faltan variables de entorno: ${missing.join(", ")}`);
+    console.error(
+      existsSync(envFile)
+        ? "  Complétalas en el .env (ver .env.local.example)."
+        : "  No hay .env en la raíz: cp .env.local.example .env y completa los valores."
+    );
+    process.exitCode = 1;
+    return;
+  }
+
   const children = [
     spawn(bin("tsx"), ["watch", "--clear-screen=false", "apps/api/src/server/index.ts"], {
       // Desde la raíz, como en producción: los adjuntos van a data/uploads
@@ -59,4 +98,5 @@ function start() {
   }
   for (const child of children) child.on("exit", (code) => stop(code ?? 1));
   for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => stop(0));
+  void warnIfApiDown(() => exiting);
 }
