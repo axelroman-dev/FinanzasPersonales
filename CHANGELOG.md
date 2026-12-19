@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.28.0](https://github.com/axelroman-dev/FinanzasPersonales/compare/v0.27.0...v0.28.0) (2026-12-19)
+
+
+### Nuevas funciones
+
+* **web:** base del rediseño: temas oscuro y claro, menú nuevo y barra inferior ([#151](https://github.com/axelroman-dev/FinanzasPersonales/issues/151)) ([b3832fb](https://github.com/axelroman-dev/FinanzasPersonales/commit/b3832fb04da68e5d5a610be7566c94f0718ac480))
+
+
+### Correcciones
+
+* contar una sola vez las compras a MSI ([#154](https://github.com/axelroman-dev/FinanzasPersonales/issues/154)) ([352a97e](https://github.com/axelroman-dev/FinanzasPersonales/commit/352a97e06afb64702301146e64e85853f1438ac2))
+* **dashboard:** fechas de corte y pago de las tarjetas en diciembre ([#152](https://github.com/axelroman-dev/FinanzasPersonales/issues/152)) ([8a4b62c](https://github.com/axelroman-dev/FinanzasPersonales/commit/8a4b62ce3a1b520f4541372f7a2062cab10ce84a))
+
 ## [0.27.0](https://github.com/axelroman-dev/FinanzasPersonales/compare/v0.26.0...v0.27.0) (2026-12-18)
 
 
