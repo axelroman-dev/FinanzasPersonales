@@ -5,6 +5,7 @@ import { excludeInstallments } from "@finanzas/api/lib/msi-installments";
 import { adjustmentsNet } from "@finanzas/api/lib/transaction-balance";
 import { getPaidSubscriptionIds, summarizeSubscriptions } from "@finanzas/api/lib/subscriptions";
 import type { Converter } from "@finanzas/shared/converter";
+import { ACCOUNT_TYPE_ORDER, type AccountType } from "@finanzas/shared/account-types";
 
 /** Todos los montos van convertidos a la moneda principal del usuario */
 export type BalanceSummary = {
@@ -23,6 +24,9 @@ export type BalanceSummary = {
   creditUsagePercent: number;
   // Subtotales por tipo de cuenta
   accountSubtotals: Record<string, number>;
+  // Los tipos de los que hay cuentas: cuántas son, su subtotal y en qué otras
+  // monedas están
+  accountTypes: { type: AccountType; count: number; subtotal: number; currencies: string[] }[];
 };
 
 export async function calculateBalance(
@@ -111,6 +115,16 @@ export async function calculateBalance(
 
   const realBalance = cashAvailable - creditUsed - subscriptionsPending;
 
+  const accountTypes = ACCOUNT_TYPE_ORDER.map((type) => {
+    const list = accounts.filter((a) => a.type === type);
+    return {
+      type,
+      count: list.length,
+      subtotal: accountSubtotals[type],
+      currencies: [...new Set(list.map((a) => a.currency))].filter((c) => c !== converter.base).sort(),
+    };
+  }).filter((t) => t.count > 0);
+
   const creditUsagePercent =
     totalCreditLimit > 0 ? (creditUsed / totalCreditLimit) * 100 : 0;
 
@@ -122,6 +136,7 @@ export async function calculateBalance(
     realBalance,
     creditUsagePercent,
     accountSubtotals,
+    accountTypes,
   };
 }
 
@@ -137,6 +152,9 @@ export async function getUpcomingCreditEvents(userId: string) {
     type: "cutoff" | "payment";
     date: Date;
     daysUntil: number;
+    /** Deuda total de la tarjeta, en su moneda (no es el pago del corte) */
+    balance: number;
+    currency: string;
   }> = [];
 
   const now = new Date();
@@ -155,6 +173,8 @@ export async function getUpcomingCreditEvents(userId: string) {
           type: "cutoff",
           date: cutoffDate,
           daysUntil: days,
+          balance: Number(acc.balance),
+          currency: acc.currency,
         });
       }
     }
@@ -170,6 +190,8 @@ export async function getUpcomingCreditEvents(userId: string) {
           type: "payment",
           date: payDate,
           daysUntil: days,
+          balance: Number(acc.balance),
+          currency: acc.currency,
         });
       }
     }
@@ -178,19 +200,13 @@ export async function getUpcomingCreditEvents(userId: string) {
   return events.sort((a, b) => a.daysUntil - b.daysUntil);
 }
 
-// Flujo del mes (ingresos vs gastos) por día
-export async function getMonthlyFlow(userId: string, converter: Converter) {
-  const now = new Date();
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
-
-  const txs = await prisma.transaction.findMany({
+/** Ingresos y gastos reales: sin transferencias, ajustes ni mensualidades de MSI */
+function incomeAndExpenses(userId: string, from: Date, to: Date) {
+  return prisma.transaction.findMany({
     where: {
       userId,
-      date: { gte: startOfMonth, lte: endOfMonth },
-      // Excluir transferencias (no son ingreso ni gasto real)
+      date: { gte: from, lte: to },
       type: { in: ["INCOME", "EXPENSE"] },
-      // Ni los ajustes de balance
       ...excludeInternal,
       ...excludeInstallments,
     },
@@ -201,6 +217,24 @@ export async function getMonthlyFlow(userId: string, converter: Converter) {
       account: { select: { currency: true } },
     },
   });
+}
+
+/** Total de ingresos y gastos entre dos fechas */
+export async function getFlowTotals(userId: string, from: Date, to: Date, converter: Converter) {
+  const totals = { income: 0, expense: 0 };
+  for (const tx of await incomeAndExpenses(userId, from, to)) {
+    totals[tx.type === "INCOME" ? "income" : "expense"] += converter.toBase(Number(tx.amount), tx.account.currency);
+  }
+  return totals;
+}
+
+// Flujo del mes (ingresos vs gastos) por día
+export async function getMonthlyFlow(userId: string, converter: Converter) {
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+
+  const txs = await incomeAndExpenses(userId, startOfMonth, endOfMonth);
 
   // Agrupar por día
   const daysInMonth = endOfMonth.getDate();

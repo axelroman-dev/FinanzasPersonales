@@ -307,6 +307,14 @@ export const dashboard = z.object({
     realBalance: z.number(),
     creditUsagePercent: z.number(),
     accountSubtotals: z.record(z.string(), z.number()),
+    accountTypes: z.array(
+      z.object({
+        type: z.string(),
+        count: z.number().int(),
+        subtotal: z.number(),
+        currencies: z.array(z.string()),
+      })
+    ),
   }),
   events: z.array(
     z.object({
@@ -315,8 +323,12 @@ export const dashboard = z.object({
       type: z.enum(["cutoff", "payment"]),
       date: isoDate,
       daysUntil: z.number().int(),
+      balance: z.number(),
+      currency: z.string().length(3),
     })
   ),
+  period: z.object({ year: z.number().int(), month: z.number().int(), day: z.number().int() }),
+  previous: z.object({ income: z.number(), expense: z.number() }),
   flow: z.array(
     z.object({
       day: z.number().int(),

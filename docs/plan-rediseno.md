@@ -12,7 +12,7 @@ Actualizar esta tabla en cada PR.
 | # | PR | Estado |
 |---|---|---|
 | 1 | Base: tokens, tema, componentes, menú lateral, barra inferior y «Más» | Hecho (#151) |
-| 2 | Dashboard | Pendiente |
+| 2 | Dashboard | En revisión |
 | 3 | Movimientos y «Nuevo movimiento» | Pendiente |
 | 4 | Cuentas (con Efectivo e Inversión) | Pendiente |
 | 5 | Reportes | Pendiente |
@@ -73,7 +73,9 @@ Tokens y tema (`lib/theme.svelte.ts`, sin destello al cargar), componentes de `u
 - **API** (`/api/dashboard`): totales del mes anterior para comparar (ingresos y gastos, mismos días del mes), deuda por tarjeta en los eventos y número de cuentas por tipo.
 - **Web:** componente de monto (centavos en `subtle`), gráfica de flujo acumulado con etiquetas directas, próximos cortes y pagos agrupados por tarjeta, tabla por tipo de cuenta, primer uso sin cuentas.
 - El «pago del corte» no existe como dato: se muestra la deuda total de la tarjeta y se etiqueta así.
-- Botón flotante «Nuevo movimiento» en celular. Las listas dejan espacio abajo y los montos no quedan debajo del botón.
+- Botón flotante «Nuevo movimiento» en celular (`NewTransactionFab`, también para Movimientos): se esconde al bajar, para no tapar los montos, y la página deja espacio al final.
+- Ingresos, gastos y ahorro son lo que va del mes, hasta hoy, para compararlos con los mismos días del mes anterior.
+- Componentes para las demás secciones: `Amount` (montos) y `lib/money.ts` (signo `−` y centavos).
 
 ### 3. Movimientos
 - **API:** búsqueda por descripción (`q`) y páginas por fecha (hoy hay un tope de 500), con los totales del filtro completo y no solo de lo cargado.
