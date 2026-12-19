@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { get, patch, post } from "./helpers/http";
-import { createAccount, createTransaction, loggedInUser, subcategory, today } from "./helpers/fixtures";
+import { createAccount, createTransaction, loggedInUser, prisma, subcategory, today } from "./helpers/fixtures";
 import { dashboard, ratesSnapshot, report } from "./helpers/schemas";
 
 describe("GET /api/dashboard", () => {
@@ -15,7 +15,7 @@ describe("GET /api/dashboard", () => {
     const body = dashboard.parse(res.body);
     expect(body.balance).toMatchObject({ cashAvailable: 4800, creditUsed: 1000, creditUsagePercent: 10 });
     expect(body.events.map((e) => e.type).sort()).toEqual(["cutoff", "payment"]);
-    expect(body.events[0].accountName).toBe("Tarjeta");
+    expect(body.events[0]).toMatchObject({ accountName: "Tarjeta", balance: 1000, currency: "MXN" });
     expect(body.flow.length).toBeGreaterThan(0);
     expect(body.flow.at(-1)!.expenseCum).toBe(200);
     expect(body.unrecorded).toEqual({ net: 0, count: 0 });
@@ -29,6 +29,37 @@ describe("GET /api/dashboard", () => {
     const body = dashboard.parse(res.body);
     expect(body.balance.realBalance).toBe(0);
     expect(body.events).toEqual([]);
+  });
+});
+
+describe("GET /api/dashboard: comparación y tipos de cuenta", () => {
+  it("suma los mismos días del mes anterior, sin ajustes ni mensualidades", async () => {
+    const user = await loggedInUser();
+    const accountId = await createAccount(user.session, { balance: 5000 });
+    const now = new Date();
+    // El día 1 siempre entra; el último de hace dos meses, nunca
+    const date = new Date(now.getFullYear(), now.getMonth() - 1, 1, 12);
+    const before = new Date(now.getFullYear(), now.getMonth() - 1, 0, 12);
+    const base = { userId: user.id, accountId, description: "x" };
+    const parent = await prisma.transaction.create({ data: { ...base, type: "EXPENSE", amount: 300, date } });
+    await prisma.transaction.createMany({
+      data: [
+        { ...base, type: "INCOME", amount: 1000, date },
+        { ...base, type: "EXPENSE", amount: 70, date: before },
+        { ...base, type: "EXPENSE", amount: 100, date, isMsi: true, msiParentId: parent.id },
+      ],
+    });
+    const body = dashboard.parse((await get("/api/dashboard", { session: user.session })).body);
+    expect(body.previous).toEqual({ income: 1000, expense: 300 });
+    expect(body.period).toEqual({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
+  });
+
+  it("solo los tipos con cuentas, con su número y sus otras monedas", async () => {
+    const user = await loggedInUser({ categories: false, secondaryCurrencies: ["USD"], manualRates: { USD: 20 } });
+    await createAccount(user.session, { type: "SAVINGS", balance: 100 });
+    await createAccount(user.session, { type: "SAVINGS", balance: 10, currency: "USD" });
+    const body = dashboard.parse((await get("/api/dashboard", { session: user.session })).body);
+    expect(body.balance.accountTypes).toEqual([{ type: "SAVINGS", count: 2, subtotal: 300, currencies: ["USD"] }]);
   });
 });
 
