@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { LogOut } from "@lucide/svelte";
   import { cn } from "@finanzas/client/utils";
   import type { UpdateInfo } from "@finanzas/api/lib/update-check";
   import WithTooltip from "./WithTooltip.svelte";
@@ -12,13 +11,11 @@
     user,
     update,
     pathname,
-    onSignOut,
     collapsed = false,
   }: {
     user: SidebarUser;
     update: UpdateInfo | null;
     pathname: string;
-    onSignOut: () => void;
     collapsed?: boolean;
   } = $props();
 
@@ -103,26 +100,6 @@
       </a>
     {/snippet}
   </WithTooltip>
-
-  <!-- Acciones (separadas del bloque de usuario) -->
-  <div class="space-y-1">
-    <WithTooltip {collapsed} label="Cerrar sesión">
-      {#snippet children(props)}
-        <button
-          {...props}
-          onclick={onSignOut}
-          aria-label={collapsed ? "Cerrar sesión" : undefined}
-          class={cn(
-            "flex w-full items-center gap-3 rounded-md min-h-10 px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/50 hover:text-destructive",
-            collapsed && "justify-center px-0"
-          )}
-        >
-          <LogOut class="h-5 w-5 shrink-0" strokeWidth={1.6} />
-          {#if !collapsed}Cerrar sesión{/if}
-        </button>
-      {/snippet}
-    </WithTooltip>
-  </div>
 
   <p class={cn("px-3 text-xs tabular-nums text-subtle", collapsed && "px-0 text-center text-[10px]")}>
     {collapsed ? "" : "Versión "}v{import.meta.env.APP_VERSION}

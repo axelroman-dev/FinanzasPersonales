@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { ChevronLeft, ChevronRight } from "@lucide/svelte";
+  import { ChevronLeft, ChevronRight, LogOut } from "@lucide/svelte";
   import { RATE_PROVIDERS } from "@finanzas/shared/rate-providers";
   import ChangePasswordForm from "#lib/components/auth/ChangePasswordForm.svelte";
   import CurrencySettingsForm from "#lib/components/profile/CurrencySettingsForm.svelte";
@@ -11,6 +11,7 @@
   import UserImportExportPanel from "#lib/components/profile/UserImportExportPanel.svelte";
   import PageError from "#lib/components/shared/PageError.svelte";
   import PageSkeleton from "#lib/components/shared/PageSkeleton.svelte";
+  import SignOutDialog from "#lib/components/shared/SignOutDialog.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import { wide } from "#lib/media.svelte.ts";
   import { createCurrencySettings, createMe } from "#lib/queries.ts";
@@ -26,6 +27,7 @@
 
   let sheet = $state<"datos" | "monedas" | "datos-export" | null>(null);
   let passwordOpen = $state(false);
+  let signOutOpen = $state(false);
   const sheetOpen = (name: typeof sheet) => ({
     get value() {
       return sheet === name;
@@ -110,6 +112,16 @@
         <Button variant="outline" onclick={() => (passwordOpen = true)}>Cambiar contraseña</Button>
       {/if}
     {/snippet}
+    {#snippet signOut()}
+      <Button
+        variant="outline"
+        class="h-12 w-full text-base lg:h-[var(--control)] lg:w-auto lg:text-sm"
+        onclick={() => (signOutOpen = true)}
+      >
+        <LogOut class="h-4 w-4" strokeWidth={1.8} />
+        Cerrar sesión
+      </Button>
+    {/snippet}
     {#snippet backup()}<UserImportExportPanel />{/snippet}
     {#snippet danger()}<DangerZone canDelete={!isSystem} />{/snippet}
 
@@ -128,6 +140,7 @@
           "Una copia (.zip) de tus cuentas, movimientos, suscripciones, categorías y recibos, para guardarla o restaurarla.",
           backup
         )}
+        {@render section("Sesión", "Sal de tu cuenta en este dispositivo.", signOut)}
         {@render section("Zona de peligro", "No se puede deshacer. Se confirma con tu contraseña.", danger, true)}
       </div>
     {:else}
@@ -154,6 +167,10 @@
       {@render group("Monedas", monedasRows)}
       {@render group("Cuenta", cuentaRows)}
       <section class="space-y-2">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.08em] text-subtle">Sesión</h2>
+        {@render signOut()}
+      </section>
+      <section class="space-y-2">
         <h2 class="text-xs font-semibold uppercase tracking-[0.08em] text-destructive">Zona de peligro</h2>
         <DangerZone canDelete={!isSystem} />
       </section>
@@ -164,6 +181,7 @@
     {/if}
   </div>
 
+  <SignOutDialog bind:open={signOutOpen} />
   {#if !isSystem}
     <ProfileSheet title="Cambiar contraseña" bind:open={passwordOpen}>
       <ChangePasswordForm userEmail={user.email} />

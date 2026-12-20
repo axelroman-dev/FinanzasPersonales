@@ -5,7 +5,6 @@
   import { cn, SIDEBAR_COOKIE } from "@finanzas/client/utils";
   import type { UpdateInfo } from "@finanzas/api/lib/update-check";
   import SidebarContent from "./SidebarContent.svelte";
-  import SignOutDialog from "./SignOutDialog.svelte";
   import WithTooltip from "./WithTooltip.svelte";
   import type { SidebarUser } from "./sidebar";
 
@@ -16,7 +15,6 @@
     defaultCollapsed = false,
   }: { user: SidebarUser; update: UpdateInfo | null; defaultCollapsed?: boolean } = $props();
 
-  let signOutOpen = $state(false);
   // svelte-ignore state_referenced_locally
   let collapsed = $state(defaultCollapsed);
 
@@ -56,8 +54,7 @@
         {/snippet}
       </WithTooltip>
     </div>
-    <SidebarContent {user} {update} pathname={page.url.pathname} onSignOut={() => (signOutOpen = true)} {collapsed} />
+    <SidebarContent {user} {update} pathname={page.url.pathname} {collapsed} />
   </aside>
 </Tooltip.Provider>
 
-<SignOutDialog bind:open={signOutOpen} />

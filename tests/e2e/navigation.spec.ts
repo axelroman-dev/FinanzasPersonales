@@ -73,8 +73,9 @@ test.describe("en celular", () => {
     }
   });
 
-  test("se cierra la sesión desde «Más»", async ({ page }) => {
+  test("se cierra la sesión desde Mi perfil, en «Más»", async ({ page }) => {
     await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Más" }).click();
+    await page.getByRole("link", { name: /Mi perfil/ }).click();
     await page.getByRole("button", { name: "Cerrar sesión" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Sí, cerrar sesión" }).click();
     await expect(page.getByRole("button", { name: "Entrar" })).toBeVisible();
