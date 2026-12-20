@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.29.0](https://github.com/axelroman-dev/FinanzasPersonales/compare/v0.28.0...v0.29.0) (2026-12-20)
+
+
+### Nuevas funciones
+
+* cierre del rediseño: errores con reintentar, tema claro en Android e íconos nuevos ([#167](https://github.com/axelroman-dev/FinanzasPersonales/issues/167)) ([c6e1157](https://github.com/axelroman-dev/FinanzasPersonales/commit/c6e1157299ab1a1cb40153aafc74cc18596dbddf))
+* rediseño de Categorías, con categorías ocultas ([#161](https://github.com/axelroman-dev/FinanzasPersonales/issues/161)) ([1a964d2](https://github.com/axelroman-dev/FinanzasPersonales/commit/1a964d256f347c0347e0f64e1a262a4408d4441a))
+* rediseño de Cuentas, con cuentas de efectivo e inversión ([#159](https://github.com/axelroman-dev/FinanzasPersonales/issues/159)) ([ed5d8fb](https://github.com/axelroman-dev/FinanzasPersonales/commit/ed5d8fb04814219693593338a21e1c29adcf3ce8))
+* rediseño de Movimientos y del formulario de movimiento ([#158](https://github.com/axelroman-dev/FinanzasPersonales/issues/158)) ([cb7642e](https://github.com/axelroman-dev/FinanzasPersonales/commit/cb7642e62162acc91159af44caab6587429c3c22))
+* rediseño de Suscripciones ([#162](https://github.com/axelroman-dev/FinanzasPersonales/issues/162)) ([678485a](https://github.com/axelroman-dev/FinanzasPersonales/commit/678485ab04b411bc72f4770cb97cb1e7df148849))
+* rediseño de Wishlist ([#163](https://github.com/axelroman-dev/FinanzasPersonales/issues/163)) ([d1ff3b1](https://github.com/axelroman-dev/FinanzasPersonales/commit/d1ff3b1938b083da361c1d1e856830d498177298))
+* rediseño del Panel admin, con último acceso y espacio de recibos ([#165](https://github.com/axelroman-dev/FinanzasPersonales/issues/165)) ([14ea6ef](https://github.com/axelroman-dev/FinanzasPersonales/commit/14ea6efc8efcf8a9faba5110fe8215a72b112c29))
+* **web:** botón para ver la contraseña en el login ([#169](https://github.com/axelroman-dev/FinanzasPersonales/issues/169)) ([487656b](https://github.com/axelroman-dev/FinanzasPersonales/commit/487656b139d1e46f2fd58a2cf28e57f17b32783a))
+* **web:** rediseño de las páginas sin sesión ([#166](https://github.com/axelroman-dev/FinanzasPersonales/issues/166)) ([b969d82](https://github.com/axelroman-dev/FinanzasPersonales/commit/b969d8261bb4645238301775255647535cc01cf7))
+* **web:** rediseño de Mi perfil ([#164](https://github.com/axelroman-dev/FinanzasPersonales/issues/164)) ([1384260](https://github.com/axelroman-dev/FinanzasPersonales/commit/13842600271d8a7b2aef587bfd3080c148140005))
+* **web:** rediseño de Reportes ([#160](https://github.com/axelroman-dev/FinanzasPersonales/issues/160)) ([fe080f5](https://github.com/axelroman-dev/FinanzasPersonales/commit/fe080f5152d5048f14b0634169dc23336db05dd7))
+* **web:** rediseño del Dashboard ([#155](https://github.com/axelroman-dev/FinanzasPersonales/issues/155)) ([19179f1](https://github.com/axelroman-dev/FinanzasPersonales/commit/19179f133b4d7685c0216a0624a70497d6a01080))
+
+
+### Correcciones
+
+* **dashboard:** avisar el mismo día del corte o del pago ([#157](https://github.com/axelroman-dev/FinanzasPersonales/issues/157)) ([75c6f42](https://github.com/axelroman-dev/FinanzasPersonales/commit/75c6f42ed098c040300421bd19d2747abec7a4bf))
+* **web:** líneas entre el título de cada tipo y sus cuentas ([#168](https://github.com/axelroman-dev/FinanzasPersonales/issues/168)) ([9839f3d](https://github.com/axelroman-dev/FinanzasPersonales/commit/9839f3daee19f672fade7c381e91f6eac16d4cd4))
+
 ## [0.28.0](https://github.com/axelroman-dev/FinanzasPersonales/compare/v0.27.0...v0.28.0) (2026-12-19)
 
 
