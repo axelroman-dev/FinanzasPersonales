@@ -46,18 +46,34 @@ test.describe("cuentas", () => {
     await expect(accountCard(page, "Ahorro casa")).toContainText("$350.00");
   });
 
-  test("eliminar una cuenta pide escribir su nombre", async ({ page }) => {
-    await createAccount(page, { name: "Para borrar", balance: 10 });
-    await accountCard(page, "Para borrar").getByRole("button", { name: /^Editar / }).click();
-    await page.getByRole("dialog", { name: "Editar cuenta" }).getByRole("button", { name: "Eliminar" }).click();
+  test("archivar una cuenta la oculta sin cambiar el balance, y se puede reactivar", async ({ page }) => {
+    await createAccount(page, { name: "Nómina", balance: 1000 });
+    await createAccount(page, { name: "Vieja", balance: 10 });
+    await accountCard(page, "Vieja").getByRole("button", { name: /^Editar / }).click();
+    await page.getByRole("dialog", { name: "Editar cuenta" }).getByRole("button", { name: "Archivar" }).click();
+    await page.getByRole("dialog", { name: /Archivar la cuenta/ }).getByRole("button", { name: "Archivar" }).click();
 
-    const confirm = page.getByRole("alertdialog").or(page.getByRole("dialog", { name: /Eliminar la cuenta/ }));
-    const button = confirm.getByRole("button", { name: "Eliminar cuenta" });
-    await expect(button).toBeDisabled();
-    await confirm.getByRole("textbox").fill("Para borrar");
-    await button.click();
+    await expect(accountCard(page, "Vieja")).toBeHidden();
+    await expect(page.getByText("En cuentas $1,010.00")).toBeVisible();
+    await page.getByText("Cuentas archivadas (1)").click();
+    await expect(accountCard(page, "Vieja")).toContainText("$10.00");
 
-    await expect(page.getByText("No tienes cuentas aún")).toBeVisible();
+    // Su nombre sigue ocupado
+    await page.getByRole("button", { name: "Nueva cuenta" }).click();
+    const dialog = page.getByRole("dialog", { name: "Nueva cuenta" });
+    await dialog.getByLabel("Nombre", { exact: true }).fill("vieja");
+    await dialog.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(dialog.getByText(/cuenta archivada llamada «Vieja»/)).toBeVisible();
+    await dialog.getByRole("button", { name: "Cancelar" }).click();
+
+    // Sus movimientos se siguen viendo y editando
+    await accountCard(page, "Vieja").getByRole("link", { name: "Ver movimientos" }).click();
+    await expect(page.getByText("1 movimiento", { exact: true })).toBeVisible();
+    await page.goto("/accounts/");
+    await page.getByText("Cuentas archivadas (1)").click();
+    await accountCard(page, "Vieja").getByRole("button", { name: "Reactivar" }).click();
+    await expect(page.getByText(/Cuentas archivadas/)).toHaveCount(0);
+    await expect(accountCard(page, "Vieja").getByRole("button", { name: "Editar Vieja" })).toBeVisible();
   });
 
   test("efectivo e inversión son tipos de cuenta y suman a lo disponible", async ({ page }) => {

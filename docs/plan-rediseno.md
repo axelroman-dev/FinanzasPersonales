@@ -86,8 +86,10 @@ Tokens y tema (`lib/theme.svelte.ts`, sin destello al cargar), componentes de `u
 - **API y datos:** migración que agrega `CASH` e `INVESTMENT` a `AccountType`; validación, exportar e importar, etiquetas y orden en `packages/shared`.
 - Una app instalada vieja no conoce los tipos nuevos: no falla, pero no lista esas cuentas (su saldo sí suma en el balance). Se resuelve actualizándola.
 - `msiPending` en `GET /api/accounts`: mensualidades con fecha futura, para la nota bajo las tarjetas.
-- **Web:** tarjetas en tabla desde 1280 px y en fichas debajo (límite, usado, disponible, corte, pago), grupos por tipo, «Pagar tarjeta» y eliminar escribiendo el nombre de la cuenta. Toda la fila abre la edición.
+- **Web:** tarjetas en tabla desde 1280 px y en fichas debajo (límite, usado, disponible, corte, pago), grupos por tipo, «Pagar tarjeta». Toda la fila abre la edición.
 - «En cuentas» es el dinero disponible del Dashboard: sin vales ni cuentas fuera del balance.
+- **Archivar en vez de eliminar** (petición de Axel, en lugar de `EliminarCuenta.dc.html`): `DELETE /api/accounts/:id` marca `archivedAt`. La cuenta se oculta y no recibe nada nuevo, pero conserva sus movimientos y su saldo sigue en el balance real. Con suscripciones activas no se archiva. Se reactivan en «Cuentas archivadas», al final de la página.
+- Dos cuentas no pueden llamarse igual, aunque una esté archivada (sin distinguir acentos ni mayúsculas).
 
 ### 5. Reportes
 Periodos, cuatro indicadores con tasa de ahorro, dona de máximo 6 segmentos («Resto») y tabla con subcategorías desplegables. Se conserva el reporte de ingresos por categoría.

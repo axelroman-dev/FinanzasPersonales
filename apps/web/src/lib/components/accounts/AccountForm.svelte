@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Dialog } from "bits-ui";
-  import { Loader2, Trash2 } from "@lucide/svelte";
+  import { Archive, Loader2 } from "@lucide/svelte";
   import type { AccountDTO } from "@finanzas/api/lib/queries/accounts";
   import { apiFetch } from "@finanzas/client/api/client";
   import { ACCOUNT_TYPE_LABEL, ACCOUNT_TYPE_ORDER, type AccountType } from "@finanzas/shared/account-types";
@@ -90,63 +90,40 @@
     }
   }
 
-  let usageLines = $state<string[]>([]);
-
-  const lost = (n: number, one: string, many: string) =>
-    n === 1 ? `Se eliminará su ${one}.` : `Se eliminarán sus ${n} ${many}.`;
-
-  /** Qué pasa con el balance real al quitar la cuenta */
-  function balanceLine(a: AccountDTO): string | false {
-    if (a.balance === 0) return false;
-    const amount = formatMoney(a.balance, a.currency);
-    if (a.type === "CREDIT") return `Su deuda de ${amount} dejará de restarse de tu balance real.`;
-    return a.includeInBalance && `Su saldo de ${amount} dejará de contar en tu balance real.`;
-  }
-
-  async function onDelete() {
+  async function onArchive() {
     if (!initial) return;
-    // Cuánto se perdería, para avisarlo antes de confirmar
-    const check = await apiFetch(`/api/accounts/${initial.id}?check=true`, { method: "DELETE" });
-    if (!check.ok) {
-      error = "Error al eliminar";
-      return;
-    }
-    const usage = await check.json();
-    usageLines = [
-      usage.ownTxCount > 0 && lost(usage.ownTxCount, "movimiento", "movimientos"),
-      usage.transferCount > 0 &&
-        `${usage.transferCount === 1 ? "Su transferencia con otra cuenta se conserva" : `Sus ${usage.transferCount} transferencias con otras cuentas se conservan`} ahí como ingreso o gasto, sin cambiar el saldo.`,
-      usage.subCount > 0 && lost(usage.subCount, "suscripción", "suscripciones"),
-      balanceLine(initial),
-    ].filter((l): l is string => !!l);
-
-    // Siempre se confirma escribiendo el nombre: no debe bastar un clic
+    const amount = formatMoney(initial.balance, initial.currency);
+    const counts = initial.balance !== 0 && (initial.type === "CREDIT" || initial.includeInBalance);
     const ok = await confirm({
-      title: `¿Eliminar la cuenta "${initial.name}"?`,
-      description: deleteDetails,
-      confirmLabel: "Eliminar cuenta",
-      destructive: true,
-      confirmText: initial.name,
+      title: `¿Archivar la cuenta "${initial.name}"?`,
+      description: [
+        "Ya no aparecerá en tus cuentas ni al registrar movimientos. Los que tiene se conservan.",
+        counts &&
+          (initial.type === "CREDIT"
+            ? `Su deuda de ${amount} se sigue restando de tu balance real.`
+            : `Su saldo de ${amount} sigue contando en tu balance real.`),
+        "Puedes reactivarla cuando quieras.",
+      ]
+        .filter(Boolean)
+        .join(" "),
+      confirmLabel: "Archivar",
     });
     if (!ok) return;
 
+    error = null;
     pending = true;
-    // force: el usuario ya confirmó lo que se borra
-    const res = await apiFetch(`/api/accounts/${initial.id}?force=true`, { method: "DELETE" });
-    pending = false;
-    if (res.ok) onSaved();
-    else error = "Error al eliminar";
+    try {
+      const res = await apiFetch(`/api/accounts/${initial.id}`, { method: "DELETE" });
+      if (res.ok) return onSaved();
+      const data = await res.json().catch(() => ({}));
+      error = data.error || "Error al archivar";
+    } catch {
+      error = "Error al archivar";
+    } finally {
+      pending = false;
+    }
   }
 </script>
-
-{#snippet deleteDetails()}
-  {#if usageLines.length > 0}
-    <ul class="list-disc space-y-1 pl-4">
-      {#each usageLines as line (line)}<li>{line}</li>{/each}
-    </ul>
-  {/if}
-  <p>Esta acción no se puede deshacer.</p>
-{/snippet}
 
 <DialogContent sheet>
   <div class="flex flex-col space-y-1.5 text-center sm:text-left">
@@ -234,12 +211,12 @@
         <Button
           variant="ghost"
           size="sm"
-          onclick={onDelete}
+          onclick={onArchive}
           disabled={pending}
-          class="text-destructive hover:text-destructive"
+          class="text-muted-foreground"
         >
-          <Trash2 class="h-4 w-4" />
-          Eliminar
+          <Archive class="h-4 w-4" />
+          Archivar
         </Button>
       {/if}
       <div class="flex gap-3 sm:ml-auto">

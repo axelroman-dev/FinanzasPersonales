@@ -32,16 +32,20 @@ export async function getTransactionFormOptions(
   }
 
   // En los selectores, por nombre
-  const sorted = [...accounts].sort((a, b) => a.name.localeCompare(b.name));
+  const byName = [...accounts].sort((a, b) => a.name.localeCompare(b.name));
+  const sorted = byName.filter((a) => !a.archivedAt);
+  const option = (a: Account) => ({
+    id: a.id,
+    name: a.name,
+    type: a.type,
+    balance: Number(a.balance),
+    currency: a.currency,
+  });
 
   return {
-    accounts: sorted.map((a) => ({
-      id: a.id,
-      name: a.name,
-      type: a.type,
-      balance: Number(a.balance),
-      currency: a.currency,
-    })),
+    accounts: sorted.map(option),
+    // Para filtrar y corregir sus movimientos; no reciben nuevos
+    archivedAccounts: byName.filter((a) => a.archivedAt).map(option),
     creditAccounts: sorted
       .filter((a) => a.type === "CREDIT")
       .map((a) => ({

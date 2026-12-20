@@ -126,7 +126,7 @@ export async function createAccount(
   session: Session,
   data: { name?: string; type?: string; balance?: number; currency?: string; [k: string]: unknown } = {}
 ): Promise<string> {
-  const res = await post("/api/accounts", { name: "Cuenta", type: "DEBIT", balance: 0, ...data }, { session });
+  const res = await post("/api/accounts", { name: `Cuenta ${randomUUID()}`, type: "DEBIT", balance: 0, ...data }, { session });
   if (res.status !== 201) throw new Error(`No se pudo crear la cuenta: ${res.status} ${JSON.stringify(res.body)}`);
   return res.body.id;
 }

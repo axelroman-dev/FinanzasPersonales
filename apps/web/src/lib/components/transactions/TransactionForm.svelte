@@ -47,7 +47,7 @@
 
   // Las opciones y el movimiento no cambian mientras el formulario está abierto
   // svelte-ignore state_referenced_locally
-  const { accounts, creditAccounts, categories, attachmentsEnabled, descriptions } = options;
+  const { creditAccounts, categories, attachmentsEnabled, descriptions } = options;
   // svelte-ignore state_referenced_locally
   const currencies = options.currencies ?? [];
   // svelte-ignore state_referenced_locally
@@ -56,6 +56,12 @@
   const tx = transaction;
   // svelte-ignore state_referenced_locally
   const initial = defaults;
+  // Las archivadas solo si ya eran del movimiento que se edita
+  // svelte-ignore state_referenced_locally
+  const accounts = [
+    ...options.accounts,
+    ...options.archivedAccounts.filter((a) => a.id === tx?.accountId || a.id === tx?.transferAccountId),
+  ];
 
   const refreshData = useRefreshData();
   let pending = $state(false);

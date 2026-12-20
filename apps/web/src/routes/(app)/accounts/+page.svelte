@@ -7,6 +7,7 @@
   import AccountDialog from "#lib/components/accounts/AccountDialog.svelte";
   import AccountForm from "#lib/components/accounts/AccountForm.svelte";
   import { joinNames } from "#lib/components/accounts/accounts.ts";
+  import ArchivedAccounts from "#lib/components/accounts/ArchivedAccounts.svelte";
   import CreditCards from "#lib/components/accounts/CreditCards.svelte";
   import Amount from "#lib/components/shared/Amount.svelte";
   import PageError from "#lib/components/shared/PageError.svelte";
@@ -16,16 +17,17 @@
   import TransactionForm from "#lib/components/transactions/TransactionForm.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import { formatMoney } from "#lib/money.ts";
-  import { createAccounts, createMe, createRates, createTransactionFormOptions, useRefreshData } from "#lib/queries.ts";
+  import { createAccounts, createArchivedAccounts, createMe, createRates, createTransactionFormOptions, useRefreshData } from "#lib/queries.ts";
 
   const me = createMe();
   const accounts = createAccounts();
+  const archived = createArchivedAccounts();
   const rates = createRates();
   // Solo para registrar movimientos: la página no lo espera
   const formOptions = createTransactionFormOptions();
   const refreshData = useRefreshData();
 
-  const error = $derived(me.error ?? accounts.error ?? rates.error);
+  const error = $derived(me.error ?? accounts.error ?? archived.error ?? rates.error);
   let editing = $state<AccountDTO | null>(null);
   let paying = $state<AccountDTO | null>(null);
 
@@ -35,7 +37,7 @@
    * no se pudieron convertir al sumar.
    */
   const view = $derived.by(() => {
-    if (!accounts.data || !rates.data) return null;
+    if (!accounts.data || !archived.data || !rates.data) return null;
     const converter = fromSnapshot(rates.data);
     const sum = (list: AccountDTO[], amount = (a: AccountDTO) => a.balance) =>
       list.reduce((s, a) => s + converter.toBase(amount(a), a.currency), 0);
@@ -53,8 +55,10 @@
       debt: sum(cards),
       msi: { total: sum(withMsi, (a) => a.msiPending), names: joinNames(withMsi.map((a) => a.name)) },
       groups,
-      // Lo mismo que el «dinero disponible» del Dashboard
-      available: sum(accounts.data.filter((a) => a.type !== "CREDIT" && a.includeInBalance)),
+      // Lo mismo que el «dinero disponible» y la deuda del Dashboard: las
+      // archivadas siguen contando
+      totalDebt: sum([...cards, ...archived.data.filter((a) => a.type === "CREDIT")]),
+      available: sum([...accounts.data, ...archived.data].filter((a) => a.type !== "CREDIT" && a.includeInBalance)),
       /** En la moneda principal; null si es la misma o no hay tipo de cambio */
       converted: (a: AccountDTO) =>
         a.currency !== converter.base && converter.rate(a.currency, converter.base) !== null
@@ -67,7 +71,7 @@
 
 {#if error}
   <PageError what="las cuentas" {error} />
-{:else if !me.data || !accounts.data || !view}
+{:else if !me.data || !accounts.data || !archived.data || !view}
   <PageSkeleton />
 {:else}
   {@const currencies = me.data.currencies}
@@ -77,16 +81,16 @@
     <header class="flex items-center justify-between gap-4">
       <div class="min-w-0">
         <h1 class="page-title">Cuentas</h1>
-        {#if accounts.data.length > 0}
+        {#if accounts.data.length + archived.data.length > 0}
           <p class="mt-1 flex flex-wrap gap-x-4 text-[13px] text-subtle lg:text-sm">
             <span>En cuentas <Amount value={view.available} currency={primary} class="font-semibold text-foreground" /></span>
-            {#if view.cards.length > 0}
+            {#if view.cards.length > 0 || view.totalDebt !== 0}
               <span>
                 Deuda de tarjetas
                 <Amount
-                  value={-view.debt}
+                  value={-view.totalDebt}
                   currency={primary}
-                  class="font-semibold {view.debt > 0 ? 'text-destructive' : 'text-foreground'}"
+                  class="font-semibold {view.totalDebt > 0 ? 'text-destructive' : 'text-foreground'}"
                 />
               </span>
             {/if}
@@ -109,11 +113,11 @@
         <div class="mb-2 flex h-14 w-14 items-center justify-center rounded-xl bg-secondary text-muted-foreground">
           <Wallet class="h-6 w-6" strokeWidth={1.6} />
         </div>
-        <h2 class="text-lg font-semibold">No tienes cuentas aún</h2>
+        <h2 class="text-lg font-semibold">{archived.data.length > 0 ? "No tienes cuentas activas" : "No tienes cuentas aún"}</h2>
         <p class="text-[15px] text-muted-foreground">Agrega tu cuenta de débito, tu efectivo o tus tarjetas.</p>
         <AccountDialog mode="create" {currencies}>
           {#snippet trigger(props)}
-            <Button {...props} class="mt-3"><Plus class="h-4 w-4" />Crear primera cuenta</Button>
+            <Button {...props} class="mt-3"><Plus class="h-4 w-4" />{archived.data.length > 0 ? "Nueva cuenta" : "Crear primera cuenta"}</Button>
           {/snippet}
         </AccountDialog>
       </div>
@@ -179,6 +183,8 @@
         {/each}
       </div>
     {/if}
+
+    {#if archived.data.length > 0}<ArchivedAccounts accounts={archived.data} />{/if}
 
     <RatesNotice rates={view.rates} />
   </div>

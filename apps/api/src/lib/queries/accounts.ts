@@ -16,13 +16,15 @@ export type AccountDTO = {
   currencyLocked: boolean;
   /** Mensualidades de MSI con fecha futura; ya son parte de la deuda */
   msiPending: number;
+  /** Cuándo se archivó; null si está activa */
+  archivedAt: string | null;
 };
 
-/** Cuentas del usuario, por tipo y luego por antigüedad */
-export async function listAccounts(userId: string): Promise<AccountDTO[]> {
+/** Cuentas activas del usuario (o las archivadas), por tipo y luego por antigüedad */
+export async function listAccounts(userId: string, archived = false): Promise<AccountDTO[]> {
   const [accounts, installments] = await Promise.all([
     prisma.account.findMany({
-      where: { userId },
+      where: { userId, archivedAt: archived ? { not: null } : null },
       orderBy: [{ type: "asc" }, { createdAt: "asc" }],
       include: {
         _count: {
@@ -52,5 +54,6 @@ export async function listAccounts(userId: string): Promise<AccountDTO[]> {
     paymentDay: a.paymentDay,
     currencyLocked: a._count.transactions + a._count.transferTransactions > 0,
     msiPending: msiPending.get(a.id) ?? 0,
+    archivedAt: a.archivedAt?.toISOString() ?? null,
   }));
 }

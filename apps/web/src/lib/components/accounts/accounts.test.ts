@@ -15,6 +15,7 @@ const card: AccountDTO = {
   paymentDay: 7,
   currencyLocked: false,
   msiPending: 0,
+  archivedAt: null,
 };
 const now = new Date(2026, 11, 17, 20);
 

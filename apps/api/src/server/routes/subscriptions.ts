@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { prisma } from "@finanzas/api/lib/db";
+import { archivedError } from "@finanzas/api/lib/accounts";
 import { isValidSubscriptionCategory } from "@finanzas/api/lib/subscriptions";
 import { chargeDueSubscriptions } from "@finanzas/api/lib/subscription-charges";
 import { allowedCurrencies } from "@finanzas/shared/currencies";
@@ -59,6 +60,7 @@ export const subscriptions = new Hono<AppEnv>()
         where: { id: data.accountId, userId: user.id },
       });
       if (!account) return c.json(ACCOUNT_NOT_FOUND, 404);
+      if (account.archivedAt) return c.json({ error: archivedError(account) }, 400);
 
       const currency = data.currency ?? account.currency;
       if (currency !== account.currency && !allowedCurrencies(user).includes(currency)) {
@@ -105,6 +107,10 @@ export const subscriptions = new Hono<AppEnv>()
         where: { id: data.accountId ?? existing.accountId, userId: user.id },
       });
       if (!account) return c.json(ACCOUNT_NOT_FOUND, 404);
+      // Una inactiva de una cuenta archivada se puede editar, pero no activar
+      if (account.archivedAt && (account.id !== existing.accountId || (data.isActive ?? existing.isActive))) {
+        return c.json({ error: archivedError(account) }, 400);
+      }
 
       const currency = data.currency;
       if (

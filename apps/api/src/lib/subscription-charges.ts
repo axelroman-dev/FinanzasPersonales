@@ -33,7 +33,7 @@ export async function chargeDueSubscriptions(
   now: Date = new Date()
 ): Promise<number> {
   const subs = await prisma.subscription.findMany({
-    where: { isActive: true, ...(userId && { userId }) },
+    where: { isActive: true, account: { archivedAt: null }, ...(userId && { userId }) },
     include: {
       account: { select: { type: true, currency: true } },
       user: {

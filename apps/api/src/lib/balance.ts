@@ -24,18 +24,19 @@ export type BalanceSummary = {
   creditUsagePercent: number;
   // Subtotales por tipo de cuenta
   accountSubtotals: Record<string, number>;
-  // Los tipos de los que hay cuentas: cuántas son, su subtotal y en qué otras
+  // Los tipos de los que hay cuentas: cuántas son (y cuántas de esas están
+  // archivadas), su subtotal y en qué otras
   // monedas están
-  accountTypes: { type: AccountType; count: number; subtotal: number; currencies: string[] }[];
+  accountTypes: { type: AccountType; count: number; archived: number; subtotal: number; currencies: string[] }[];
 };
 
 export async function calculateBalance(
   userId: string,
   converter: Converter
 ): Promise<BalanceSummary> {
-  // Traer cuentas del usuario
+  // Las archivadas siguen contando mientras tengan saldo
   const accounts = await prisma.account.findMany({
-    where: { userId },
+    where: { userId, OR: [{ archivedAt: null }, { balance: { not: 0 } }] },
   });
 
   let cashAvailable = 0;
@@ -115,6 +116,7 @@ export async function calculateBalance(
     return {
       type,
       count: list.length,
+      archived: list.filter((a) => a.archivedAt).length,
       subtotal: accountSubtotals[type],
       currencies: [...new Set(list.map((a) => a.currency))].filter((c) => c !== converter.base).sort(),
     };
@@ -138,7 +140,7 @@ export async function calculateBalance(
 // Próximos pagos/cortes de tarjetas en los próximos 30 días
 export async function getUpcomingCreditEvents(userId: string) {
   const credits = await prisma.account.findMany({
-    where: { userId, type: "CREDIT" },
+    where: { userId, type: "CREDIT", archivedAt: null },
   });
 
   const events: Array<{

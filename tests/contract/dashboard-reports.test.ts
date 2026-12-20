@@ -66,7 +66,7 @@ describe("GET /api/dashboard: comparación y tipos de cuenta", () => {
     await createAccount(user.session, { type: "SAVINGS", balance: 100 });
     await createAccount(user.session, { type: "SAVINGS", balance: 10, currency: "USD" });
     const body = dashboard.parse((await get("/api/dashboard", { session: user.session })).body);
-    expect(body.balance.accountTypes).toEqual([{ type: "SAVINGS", count: 2, subtotal: 300, currencies: ["USD"] }]);
+    expect(body.balance.accountTypes).toEqual([{ type: "SAVINGS", count: 2, archived: 0, subtotal: 300, currencies: ["USD"] }]);
   });
 
   it("efectivo e inversión cuentan en el balance; sirven para pagar una tarjeta", async () => {
