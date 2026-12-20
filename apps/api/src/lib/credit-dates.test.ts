@@ -11,12 +11,14 @@ describe("nextOccurrence", () => {
     expect(nextOccurrence(7, new Date(2026, 11, 19))).toEqual(new Date(2027, 0, 7));
   });
 
-  it("si hoy es el día, la del mes siguiente", () => {
-    expect(nextOccurrence(18, new Date(2026, 5, 18, 23))).toEqual(new Date(2026, 6, 18));
+  it("si hoy es el día, hoy durante todo el día", () => {
+    expect(nextOccurrence(18, new Date(2026, 5, 18, 23))).toEqual(new Date(2026, 5, 18));
+    expect(nextOccurrence(18, new Date(2026, 5, 19))).toEqual(new Date(2026, 6, 18));
   });
 
   it("usa el último día cuando el mes es más corto", () => {
-    expect(nextOccurrence(31, new Date(2027, 0, 31))).toEqual(new Date(2027, 1, 28));
+    expect(nextOccurrence(31, new Date(2027, 1, 10))).toEqual(new Date(2027, 1, 28));
+    expect(nextOccurrence(31, new Date(2027, 1, 28))).toEqual(new Date(2027, 1, 28));
     expect(nextOccurrence(31, new Date(2027, 3, 10))).toEqual(new Date(2027, 3, 30));
   });
 });
