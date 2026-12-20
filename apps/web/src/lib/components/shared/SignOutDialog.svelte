@@ -5,7 +5,7 @@
   import Button from "#lib/components/ui/Button.svelte";
   import DialogContent from "#lib/components/ui/DialogContent.svelte";
 
-  /** Confirmación para cerrar sesión (menú lateral y «Más») */
+  /** Confirmación para cerrar sesión (en Mi perfil) */
   let { open = $bindable(false) }: { open?: boolean } = $props();
 </script>
 

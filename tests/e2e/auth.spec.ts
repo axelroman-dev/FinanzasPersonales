@@ -28,6 +28,7 @@ test.describe("sesión", () => {
 
   test("cerrar sesión pide confirmación y lleva al login", async ({ page, user }) => {
     await login(page, user);
+    await page.goto("/profile/");
     await page.getByRole("button", { name: "Cerrar sesión" }).click();
     await page.getByRole("button", { name: "Sí, cerrar sesión" }).click();
     await expect(page).toHaveURL(/\/login/);
@@ -45,6 +46,7 @@ test.describe("sesión", () => {
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page.getByRole("heading", { level: 1, name: /^Hola, / })).toBeVisible();
 
+    await page.goto("/profile/");
     await page.getByRole("button", { name: "Cerrar sesión" }).click();
     await page.getByRole("button", { name: "Sí, cerrar sesión" }).click();
     await expect(page.getByLabel("Correo", { exact: true })).toHaveValue(user.email);

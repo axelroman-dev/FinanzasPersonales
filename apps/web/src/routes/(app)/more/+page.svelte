@@ -1,10 +1,8 @@
 <script lang="ts">
-  import { ChevronRight, LogOut } from "@lucide/svelte";
+  import { ChevronRight } from "@lucide/svelte";
   import { isNative } from "@finanzas/client/platform";
-  import SignOutDialog from "#lib/components/shared/SignOutDialog.svelte";
   import UpdateNotice from "#lib/components/shared/UpdateNotice.svelte";
   import { ADMIN_ITEMS, initials, NAV_ITEMS, type NavItem } from "#lib/components/shared/sidebar.ts";
-  import Button from "#lib/components/ui/Button.svelte";
   import { server } from "#lib/native-server.svelte.ts";
   import { createAvailableUpdate, createMe, createSubscriptions, createWishlist } from "#lib/queries.ts";
 
@@ -20,8 +18,6 @@
   );
   const atTarget = $derived(wishlist.data?.summary.atTargetCount ?? 0);
   const host = isNative() && server.url ? new URL(server.url).host : window.location.host;
-
-  let signOutOpen = $state(false);
 </script>
 
 {#snippet row(item: NavItem, note = "", noteClass = "")}
@@ -69,11 +65,5 @@
     <p>Conectado a <span class="font-medium text-muted-foreground">{host}</span></p>
     <p>Versión {import.meta.env.APP_VERSION}</p>
   </div>
-
-  <Button variant="outline" class="h-12 w-full text-base" onclick={() => (signOutOpen = true)}>
-    <LogOut class="h-5 w-5" strokeWidth={1.6} />
-    Cerrar sesión
-  </Button>
 </div>
 
-<SignOutDialog bind:open={signOutOpen} />

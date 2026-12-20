@@ -44,7 +44,8 @@ test.describe("perfil", () => {
     await expect(page.getByRole("heading", { level: 1, name: /^Hola, / })).toBeVisible();
 
     // La nueva sirve para entrar
-    await page.getByRole("complementary").getByRole("button", { name: "Cerrar sesión" }).click();
+    await page.goto("/profile/");
+    await page.getByRole("button", { name: "Cerrar sesión" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Cerrar sesión" }).click();
     await expect(page).toHaveURL(/\/login/);
     await login(page, { ...user, password: "otra-clave-123" });
