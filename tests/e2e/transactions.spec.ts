@@ -159,6 +159,44 @@ test.describe("movimientos", () => {
     await page.getByRole("button", { name: "Eliminar", exact: true }).last().click();
     await expect(page.getByText("No hay movimientos")).toBeVisible();
   });
+
+  test("la fecha se escribe a mano: palabras, flechas y errores", async ({ page, user }) => {
+    await createAccount(page, { name: "Nómina", balance: 1000 });
+    const dialog = await openNewTransaction(page);
+    await dialog.getByLabel("Monto", { exact: true }).fill("80");
+    await dialog.getByLabel("Descripción", { exact: true }).fill("Café de ayer");
+
+    // Días como dd/mm/aaaa en la zona horaria de las pruebas
+    const ddmmyyyy = new Intl.DateTimeFormat("es-MX", {
+      timeZone: "America/Mexico_City",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }).format;
+    const yesterday = ddmmyyyy(new Date(Date.now() - 86_400_000));
+    const twoDaysAgo = ddmmyyyy(new Date(Date.now() - 2 * 86_400_000));
+
+    const date = dialog.getByLabel("Fecha y hora");
+    await date.fill("ayer 9:15");
+    await date.press("Tab");
+    await expect(date).toHaveValue(`${yesterday} 09:15`);
+
+    // Lo que no es fecha queda marcado; Escape lo deshace sin cerrar el formulario
+    await date.fill("31/02 10:00");
+    await date.press("Enter");
+    await expect(date).toHaveAttribute("aria-invalid", "true");
+    await date.press("Escape");
+    await expect(dialog).toBeVisible();
+    await expect(date).toHaveValue(`${yesterday} 09:15`);
+
+    await date.press("ArrowDown");
+    await expect(date).toHaveValue(`${twoDaysAgo} 09:15`);
+
+    await dialog.getByRole("button", { name: "Guardar gasto" }).click();
+    await expect(dialog).toBeHidden();
+    const saved = await prisma.transaction.findFirstOrThrow({ where: { userId: user.id, description: "Café de ayer" } });
+    expect(ddmmyyyy(saved.date)).toBe(twoDaysAgo);
+  });
 });
 
 test.describe("movimientos en el celular", () => {
@@ -191,3 +229,17 @@ test.describe("movimientos en el celular", () => {
     await expect(page.getByText("Ningún movimiento coincide")).toBeVisible();
   });
 });
+
+test.describe("en una pantalla táctil", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("la fecha usa el selector del sistema", async ({ page }) => {
+    await createAccount(page, { name: "Nómina", balance: 1000 });
+    const dialog = await openNewTransaction(page);
+    const date = dialog.getByLabel("Fecha y hora");
+    await expect(date).toHaveAttribute("type", "datetime-local");
+    await date.fill("2026-03-14T08:30");
+    await expect(dialog.getByText("14 mar 2026, 08:30")).toBeVisible();
+  });
+});
+
