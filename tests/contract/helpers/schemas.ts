@@ -52,6 +52,7 @@ export type CategoryNode = {
   icon: string | null;
   kind: "INCOME" | "EXPENSE" | "INTERNAL";
   parentId: string | null;
+  hidden: boolean;
   usageCount: number;
   children: CategoryNode[];
 };
@@ -64,6 +65,7 @@ export const categoryNode: z.ZodType<CategoryNode> = z.lazy(() =>
     icon: z.string().nullable(),
     kind: categoryKind,
     parentId: z.string().nullable(),
+    hidden: z.boolean(),
     usageCount: z.number().int(),
     children: z.array(categoryNode),
   })
@@ -78,6 +80,7 @@ export const categoryRow = z.object({
   kind: categoryKind,
   color: z.string().nullable(),
   icon: z.string().nullable(),
+  hidden: z.boolean(),
   createdAt: isoDate,
   updatedAt: isoDate,
 });
@@ -95,6 +98,12 @@ export const categoryMonthTotals = z.object({
       byType: z.object({ INCOME: z.number(), EXPENSE: z.number() }),
     })
   ),
+  totals: z.object({ INCOME: z.number(), EXPENSE: z.number() }),
+  summaries: z.record(
+    z.string(),
+    z.object({ total: z.number(), count: z.number().int(), previous: z.number(), average: z.number().nullable() })
+  ),
+  period: z.object({ year: z.number().int(), month: z.number().int() }),
 });
 
 const accountType = z.enum(["DEBIT", "CASH", "CREDIT", "SAVINGS", "INVESTMENT", "VOUCHER"]);

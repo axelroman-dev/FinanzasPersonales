@@ -67,6 +67,16 @@ describe("newTransactionDefaults", () => {
   });
 });
 
+describe("newTransactionDefaults con categorías ocultas", () => {
+  it("fija el tipo pero no la categoría", () => {
+    const [comida] = categories;
+    const hiddenRoot = [{ ...comida, hidden: true }];
+    const hiddenSub = [{ ...comida, children: [{ ...comida.children[0], hidden: true }] }];
+    expect(newTransactionDefaults({ categoryId: "super" }, accounts, hiddenRoot)).toEqual({ type: "EXPENSE" });
+    expect(newTransactionDefaults({ categoryId: "super" }, accounts, hiddenSub)).toEqual({ type: "EXPENSE" });
+  });
+});
+
 describe("newTransactionDefaults con pago de tarjeta", () => {
   it("acepta el tipo pago de tarjeta del filtro", () => {
     expect(

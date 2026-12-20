@@ -1,136 +1,101 @@
 <script lang="ts">
   import { DropdownMenu } from "bits-ui";
   import { Eye, EyeOff, Loader2, MoreHorizontal, SquarePen, Trash2 } from "@lucide/svelte";
-  import { apiFetch } from "@finanzas/client/api/client";
-  import { cn, formatCurrency } from "@finanzas/client/utils";
+  import type { CategoryNode } from "@finanzas/api/lib/categories";
+  import { cn } from "@finanzas/client/utils";
   import CategoryIcon from "#lib/components/shared/CategoryIcon.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import DropdownMenuContent from "#lib/components/ui/DropdownMenuContent.svelte";
   import DropdownMenuItem from "#lib/components/ui/DropdownMenuItem.svelte";
   import DropdownMenuSeparator from "#lib/components/ui/DropdownMenuSeparator.svelte";
-  import { alert, confirm } from "#lib/confirm.svelte.ts";
+  import { formatMoney } from "#lib/money.ts";
   import { useRefreshData } from "#lib/queries.ts";
+  import { removeCategory, setHidden } from "./actions.ts";
   import CategoryDialog from "./CategoryDialog.svelte";
-  import type { SelectedCategory, Subcategory, SubcategoryStat } from "./types.ts";
+  import type { RootCategory } from "./types.ts";
 
   let {
     sub,
-    stat,
     category,
+    amount,
+    total,
     currency,
-  }: { sub: Subcategory; stat: SubcategoryStat | undefined; category: SelectedCategory; currency: string } = $props();
+  }: {
+    sub: CategoryNode;
+    category: RootCategory;
+    amount: number;
+    /** Lo del mes en toda la categoría */
+    total: number;
+    currency: string;
+  } = $props();
 
   const refreshData = useRefreshData();
   let pending = $state(false);
   let editOpen = $state(false);
-  let hidden = $state(false);
-  const isProtected = $derived(sub.usageCount > 0);
+  const share = $derived(total > 0 ? (amount / total) * 100 : 0);
 
-  const amount = $derived((stat?.byType.EXPENSE ?? 0) + (stat?.byType.INCOME ?? 0));
-  const amountColor = $derived(category.kind === "INCOME" ? "text-success" : "text-destructive");
-
-  async function onDelete() {
-    if (isProtected) return;
-    const ok = await confirm({
-      title: `¿Eliminar la subcategoría "${sub.name}"?`,
-      description: "Esta acción no se puede deshacer.",
-      confirmLabel: "Eliminar",
-      destructive: true,
-    });
-    if (!ok) return;
+  async function run(action: () => Promise<unknown>) {
     pending = true;
-    const res = await apiFetch(`/api/categories/${sub.id}`, { method: "DELETE" });
+    const changed = await action();
     pending = false;
-    if (!res.ok) {
-      // p. ej. se le registró un movimiento mientras tanto
-      const data = await res.json().catch(() => ({}));
-      alert({ title: "No se pudo eliminar", description: data.error || "Error al eliminar" });
-      return;
-    }
-    refreshData();
+    if (changed) refreshData();
   }
 </script>
 
-<tr class={cn("border-b last:border-0 hover:bg-secondary/30", hidden && "opacity-50")}>
-  <td class="px-3 py-2.5 sm:px-4">
-    <div class="flex items-center gap-2">
+<li class="flex items-center gap-2 py-2">
+  <div class="min-w-0 flex-1 space-y-2">
+    <div class="flex items-center gap-2.5 text-[15px]">
       <!-- Las subcategorías usan siempre el color de su principal -->
-      <CategoryIcon icon={sub.icon ?? category.icon} color={category.color} />
-      <div class="min-w-0">
-        <span class={cn("text-sm font-medium", hidden && "line-through")}>{sub.name}</span>
-        <!-- En móvil y tablet las columnas de conteo se ocultan: resumen bajo el nombre -->
-        <p class="text-xs text-muted-foreground lg:hidden">
-          {stat?.count ?? 0} este mes · {sub.usageCount} en total
-        </p>
-      </div>
+      <CategoryIcon icon={sub.icon ?? category.icon} color={category.color} size="sm" />
+      <span class={cn("min-w-0 flex-1 break-words", sub.hidden && "text-muted-foreground")}>{sub.name}</span>
+      {#if amount > 0}
+        <span class="shrink-0 text-[13px] tabular-nums text-subtle">{share.toFixed(0)}%</span>
+      {/if}
+      <span class={cn("shrink-0 tabular-nums", amount > 0 ? "font-semibold" : "text-subtle")}>
+        {formatMoney(amount, currency)}
+      </span>
     </div>
-  </td>
-  <td class="hidden px-4 py-2.5 text-sm text-right tabular-nums text-muted-foreground lg:table-cell">
-    {stat?.count ?? 0}
-  </td>
-  <td class={cn("px-3 py-2.5 text-sm text-right tabular-nums font-medium whitespace-nowrap sm:px-4", amountColor)}>
-    {#if amount > 0}
-      {formatCurrency(amount, currency)}
-    {:else}
-      <span class="text-muted-foreground">{formatCurrency(0, currency)}</span>
-    {/if}
-  </td>
-  <td class="hidden px-4 py-2.5 text-sm text-right tabular-nums text-muted-foreground lg:table-cell">
-    {#if sub.usageCount > 0}{sub.usageCount}{:else}<span class="text-xs">—</span>{/if}
-  </td>
-  <td class="px-1 py-2.5 sm:px-4">
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger>
-        {#snippet child({ props })}
-          <Button
-            {...props}
-            variant="ghost"
-            size="icon"
-            class="h-7 w-7 hover:bg-secondary"
-            disabled={pending}
-            aria-label={`Opciones de ${sub.name}`}
-          >
-            {#if pending}<Loader2 class="h-3.5 w-3.5 animate-spin" />{:else}<MoreHorizontal class="h-3.5 w-3.5" />{/if}
-          </Button>
-        {/snippet}
-      </DropdownMenu.Trigger>
-      <DropdownMenuContent align="end" class="w-44">
-        <DropdownMenuItem onSelect={() => (editOpen = true)}>
-          <SquarePen class="h-4 w-4" />
-          Editar
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => (hidden = !hidden)}>
-          {#if hidden}
-            <Eye class="h-4 w-4" />
-            Mostrar
-          {:else}
-            <EyeOff class="h-4 w-4" />
-            Ocultar
-          {/if}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onSelect={onDelete}
-          disabled={isProtected}
-          class="text-destructive data-[highlighted]:text-destructive"
+    <div class="h-1 overflow-hidden rounded-full bg-secondary">
+      <div class="h-full rounded-full" style:background-color={category.color ?? "rgb(var(--subtle))"} style:width="{share}%"></div>
+    </div>
+  </div>
+  <DropdownMenu.Root>
+    <DropdownMenu.Trigger>
+      {#snippet child({ props })}
+        <Button
+          {...props}
+          variant="ghost"
+          size="icon"
+          class="-mr-2 h-10 w-10 shrink-0 text-muted-foreground"
+          disabled={pending}
+          aria-label="Opciones de {sub.name}"
         >
-          <Trash2 class="h-4 w-4" />
-          {isProtected ? `En uso (${sub.usageCount})` : "Eliminar"}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu.Root>
-    <CategoryDialog
-      mode="edit"
-      bind:open={editOpen}
-      category={{
-        id: sub.id,
-        name: sub.name,
-        kind: category.kind,
-        color: sub.color,
-        icon: sub.icon,
-        parentId: category.id,
-      }}
-      parent={category}
-    />
-  </td>
-</tr>
+          {#if pending}<Loader2 class="h-4 w-4 animate-spin" />{:else}<MoreHorizontal class="h-4 w-4" />{/if}
+        </Button>
+      {/snippet}
+    </DropdownMenu.Trigger>
+    <DropdownMenuContent align="end" class="w-44">
+      <DropdownMenuItem onSelect={() => (editOpen = true)}>
+        <SquarePen class="h-4 w-4" />
+        Editar
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => run(() => setHidden(sub, !sub.hidden))}>
+        {#if sub.hidden}<Eye class="h-4 w-4" />Mostrar{:else}<EyeOff class="h-4 w-4" />Ocultar{/if}
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem
+        onSelect={() => run(() => removeCategory(sub))}
+        class="text-destructive data-[highlighted]:text-destructive"
+      >
+        <Trash2 class="h-4 w-4" />
+        Eliminar
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu.Root>
+  <CategoryDialog
+    mode="edit"
+    bind:open={editOpen}
+    category={{ ...sub, kind: category.kind, parentId: category.id }}
+    parent={category}
+  />
+</li>

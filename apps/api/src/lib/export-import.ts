@@ -127,6 +127,8 @@ export type ExportCategory = {
   kind: "INCOME" | "EXPENSE" | "BOTH" | "INTERNAL";
   color: string | null;
   icon: string | null;
+  /** Falta en respaldos anteriores */
+  hidden?: boolean;
 };
 
 /** Archivo de un adjunto a incluir en el zip: su ruta y dónde está guardado */
@@ -256,6 +258,7 @@ export async function exportUserData(
         kind: c.kind,
         color: c.color,
         icon: c.icon,
+        hidden: c.hidden,
       })),
       currencies,
     },
@@ -1002,6 +1005,7 @@ async function upsertCategoryTx(
           kind: importKind(cat.kind),
           color: cat.color,
           icon: normalizeCategoryIcon(cat.icon),
+          hidden: cat.hidden,
         },
       });
       result.updated++;
@@ -1020,6 +1024,7 @@ async function upsertCategoryTx(
       kind: importKind(cat.kind),
       color: cat.color,
       icon: normalizeCategoryIcon(cat.icon),
+      hidden: cat.hidden,
     },
   });
   existingKeys.add(key);

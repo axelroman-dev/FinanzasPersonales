@@ -184,6 +184,42 @@ describe("PATCH /api/categories/:id", () => {
   });
 });
 
+describe("categorías ocultas", () => {
+  it("se oculta y se vuelve a mostrar, sin tocar a sus hijas", async () => {
+    const parent = await post("/api/categories", { name: "Para ocultar" }, { session: user.session });
+    const child = await post("/api/categories", { name: "Hija", parentId: parent.body.id }, { session: user.session });
+    const find = async () =>
+      categoryNode
+        .array()
+        .parse((await get("/api/categories", { session: user.session })).body)
+        .find((c) => c.id === parent.body.id)!;
+
+    const res = await patch(`/api/categories/${parent.body.id}`, { hidden: true }, { session: user.session });
+    expect(res.status).toBe(200);
+    expect(await find()).toMatchObject({ hidden: true, children: [{ id: child.body.id, hidden: false }] });
+
+    // El nombre sigue ocupado, y se avisa de que está oculta
+    const dup = await post("/api/categories", { name: "Para ocultar" }, { session: user.session });
+    expect(dup.status).toBe(409);
+    expect(dup.body).toEqual({ error: "Ya existe una categoría con ese nombre, y está oculta" });
+
+    await patch(`/api/categories/${parent.body.id}`, { hidden: false }, { session: user.session });
+    expect((await find()).hidden).toBe(false);
+  });
+
+  it("sus movimientos siguen contando en el mes", async () => {
+    const fresh = await loggedInUser();
+    const accountId = await createAccount(fresh.session);
+    const parent = await post("/api/categories", { name: "Oculta" }, { session: fresh.session });
+    const child = await post("/api/categories", { name: "Hija", parentId: parent.body.id }, { session: fresh.session });
+    await createTransaction(fresh.session, { accountId, categoryId: child.body.id, amount: 80 });
+    await patch(`/api/categories/${parent.body.id}`, { hidden: true }, { session: fresh.session });
+    const totals = await get("/api/categories/month-totals", { session: fresh.session });
+    expect(totals.body.totals.EXPENSE).toBe(80);
+    expect(totals.body.summaries[parent.body.id].total).toBe(80);
+  });
+});
+
 describe("DELETE /api/categories/:id", () => {
   it("borra una sin uso, con sus hijas", async () => {
     const parent = await post("/api/categories", { name: "Borrable" }, { session: user.session });
@@ -233,5 +269,37 @@ describe("GET /api/categories/month-totals", () => {
     expect(totals.byParent[root.id]).toBe(150);
     const stat = totals.bySubcategory.find((s) => s.subcategoryId === sub.id);
     expect(stat).toMatchObject({ count: 2, total: 150, parentId: root.id, byType: { INCOME: 0, EXPENSE: 150 } });
+  });
+
+  it("resume el mes de cada principal y lo compara con los anteriores", async () => {
+    const fresh = await loggedInUser();
+    const accountId = await createAccount(fresh.session, { balance: 500 });
+    const tree = await get("/api/categories", { session: fresh.session });
+    const root = tree.body.find((c: { name: string }) => c.name === "Alimentación");
+    const sub = root.children[0].id;
+    const now = new Date();
+    // Día 1: entra en «los mismos días» del mes anterior sea cual sea hoy
+    const monthsAgo = (n: number) => new Date(now.getFullYear(), now.getMonth() - n, 1, 12).toISOString();
+    const summary = async () =>
+      categoryMonthTotals.parse((await get("/api/categories/month-totals", { session: fresh.session })).body);
+
+    await createTransaction(fresh.session, { accountId, categoryId: sub, amount: 120, date: monthsAgo(0) });
+    // Sin meses anteriores no hay promedio; el balance inicial no es un ingreso
+    let month = await summary();
+    expect(month.summaries[root.id]).toEqual({ total: 120, count: 1, previous: 0, average: null });
+    expect(month.totals).toEqual({ INCOME: 0, EXPENSE: 120 });
+
+    // Con dos meses de historia se divide entre dos; lo que no tiene categoría suma al total
+    await createTransaction(fresh.session, { accountId, categoryId: sub, amount: 100, date: monthsAgo(1) });
+    await createTransaction(fresh.session, { accountId, categoryId: sub, amount: 60, date: monthsAgo(2) });
+    await createTransaction(fresh.session, { accountId, categoryId: null, amount: 30, date: monthsAgo(0) });
+    month = await summary();
+    expect(month.summaries[root.id]).toEqual({ total: 120, count: 1, previous: 100, average: 80 });
+    expect(month.totals.EXPENSE).toBe(150);
+
+    // Hace cuatro meses ya no entra en el promedio, pero sí da los tres meses
+    await createTransaction(fresh.session, { accountId, categoryId: sub, amount: 999, date: monthsAgo(4) });
+    month = await summary();
+    expect(month.summaries[root.id].average).toBeCloseTo(160 / 3);
   });
 });

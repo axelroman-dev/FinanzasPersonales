@@ -29,19 +29,19 @@
     onClose: () => void;
   } = $props();
 
-  const COLOR_PRESETS = [
-    "#f59e0b",
-    "#3b82f6",
-    "#8b5cf6",
-    "#ec4899",
-    "#10b981",
-    "#f97316",
-    "#06b6d4",
-    "#64748b",
-    "#22c55e",
-    "#84cc16",
-    "#71717a",
-    "#ef4444",
+  const COLORS = [
+    ["#7c8cf8", "Índigo"],
+    ["#e7a35c", "Naranja"],
+    ["#5fb7c9", "Turquesa"],
+    ["#c98bd9", "Lila"],
+    ["#6cc08b", "Verde"],
+    ["#d98b8b", "Rosa"],
+    ["#b3a46a", "Mostaza"],
+    ["#7f9cc0", "Azul"],
+    ["#4fb286", "Esmeralda"],
+    ["#a3be5c", "Lima"],
+    ["#e06c75", "Rojo"],
+    ["#8a9099", "Gris"],
   ];
 
   // Las props no cambian mientras el formulario está abierto
@@ -58,10 +58,13 @@
   let error = $state<string | null>(null);
   let name = $state(cat?.name ?? "");
   let kind = $state<CategoryKind>(cat?.kind ?? "EXPENSE");
-  let color = $state<string | null>(cat?.color ?? COLOR_PRESETS[0]);
+  let color = $state<string | null>(cat?.color ?? COLORS[0][0]);
   // Una subcategoría nueva arranca con el icono de su principal
   let icon = $state<string | null>(cat?.icon ?? (isSubcategory ? (parentInfo?.icon ?? null) : null) ?? "category");
-  const shownColor = $derived((isSubcategory ? parentInfo?.color : color) ?? "#71717a");
+  // El que ya tenía se puede volver a elegir, aunque no sea de los de ahora
+  const colors =
+    cat?.color && !COLORS.some(([c]) => c === cat.color?.toLowerCase()) ? [[cat.color, "Actual"], ...COLORS] : COLORS;
+  const shownColor = $derived((isSubcategory ? parentInfo?.color : color) ?? "#8a9099");
 
   const kindOptions = [
     { value: "EXPENSE", label: CATEGORY_KIND_LABEL.EXPENSE },
@@ -118,13 +121,13 @@
   }
 </script>
 
-<DialogContent>
+<DialogContent sheet>
   <div class="flex flex-col space-y-1.5 text-center sm:text-left">
     <Dialog.Title class="text-lg font-semibold leading-none tracking-tight">{title}</Dialog.Title>
     <Dialog.Description class="sr-only">Nombre, tipo, color e icono</Dialog.Description>
   </div>
 
-  <form {onsubmit} class="space-y-4">
+  <form {onsubmit} class="flex min-w-0 flex-col gap-4">
     <div class="space-y-2">
       <Label for="name">Nombre</Label>
       <div class="flex items-center gap-2">
@@ -147,16 +150,19 @@
 
       <div class="space-y-2">
         <Label>Color</Label>
-        <div class="flex flex-wrap gap-2">
-          {#each COLOR_PRESETS as c (c)}
+        <div role="group" aria-label="Color" class="flex flex-wrap gap-2.5 sm:gap-1.5">
+          {#each colors as [c, label] (c)}
             <button
               type="button"
               onclick={() => (color = c)}
-              class="h-7 w-7 rounded-full border-2 transition-all {color === c
-                ? 'border-foreground scale-110'
-                : 'border-transparent'}"
+              class="h-10 w-10 rounded-full ring-offset-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-8 sm:w-8 {color?.toLowerCase() ===
+              c.toLowerCase()
+                ? 'ring-2 ring-foreground'
+                : ''}"
               style:background-color={c}
-              aria-label={`Color ${c}`}
+              aria-label={label}
+              aria-pressed={color?.toLowerCase() === c.toLowerCase()}
+              title={label}
             ></button>
           {/each}
         </div>
@@ -177,10 +183,10 @@
 
     <div
       data-dialog-actions=""
-      class="sticky bottom-0 z-10 -mx-6 flex flex-col-reverse gap-3 border-t bg-background px-6 py-4 sm:flex-row sm:items-center justify-end [&>*:empty]:hidden [&>*]:w-full sm:[&>*]:w-auto"
+      class="sticky bottom-0 z-10 -mx-6 mt-auto flex gap-3 border-t bg-background px-6 py-4 max-sm:-mx-5 max-sm:px-5 max-sm:pb-[calc(1rem_+_var(--safe-bottom))] sm:justify-end"
     >
       <Button variant="outline" onclick={onClose}>Cancelar</Button>
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending} class="flex-1 sm:flex-none">
         {#if pending}<Loader2 class="h-4 w-4 animate-spin" />{/if}
         {mode === "create" ? "Crear" : "Guardar"}
       </Button>

@@ -11,6 +11,7 @@ export type CategoryNode = {
   icon: string | null;
   kind: "INCOME" | "EXPENSE" | "INTERNAL";
   parentId: string | null;
+  hidden: boolean;
   children: CategoryNode[];
 };
 

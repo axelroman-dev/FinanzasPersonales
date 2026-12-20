@@ -57,6 +57,8 @@ export type CategoryNode = {
   icon: string | null;
   kind: "INCOME" | "EXPENSE" | "INTERNAL";
   parentId: string | null;
+  /** No sale en los selectores; sus movimientos siguen contando */
+  hidden: boolean;
   usageCount: number;
   children: CategoryNode[];
 };
@@ -98,6 +100,7 @@ export async function getCategoryTree(
       icon: c.icon,
       kind: c.kind,
       parentId: c.parentId,
+      hidden: c.hidden,
       usageCount: usageById.get(c.id) ?? 0,
       children: [],
     });

@@ -4,6 +4,7 @@ type TxType = "INCOME" | "EXPENSE" | "TRANSFER" | "CARD_PAYMENT";
 type CategoryNode = {
   id: string;
   kind: "INCOME" | "EXPENSE" | "INTERNAL";
+  hidden?: boolean;
   children: CategoryNode[];
 };
 
@@ -25,7 +26,7 @@ export const TX_TYPES: readonly TxType[] = ["INCOME", "EXPENSE", "TRANSFER", "CA
  * formulario de nuevo movimiento: si estás viendo una cuenta, el movimiento
  * nuevo es de esa cuenta. Ignora lo que no aplica (cuenta inexistente,
  * categoría interna o de otro tipo). La principal solo agrupa, así que filtrar
- * por ella fija el tipo pero no la categoría.
+ * por ella fija el tipo pero no la categoría; igual con una oculta.
  */
 export function newTransactionDefaults(
   filters: { type?: string; accountId?: string; categoryId?: string; msi?: string },
@@ -50,7 +51,7 @@ export function newTransactionDefaults(
       // Un filtro de tipo que contradice la categoría manda sobre ella
       if (defaults.type && defaults.type !== root.kind) break;
       defaults.type = root.kind;
-      if (sub) defaults.categoryId = sub.id;
+      if (sub && !root.hidden && !sub.hidden) defaults.categoryId = sub.id;
       break;
     }
   }
