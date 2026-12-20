@@ -13,8 +13,8 @@ Actualizar esta tabla en cada PR.
 |---|---|---|
 | 1 | Base: tokens, tema, componentes, menú lateral, barra inferior y «Más» | Hecho (#151) |
 | 2 | Dashboard | Hecho (#155) |
-| 3 | Movimientos y «Nuevo movimiento» | En revisión |
-| 4 | Cuentas (con Efectivo e Inversión) | Pendiente |
+| 3 | Movimientos y «Nuevo movimiento» | Hecho (#158) |
+| 4 | Cuentas (con Efectivo e Inversión) | En revisión |
 | 5 | Reportes | Pendiente |
 | 6 | Categorías | Pendiente |
 | 7 | Suscripciones | Pendiente |
@@ -84,8 +84,10 @@ Tokens y tema (`lib/theme.svelte.ts`, sin destello al cargar), componentes de `u
 
 ### 4. Cuentas
 - **API y datos:** migración que agrega `CASH` e `INVESTMENT` a `AccountType`; validación, exportar e importar, etiquetas y orden en `packages/shared`.
-- Una app instalada vieja no conoce los tipos nuevos: comprobar que no se rompa.
-- **Web:** tabla de tarjetas (límite, usado, disponible, corte, pago), grupos por tipo, «Pagar tarjeta» y eliminar escribiendo el nombre de la cuenta.
+- Una app instalada vieja no conoce los tipos nuevos: no falla, pero no lista esas cuentas (su saldo sí suma en el balance). Se resuelve actualizándola.
+- `msiPending` en `GET /api/accounts`: mensualidades con fecha futura, para la nota bajo las tarjetas.
+- **Web:** tarjetas en tabla desde 1280 px y en fichas debajo (límite, usado, disponible, corte, pago), grupos por tipo, «Pagar tarjeta» y eliminar escribiendo el nombre de la cuenta. Toda la fila abre la edición.
+- «En cuentas» es el dinero disponible del Dashboard: sin vales ni cuentas fuera del balance.
 
 ### 5. Reportes
 Periodos, cuatro indicadores con tasa de ahorro, dona de máximo 6 segmentos («Resto») y tabla con subcategorías desplegables. Se conserva el reporte de ingresos por categoría.

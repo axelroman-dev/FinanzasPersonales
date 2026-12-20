@@ -297,7 +297,7 @@
     <Dialog.Description class="sr-only">Datos del movimiento</Dialog.Description>
   </div>
 
-  <form {onsubmit} class="space-y-4">
+  <form {onsubmit} class="flex min-w-0 flex-col gap-4">
     <Segmented
       value={type}
       onChange={onTypeChange}
@@ -534,7 +534,7 @@
 
     <div
       data-dialog-actions=""
-      class="sticky bottom-0 z-10 -mx-6 flex flex-col-reverse gap-3 border-t bg-background px-6 py-4 max-sm:pb-[calc(1rem_+_var(--safe-bottom))] sm:flex-row sm:items-center justify-between [&>*:empty]:hidden [&>*]:w-full sm:[&>*]:w-auto"
+      class="sticky bottom-0 z-10 -mx-6 mt-auto flex max-sm:-mx-5 max-sm:px-5 flex-col-reverse gap-3 border-t bg-background px-6 py-4 max-sm:pb-[calc(1rem_+_var(--safe-bottom))] sm:flex-row sm:items-center justify-between [&>*:empty]:hidden [&>*]:w-full sm:[&>*]:w-auto"
     >
       {#if mode === "edit"}
         <Button variant="ghost" size="sm" onclick={onDelete} disabled={pending} class="text-destructive hover:text-destructive">

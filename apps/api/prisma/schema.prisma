@@ -14,8 +14,10 @@ enum Role {
 
 enum AccountType {
   DEBIT
+  CASH
   CREDIT
   SAVINGS
+  INVESTMENT
   VOUCHER
 }
 

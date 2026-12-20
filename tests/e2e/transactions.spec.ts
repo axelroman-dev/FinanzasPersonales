@@ -169,6 +169,8 @@ test.describe("movimientos en el celular", () => {
     const dialog = await openNewTransaction(page);
     await expect(dialog.getByLabel("Monto", { exact: true })).toBeFocused();
     await expect(dialog.getByRole("button", { name: "Guardar gasto" })).toBeInViewport({ ratio: 1 });
+    // Nada sobresale: la hoja no se desplaza de lado
+    expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     // Con el teclado abierto queda menos pantalla
     await page.setViewportSize({ width: 390, height: 480 });
     await expect(dialog.getByRole("button", { name: "Guardar gasto" })).toBeInViewport({ ratio: 1 });

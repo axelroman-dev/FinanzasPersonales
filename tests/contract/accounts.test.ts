@@ -110,6 +110,23 @@ describe("GET /api/accounts", () => {
     expect(accounts[1].creditLimit).toBe(5000);
   });
 
+  it("msiPending: las mensualidades que aún no llegan", async () => {
+    const fresh = await loggedInUser({ categories: false });
+    const card = await createAccount(fresh.session, { type: "CREDIT", balance: 0 });
+    const parent = await prisma.transaction.create({
+      data: { userId: fresh.id, accountId: card, type: "EXPENSE", amount: 300, description: "Silla", date: new Date(), isMsi: true, msiInstallments: 3 },
+    });
+    const day = 86_400_000;
+    await prisma.transaction.createMany({
+      data: [-day, 30 * day, 60 * day].map((offset) => ({
+        userId: fresh.id, accountId: card, type: "EXPENSE" as const, amount: 100, description: "Silla",
+        date: new Date(Date.now() + offset), isMsi: true, msiParentId: parent.id,
+      })),
+    });
+    const [account] = accountDTO.array().parse((await get("/api/accounts", { session: fresh.session })).body);
+    expect(account.msiPending).toBe(200);
+  });
+
   it("currencyLocked con transferencias", async () => {
     const fresh = await loggedInUser({ categories: false });
     const a = await createAccount(fresh.session, { name: "A", balance: 100 });
@@ -130,6 +147,12 @@ describe("PATCH /api/accounts/:id", () => {
     const txs = await get(`/api/transactions?accountId=${id}`, { session: user.session });
     const adjustment = txs.body.find((t: { isAdjustment: boolean; isInitialBalance: boolean }) => t.isAdjustment && !t.isInitialBalance);
     expect(adjustment).toMatchObject({ type: "EXPENSE", amount: 20 });
+  });
+
+  it("al pasar a vales deja de contar en el balance", async () => {
+    const id = await createAccount(user.session, { balance: 100 });
+    const res = await patch(`/api/accounts/${id}`, { type: "VOUCHER", includeInBalance: true }, { session: user.session });
+    expect(accountRow.parse(res.body)).toMatchObject({ type: "VOUCHER", includeInBalance: false });
   });
 
   it("el mismo balance no crea ajuste", async () => {

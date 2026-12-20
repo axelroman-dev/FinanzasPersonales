@@ -97,7 +97,7 @@ export const categoryMonthTotals = z.object({
   ),
 });
 
-const accountType = z.enum(["DEBIT", "CREDIT", "SAVINGS", "VOUCHER"]);
+const accountType = z.enum(["DEBIT", "CASH", "CREDIT", "SAVINGS", "INVESTMENT", "VOUCHER"]);
 
 export const accountDTO = z.object({
   id: z.string(),
@@ -110,6 +110,7 @@ export const accountDTO = z.object({
   cutoffDay: z.number().int().nullable(),
   paymentDay: z.number().int().nullable(),
   currencyLocked: z.boolean(),
+  msiPending: z.number(),
 });
 
 /** Fila de Account tal cual (POST/PATCH) */

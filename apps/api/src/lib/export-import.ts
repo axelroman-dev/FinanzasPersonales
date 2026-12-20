@@ -10,6 +10,7 @@ import { getStorage } from "@finanzas/api/lib/storage/storage";
 import { normalizeCategoryIcon } from "@finanzas/shared/category-icon-names";
 import { defaultSubcategoryIcon } from "../../prisma/default-categories";
 import { isSupportedCurrency, type CurrencySettings } from "@finanzas/shared/currencies";
+import type { AccountType } from "@finanzas/shared/account-types";
 import { isRateProvider, parseManualRates } from "@finanzas/shared/rate-providers";
 
 /**
@@ -51,7 +52,7 @@ export type ExportData = {
 export type ExportAccount = {
   id: string;
   name: string;
-  type: "DEBIT" | "CREDIT" | "SAVINGS" | "VOUCHER";
+  type: AccountType;
   balance: number;
   currency: string;
   includeInBalance: boolean;

@@ -1,5 +1,5 @@
 import { prisma } from "@finanzas/api/lib/db";
-import { nextOccurrence } from "@finanzas/api/lib/credit-dates";
+import { nextOccurrence } from "@finanzas/shared/credit-dates";
 import { INTERNAL_CATEGORIES, excludeInternal } from "@finanzas/api/lib/internal-categories";
 import { excludeInstallments } from "@finanzas/api/lib/msi-installments";
 import { adjustmentsNet } from "@finanzas/api/lib/transaction-balance";
@@ -41,12 +41,7 @@ export async function calculateBalance(
   let cashAvailable = 0;
   let creditUsed = 0;
   let totalCreditLimit = 0;
-  const accountSubtotals: Record<string, number> = {
-    DEBIT: 0,
-    CREDIT: 0,
-    SAVINGS: 0,
-    VOUCHER: 0,
-  };
+  const accountSubtotals: Record<string, number> = Object.fromEntries(ACCOUNT_TYPE_ORDER.map((type) => [type, 0]));
 
   for (const acc of accounts) {
     const bal = converter.toBase(Number(acc.balance), acc.currency);

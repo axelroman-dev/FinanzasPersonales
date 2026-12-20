@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { prisma } from "@finanzas/api/lib/db";
 import { recordBalanceChange } from "@finanzas/api/lib/internal-categories";
+import { ACCOUNT_TYPE_ORDER } from "@finanzas/shared/account-types";
 import { allowedCurrencies } from "@finanzas/shared/currencies";
 import { deleteStoredFiles } from "@finanzas/api/lib/attachments";
 import { detachTransfer } from "@finanzas/api/lib/account-deletion";
@@ -10,7 +11,7 @@ import type { AppEnv } from "../env";
 import { requireUser } from "../middleware/session";
 import { jsonBody } from "../validate";
 
-const accountType = z.enum(["DEBIT", "CREDIT", "SAVINGS", "VOUCHER"]);
+const accountType = z.enum(ACCOUNT_TYPE_ORDER);
 const day = z.number().int().min(1).max(31).nullable().optional();
 
 const createSchema = z.object({
@@ -114,6 +115,9 @@ export const accounts = new Hono<AppEnv>()
           return c.json({ error: "La cuenta tiene transferencias: su moneda no se puede cambiar" }, 400);
         }
       }
+
+      // Los vales no cuentan en el balance, tampoco si la cuenta era de otro tipo
+      if ((data.type ?? existing.type) === "VOUCHER") data.includeInBalance = false;
 
       // El balance no se sobrescribe: la diferencia se registra como un
       // movimiento de "Ajuste de cuenta" (con el tipo de cuenta ya actualizado)
