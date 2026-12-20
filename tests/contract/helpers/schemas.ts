@@ -423,9 +423,11 @@ export const currencyForm = z.object({
 export const adminStats = z.object({
   users: z.number().int(),
   activeUsers: z.number().int(),
+  invitedUsers: z.number().int(),
   accounts: z.number().int(),
   transactions: z.number().int(),
   subscriptions: z.number().int(),
+  attachments: z.object({ count: z.number().int(), bytes: z.number().int() }),
 });
 
 export const adminUsers = z.object({
@@ -441,6 +443,7 @@ export const adminUsers = z.object({
       transactions: z.number().int(),
       invitePending: z.boolean(),
       mustChangePassword: z.boolean(),
+      lastAccessAt: isoDate.nullable(),
       isSystem: z.boolean(),
       isSelf: z.boolean(),
     })

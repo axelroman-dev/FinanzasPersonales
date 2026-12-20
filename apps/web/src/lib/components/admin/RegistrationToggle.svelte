@@ -25,11 +25,11 @@
   }
 </script>
 
-<div class="flex items-center justify-between">
+<div class="flex items-center justify-between gap-4">
   <div class="space-y-0.5">
-    <Label class="text-base">Permitir nuevos registros</Label>
-    <p class="text-sm text-muted-foreground">
-      {enabled ? "Cualquier visitante puede crear una cuenta" : "El registro está cerrado. Solo los admins pueden crear usuarios."}
+    <Label class="text-base font-medium">Permitir nuevos registros</Label>
+    <p class="text-[13px] text-subtle">
+      {enabled ? "Cualquier visitante puede crear una cuenta" : "Está cerrado: solo entran las personas que crees o invites desde aquí."}
     </p>
   </div>
   <div class="flex items-center gap-2">
