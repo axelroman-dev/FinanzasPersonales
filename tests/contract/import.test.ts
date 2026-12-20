@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { unzipSync, strFromU8 } from "fflate";
-import { api, get, post, type Session } from "./helpers/http";
+import { api, get, patch, post, type Session } from "./helpers/http";
 import { createAccount, createTransaction, loggedInUser, systemAdminSession } from "./helpers/fixtures";
 import { importPreview } from "./helpers/schemas";
 
@@ -33,6 +33,26 @@ describe("POST /api/import (JSON)", () => {
     // Volver a previsualizar detecta los duplicados
     const again = await post("/api/import?mode=preview", { json }, { session: target.session });
     expect(again.body.duplicates.accounts.length).toBe(1);
+  });
+
+  it("las categorías ocultas siguen ocultas; un respaldo anterior no cambia nada", async () => {
+    const source = await loggedInUser();
+    const tree = await get("/api/categories", { session: source.session });
+    await patch(`/api/categories/${tree.body[0].id}`, { hidden: true }, { session: source.session });
+    const { json } = await backupOf(source.session);
+
+    const target = await loggedInUser({ categories: false });
+    const hidden = async () =>
+      (await get("/api/categories", { session: target.session })).body
+        .filter((c: { hidden: boolean }) => c.hidden)
+        .map((c: { name: string }) => c.name);
+    await post("/api/import?mode=apply", { json, strategy: "create" }, { session: target.session });
+    expect(await hidden()).toEqual([tree.body[0].name]);
+
+    for (const c of json.data.categories) delete c.hidden;
+    const old = await post("/api/import?mode=apply", { json, strategy: "overwrite" }, { session: target.session });
+    expect(old.status).toBe(200);
+    expect(await hidden()).toEqual([tree.body[0].name]);
   });
 
   it("una versión no soportada sale en errors", async () => {

@@ -24,10 +24,17 @@ const updateSchema = z.object({
   kind: z.enum(["INCOME", "EXPENSE"]).optional(),
   color: z.string().nullable().optional(),
   icon,
+  hidden: z.boolean().optional(),
 });
 
 const INTERNAL_ERROR = { error: "Las categorías internas no se pueden modificar" };
 const DUPLICATE_ERROR = { error: "Ya existe una categoría con ese nombre" };
+
+/** El 409 por nombre repetido; avisa si la otra está oculta, que no se ve en la lista */
+async function duplicateError(userId: string, name: string | undefined, parentId: string | null) {
+  const hidden = await prisma.category.findFirst({ where: { userId, name, parentId, hidden: true } });
+  return hidden ? { error: "Ya existe una categoría con ese nombre, y está oculta" } : DUPLICATE_ERROR;
+}
 
 function isDuplicate(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
@@ -81,7 +88,9 @@ export const categories = new Hono<AppEnv>()
       });
       return c.json(category, 201);
     } catch (error) {
-      if (isDuplicate(error)) return c.json(DUPLICATE_ERROR, 409);
+      if (isDuplicate(error)) {
+        return c.json(await duplicateError(user.id, data.name, data.parentId ?? null), 409);
+      }
       console.error("Create category error:", error);
       return c.json({ error: "Error al crear" }, 500);
     }
@@ -90,8 +99,8 @@ export const categories = new Hono<AppEnv>()
   .patch("/:id", jsonBody(updateSchema), async (c) => {
     const id = c.req.param("id");
     const data = { ...c.req.valid("json") };
+    const existing = await findOwned(id, c.var.user.id);
     try {
-      const existing = await findOwned(id, c.var.user.id);
       if (!existing) return c.json({ error: "No encontrado" }, 404);
       if (existing.kind === "INTERNAL") return c.json(INTERNAL_ERROR, 400);
 
@@ -116,7 +125,9 @@ export const categories = new Hono<AppEnv>()
       });
       return c.json(category);
     } catch (error) {
-      if (isDuplicate(error)) return c.json(DUPLICATE_ERROR, 409);
+      if (isDuplicate(error)) {
+        return c.json(await duplicateError(c.var.user.id, data.name, existing?.parentId ?? null), 409);
+      }
       console.error("Update category error:", error);
       return c.json({ error: "Error al actualizar" }, 500);
     }

@@ -5,7 +5,8 @@
     color: string | null;
     icon: string | null;
     kind: "INCOME" | "EXPENSE" | "INTERNAL";
-    children: { id: string; name: string; icon: string | null }[];
+    hidden?: boolean;
+    children: { id: string; name: string; icon: string | null; hidden?: boolean }[];
   };
 </script>
 
@@ -13,12 +14,13 @@
   import Combobox from "#lib/components/ui/Combobox.svelte";
   import type { ComboboxGroup } from "#lib/components/ui/combobox.ts";
   import CategoryIcon from "./CategoryIcon.svelte";
+  import { visibleCategories } from "./visible-categories.ts";
 
   /**
    * Selector de categoría con búsqueda: cada categoría principal es un título
    * que agrupa (no se puede elegir) y debajo van sus subcategorías con su
    * icono. Se puede filtrar por subcategoría o por principal. El valor elegido
-   * se muestra como "Principal › Subcategoría". Solo muestra las del tipo dado.
+   * se muestra como "Principal › Subcategoría". Solo muestra las del tipo dado, sin las ocultas.
    */
   let {
     categories,
@@ -35,13 +37,13 @@
     disabled?: boolean;
   } = $props();
 
-  const options = $derived(categories.filter((c) => c.kind === kind));
+  const options = $derived(visibleCategories(categories.filter((c) => c.kind === kind), value));
 
   // Texto del valor elegido: la subcategoría sola no dice de qué principal es.
   // Un movimiento viejo puede estar asignado a la principal: se muestra igual.
   const chosen = $derived.by(() => {
     let found: { label: string; icon: string | null; color: string | null } | undefined;
-    for (const cat of options) {
+    for (const cat of categories.filter((c) => c.kind === kind)) {
       if (cat.id === value) found = { label: cat.name, icon: cat.icon, color: cat.color };
       const sub = cat.children.find((c) => c.id === value);
       if (sub) found = { label: `${cat.name} › ${sub.name}`, icon: sub.icon ?? cat.icon, color: cat.color };

@@ -15,8 +15,8 @@ Actualizar esta tabla en cada PR.
 | 2 | Dashboard | Hecho (#155) |
 | 3 | Movimientos y «Nuevo movimiento» | Hecho (#158) |
 | 4 | Cuentas (con Efectivo e Inversión) | Hecho (#159) |
-| 5 | Reportes | En revisión |
-| 6 | Categorías | Pendiente |
+| 5 | Reportes | Hecho (#160) |
+| 6 | Categorías | En revisión |
 | 7 | Suscripciones | Pendiente |
 | 8 | Wishlist | Pendiente |
 | 9 | Mi perfil | Pendiente |
@@ -101,7 +101,10 @@ Periodos, cuatro indicadores con tasa de ahorro, dona de máximo 6 segmentos («
 ### 6. Categorías
 - **API y datos:** ocultar categorías (campo nuevo), promedio de 3 meses, variación contra el mes anterior y número de movimientos.
 - Una categoría oculta no sale en los selectores, pero sus movimientos siguen contando en los reportes.
-- **Web:** lista y detalle en escritorio; lista y hoja de edición en celular. Colores nuevos por defecto solo para cuentas nuevas.
+- También se ocultan subcategorías. Los filtros de Movimientos sí muestran las ocultas, para encontrar lo viejo.
+- Con movimientos no se elimina: se ofrece ocultarla.
+- La variación es contra los mismos días del mes anterior, como en el Dashboard. El promedio es de los 3 meses completos anteriores, o de los que haya.
+- **Web:** lista y detalle en escritorio; en celular, lista, detalle y hoja de edición. Colores nuevos por defecto solo para usuarios nuevos.
 
 ### 7. Suscripciones
 Resumen de cuatro montos (ver la decisión 2) y tabla en escritorio; en celular, grupos «Por cobrar», «Pagadas» y «Otras».

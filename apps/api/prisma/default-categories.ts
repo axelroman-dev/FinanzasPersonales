@@ -17,7 +17,7 @@ export const defaultCategories: DefaultCategory[] = [
   {
     name: "Alimentación",
     kind: "EXPENSE",
-    color: "#f59e0b",
+    color: "#e7a35c",
     icon: "tools-kitchen-2",
     children: [
       { name: "Supermercado", icon: "shopping-cart" },
@@ -29,7 +29,7 @@ export const defaultCategories: DefaultCategory[] = [
   {
     name: "Transporte",
     kind: "EXPENSE",
-    color: "#3b82f6",
+    color: "#c98bd9",
     icon: "car",
     children: [
       { name: "Gasolina", icon: "gas-station" },
@@ -41,7 +41,7 @@ export const defaultCategories: DefaultCategory[] = [
   {
     name: "Vivienda",
     kind: "EXPENSE",
-    color: "#8b5cf6",
+    color: "#7c8cf8",
     icon: "home",
     children: [
       { name: "Renta", icon: "key" },
@@ -53,7 +53,7 @@ export const defaultCategories: DefaultCategory[] = [
   {
     name: "Entretenimiento",
     kind: "EXPENSE",
-    color: "#ec4899",
+    color: "#d98b8b",
     icon: "movie",
     children: [
       { name: "Streaming", icon: "device-tv" },
@@ -64,7 +64,7 @@ export const defaultCategories: DefaultCategory[] = [
   {
     name: "Salud",
     kind: "EXPENSE",
-    color: "#10b981",
+    color: "#6cc08b",
     icon: "heartbeat",
     children: [
       { name: "Médico", icon: "stethoscope" },
@@ -75,7 +75,7 @@ export const defaultCategories: DefaultCategory[] = [
   {
     name: "Compras",
     kind: "EXPENSE",
-    color: "#f97316",
+    color: "#5fb7c9",
     icon: "shopping-bag",
     children: [
       { name: "Ropa", icon: "shirt" },
@@ -87,7 +87,7 @@ export const defaultCategories: DefaultCategory[] = [
   {
     name: "Educación",
     kind: "EXPENSE",
-    color: "#06b6d4",
+    color: "#b3a46a",
     icon: "school",
     children: [
       { name: "Colegiaturas", icon: "school" },
@@ -98,7 +98,7 @@ export const defaultCategories: DefaultCategory[] = [
   {
     name: "Servicios",
     kind: "EXPENSE",
-    color: "#64748b",
+    color: "#7f9cc0",
     icon: "receipt",
     children: [
       { name: "Teléfono", icon: "device-mobile" },
@@ -109,7 +109,7 @@ export const defaultCategories: DefaultCategory[] = [
   {
     name: "Salario",
     kind: "INCOME",
-    color: "#22c55e",
+    color: "#4fb286",
     icon: "briefcase",
     children: [
       { name: "Nómina", icon: "cash" },
@@ -119,7 +119,7 @@ export const defaultCategories: DefaultCategory[] = [
   {
     name: "Ingresos extra",
     kind: "INCOME",
-    color: "#84cc16",
+    color: "#a3be5c",
     icon: "trending-up",
     children: [
       { name: "Freelance", icon: "device-laptop" },
@@ -131,7 +131,7 @@ export const defaultCategories: DefaultCategory[] = [
   {
     name: "Otros",
     kind: "EXPENSE",
-    color: "#71717a",
+    color: "#8a9099",
     icon: "dots",
     children: [{ name: "Varios", icon: "category" }],
   },

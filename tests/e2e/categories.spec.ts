@@ -31,12 +31,11 @@ test.describe("categorías", () => {
   test("crear, renombrar y eliminar una subcategoría", async ({ page }) => {
     await page.goto("/categories/");
     await page.getByRole("link", { name: /^Alimentación/ }).click();
-    await page.getByRole("button", { name: "Nueva subcategoría" }).click();
+    await page.getByRole("button", { name: "Agregar subcategoría" }).click();
     let dialog = page.getByRole("dialog", { name: "Nueva subcategoría" });
     await dialog.getByLabel("Nombre", { exact: true }).fill("Antojos de oficina");
     await dialog.getByRole("button", { name: "Crear" }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole("row", { name: /Antojos de oficina/ })).toBeVisible();
 
     await page.getByRole("button", { name: "Opciones de Antojos de oficina" }).click();
     await page.getByRole("menuitem", { name: "Editar" }).click();
@@ -44,20 +43,18 @@ test.describe("categorías", () => {
     await dialog.getByLabel("Nombre", { exact: true }).fill("Antojos");
     await dialog.getByRole("button", { name: "Guardar" }).click();
     await expect(dialog).toBeHidden();
-    // En Next el menú sigue abierto tras editar: se cierra para seguir
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("button", { name: "Opciones de Antojos", exact: true })).toBeVisible();
 
-    await page.getByRole("button", { name: "Opciones de Antojos", exact: true }).click();
+    const options = page.getByRole("button", { name: "Opciones de Antojos", exact: true });
+    await options.click();
     await page.getByRole("menuitem", { name: "Eliminar" }).click();
     await page
       .getByRole("dialog", { name: '¿Eliminar la subcategoría "Antojos"?' })
       .getByRole("button", { name: "Eliminar" })
       .click();
-    await expect(page.getByRole("button", { name: "Opciones de Antojos", exact: true })).toBeHidden();
+    await expect(options).toBeHidden();
   });
 
-  test("editar y eliminar una categoría principal desde su menú", async ({ page }) => {
+  test("editar y eliminar una categoría principal", async ({ page }) => {
     await page.goto("/categories/");
     await page.getByRole("button", { name: "Nueva categoría" }).click();
     let dialog = page.getByRole("dialog", { name: "Nueva categoría" });
@@ -67,26 +64,23 @@ test.describe("categorías", () => {
     await page.getByRole("link", { name: /^Mascotas/ }).click();
     await expect(page.getByText("Mascotas aún no tiene subcategorías")).toBeVisible();
 
-    await page.getByRole("button", { name: "Opciones de categoría" }).click();
-    await page.getByRole("menuitem", { name: "Editar categoría" }).click();
+    await page.getByRole("button", { name: "Editar categoría" }).click();
     dialog = page.getByRole("dialog", { name: "Editar categoría" });
     await dialog.getByLabel("Nombre", { exact: true }).fill("Mascota");
+    await dialog.getByRole("button", { name: "Turquesa" }).click();
     await dialog.getByRole("button", { name: "Guardar" }).click();
     await expect(dialog).toBeHidden();
-    // En Next el menú sigue abierto tras editar: se cierra para seguir
-    await page.keyboard.press("Escape");
     await expect(page.getByText("Mascota aún no tiene subcategorías")).toBeVisible();
 
-    await page.getByRole("button", { name: "Opciones de categoría" }).click();
-    await page.getByRole("menuitem", { name: "Eliminar categoría" }).click();
+    await page.getByRole("button", { name: "Eliminar categoría" }).click();
     await page
       .getByRole("dialog", { name: '¿Eliminar la categoría "Mascota"?' })
-      .getByRole("button", { name: "Eliminar categoría" })
+      .getByRole("button", { name: "Eliminar" })
       .click();
     await expect(page.getByRole("link", { name: /^Mascota/ })).toBeHidden();
   });
 
-  test("un gasto del mes suma a su subcategoría y protege la categoría", async ({ page, user, request }) => {
+  test("con movimientos no se elimina: se oculta, y deja de salir al registrar", async ({ page, user, request }) => {
     const headers = {
       Authorization: `Bearer ${(await (await request.post("/api/token", { data: { email: user.email, password: user.password } })).json()).accessToken}`,
     };
@@ -111,10 +105,50 @@ test.describe("categorías", () => {
     expect(res.ok(), await res.text()).toBeTruthy();
 
     await page.goto("/categories/");
-    await page.getByRole("link", { name: /^Alimentación/ }).click();
-    await expect(page.getByRole("link", { name: /^Alimentación/ })).toContainText("$350.00");
-    await expect(page.getByRole("row", { name: /Total del mes/ })).toContainText("$350.00");
-    await page.getByRole("button", { name: "Opciones de categoría" }).click();
-    await expect(page.getByRole("menuitem", { name: "En uso (1)" })).toBeDisabled();
+    const link = page.getByRole("link", { name: /^Alimentación/ });
+    await expect(link).toContainText("$350.00");
+    await link.click();
+    await expect(page.getByRole("listitem").filter({ hasText: "Restaurantes" })).toContainText("$350.00");
+    await page.getByRole("button", { name: "Eliminar categoría" }).click();
+    await page
+      .getByRole("dialog", { name: '"Alimentación" tiene 1 movimiento' })
+      .getByRole("button", { name: "Ocultar" })
+      .click();
+    await expect(link).toBeHidden();
+    await expect(page.getByText("Oculta: no sale al registrar movimientos")).toBeVisible();
+
+    const pick = async () => {
+      await page.goto("/transactions/");
+      await page.getByRole("button", { name: "Nuevo movimiento" }).filter({ visible: true }).first().click();
+      const dialog = page.getByRole("dialog", { name: "Nuevo movimiento" });
+      await dialog.getByRole("combobox").filter({ hasText: "Sin categoría" }).click();
+      await page.getByPlaceholder("Buscar categoría…").fill("Café");
+    };
+    await pick();
+    await expect(page.getByText("Ninguna categoría coincide")).toBeVisible();
+
+    await page.goto("/categories/");
+    // Sigue contando en el gasto del mes
+    await expect(page.getByText(/Gasto de/)).toContainText("$350.00");
+    await page.getByRole("button", { name: /^1 oculta/ }).click();
+    await link.click();
+    await page.getByRole("button", { name: "Mostrar categoría" }).click();
+    await expect(page.getByRole("button", { name: "Ocultar categoría" })).toBeVisible();
+    await pick();
+    await expect(page.getByRole("option", { name: "Café" })).toBeVisible();
+  });
+});
+
+test.describe("categorías en el celular", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("la lista lleva al detalle, y de vuelta", async ({ page }) => {
+    await page.goto("/categories/");
+    await expect(page.getByRole("button", { name: "Editar categoría" })).toBeHidden();
+    await page.getByRole("link", { name: /^Transporte/ }).click();
+    await expect(page.getByRole("heading", { name: "Transporte" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Salud/ })).toBeHidden();
+    await page.getByRole("link", { name: "Volver a Categorías" }).click();
+    await expect(page.getByRole("link", { name: /^Salud/ })).toBeVisible();
   });
 });
