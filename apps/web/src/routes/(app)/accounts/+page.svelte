@@ -125,7 +125,7 @@
 
     {#if view.cards.length > 0}
       <section>
-        {@render heading("Tarjetas de crédito", -view.debt, view.debt > 0 ? "text-destructive" : "")}
+        {@render heading("Tarjetas de crédito", -view.debt, view.debt > 0 ? "text-destructive" : "", false)}
         <CreditCards
           cards={view.cards}
           canPay={!!options && accounts.data.some((a) => a.type !== "CREDIT")}
@@ -145,7 +145,7 @@
         {#each view.groups as group (group.type)}
           <section class="min-w-0">
             {@render heading(ACCOUNT_TYPE_LABEL[group.type], group.subtotal, "")}
-            <div class="divide-y">
+            <div class="divide-y border-b">
               {#each group.list as account (account.id)}
                 {@const converted = view.converted(account)}
                 <div
@@ -224,8 +224,11 @@
   {/if}
 {/if}
 
-{#snippet heading(title: string, total: number, color: string)}
-  <div class="flex items-baseline justify-between gap-3 pb-2 xl:pb-3">
+<!-- line: raya bajo el título, para que se distinga de la primera cuenta. Las
+     tarjetas no la llevan: en escritorio ya tienen la fila de encabezados y en
+     el celular son tarjetas con borde -->
+{#snippet heading(title: string, total: number, color: string, line = true)}
+  <div class="flex items-baseline justify-between gap-3 pb-2 xl:pb-3 {line ? 'border-b border-foreground/25' : ''}">
     <h2 class="text-[17px] font-semibold">{title}</h2>
     <Amount value={total} currency={view!.rates.base} class="text-[15px] font-semibold {color}" />
   </div>
