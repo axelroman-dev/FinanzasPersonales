@@ -11,13 +11,22 @@ async function send(path: string, init: RequestInit, title: string): Promise<boo
   return false;
 }
 
-/** Pausar o reactivar */
-export function setActive(sub: SubscriptionDTO, isActive: boolean): Promise<boolean> {
+function patch(sub: SubscriptionDTO, body: object, title: string): Promise<boolean> {
   return send(
     `/api/subscriptions/${sub.id}`,
-    { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ isActive }) },
-    isActive ? "No se pudo reactivar" : "No se pudo pausar"
+    { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
+    title
   );
+}
+
+/** Pausar o reactivar */
+export function setActive(sub: SubscriptionDTO, isActive: boolean): Promise<boolean> {
+  return patch(sub, { isActive }, isActive ? "No se pudo reactivar" : "No se pudo pausar");
+}
+
+/** Registrar el gasto de este mes, en la fecha de cobro que ya pasó */
+export function chargeThisMonth(sub: SubscriptionDTO): Promise<boolean> {
+  return patch(sub, { chargeThisMonth: true }, "No se pudo registrar el pago");
 }
 
 /** Pregunta y elimina; true si se eliminó */

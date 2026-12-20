@@ -3,6 +3,7 @@
   import { Loader2, Trash2 } from "@lucide/svelte";
   import type { SubscriptionDTO } from "@finanzas/api/lib/queries/subscriptions";
   import { apiFetch } from "@finanzas/client/api/client";
+  import { pastChargeThisMonth } from "@finanzas/shared/past-charge";
   import AccountSelect, { type AccountOption } from "#lib/components/shared/AccountSelect.svelte";
   import CategorySelect, { type CategoryOption } from "#lib/components/shared/CategorySelect.svelte";
   import Button from "#lib/components/ui/Button.svelte";
@@ -13,6 +14,7 @@
   import Switch from "#lib/components/ui/Switch.svelte";
   import { useRefreshData } from "#lib/queries.ts";
   import { removeSubscription } from "./actions.ts";
+  import { chargeDate } from "./subscriptions.ts";
 
   type Frequency = SubscriptionDTO["frequency"];
 
@@ -55,6 +57,13 @@
   let billingMonth = $state(sub?.billingMonth ?? new Date().getMonth() + 1);
   let categoryId = $state(sub?.categoryId ?? "");
   let isActive = $state(sub?.isActive ?? true);
+  // Si el cobro de este mes ya pasó y no está registrado, se puede registrar
+  const pastCharge = $derived(
+    isActive && sub?.monthStatus !== "PAID" && billingDay
+      ? pastChargeThisMonth({ frequency, billingDay, billingMonth })
+      : null
+  );
+  let alreadyPaid = $state(false);
   // Igual que en movimientos: con una sola cuenta se elige sola; con varias
   // hay que seleccionarla
   let accountId = $state(sub?.accountId ?? (accountList.length === 1 ? accountList[0].id : ""));
@@ -96,6 +105,7 @@
         categoryId: categoryId || null,
         isActive,
         accountId,
+        chargeThisMonth: alreadyPaid && pastCharge !== null,
       };
       const res = await apiFetch(mode === "create" ? "/api/subscriptions" : `/api/subscriptions/${sub!.id}`, {
         method: mode === "create" ? "POST" : "PATCH",
@@ -196,6 +206,16 @@
       Se registra sola como gasto {frequency === "YEARLY" ? "cada año" : "cada mes"} en esa fecha. Si el mes no tiene
       ese día, se cobra el último.
     </p>
+
+    {#if pastCharge}
+      <div class="flex min-h-14 items-center justify-between gap-3 rounded-lg border px-4 py-3">
+        <Label for="alreadyPaid" class="cursor-pointer text-[15px] font-normal">
+          Ya la pagué el {chargeDate(pastCharge.toISOString())}
+          <span class="mt-0.5 block text-[13px] text-subtle">Registra ese gasto con su fecha y ajusta el saldo de la cuenta</span>
+        </Label>
+        <Switch id="alreadyPaid" bind:checked={alreadyPaid} />
+      </div>
+    {/if}
 
     <div class="space-y-2">
       <Label>Cuenta donde se cobra</Label>

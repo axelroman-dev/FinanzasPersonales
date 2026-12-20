@@ -65,4 +65,25 @@ test.describe("suscripciones", () => {
     await expect(dialog).toBeHidden();
     await expect(page.getByText("No tienes suscripciones")).toBeVisible();
   });
+
+  test("registrar el pago de este mes si la fecha ya pasó", async ({ page }) => {
+    test.skip(new Date().getDate() === 1, "el día 1 no hay fechas pasadas en el mes");
+    await createAccount(page, { name: "Nómina", balance: 1000 });
+    await page.goto("/subscriptions/");
+    await page.getByRole("button", { name: "Agregar primera" }).click();
+    const dialog = page.getByRole("dialog", { name: "Nueva suscripción" });
+    await dialog.getByLabel("Nombre", { exact: true }).fill("Nube");
+    await dialog.getByLabel("Monto mensual", { exact: true }).fill("49");
+    await dialog.getByLabel("Día de cobro", { exact: true }).fill("1");
+    await dialog.getByRole("switch", { name: /^Ya la pagué el 1/ }).click();
+    await dialog.getByRole("button", { name: "Crear" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText(/^Pagada 1/).filter({ visible: true })).toBeVisible();
+
+    // Sin marcarlo queda pendiente, y se puede registrar después desde el menú
+    await createSubscription(page, { name: "Correo", amount: 30, day: 1 });
+    await page.getByRole("button", { name: "Opciones de Correo" }).click();
+    await page.getByRole("menuitem", { name: /^Ya la pagué el 1/ }).click();
+    await expect(page.getByText(/^Pagada 1/).filter({ visible: true })).toHaveCount(2);
+  });
 });

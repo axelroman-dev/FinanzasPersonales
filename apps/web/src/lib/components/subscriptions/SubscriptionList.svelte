@@ -2,6 +2,7 @@
   import { DropdownMenu } from "bits-ui";
   import { Check, Clock, Loader2, MoreHorizontal, Pause, Play, SquarePen, Trash2 } from "@lucide/svelte";
   import type { SubscriptionDTO } from "@finanzas/api/lib/queries/subscriptions";
+  import { pastChargeThisMonth } from "@finanzas/shared/past-charge";
   import { daysText } from "#lib/components/dashboard/dashboard.ts";
   import Button from "#lib/components/ui/Button.svelte";
   import DropdownMenuContent from "#lib/components/ui/DropdownMenuContent.svelte";
@@ -9,7 +10,7 @@
   import DropdownMenuSeparator from "#lib/components/ui/DropdownMenuSeparator.svelte";
   import { formatMoney } from "#lib/money.ts";
   import { useRefreshData } from "#lib/queries.ts";
-  import { removeSubscription, setActive } from "./actions.ts";
+  import { chargeThisMonth, removeSubscription, setActive } from "./actions.ts";
   import { chargeDate, daysUntil, FREQUENCY_LABEL, groupSubscriptions, scheduleLabel } from "./subscriptions.ts";
 
   /**
@@ -72,6 +73,7 @@
 </div>
 
 {#snippet row(sub: SubscriptionDTO)}
+  {@const missed = sub.monthStatus === "PENDING" && sub.accountRate !== null ? pastChargeThisMonth(sub) : null}
   {@const muted = sub.isActive ? "" : "text-muted-foreground"}
   <div
     role="group"
@@ -138,7 +140,12 @@
             </Button>
           {/snippet}
         </DropdownMenu.Trigger>
-        <DropdownMenuContent align="end" class="w-44">
+        <DropdownMenuContent align="end" class="w-56">
+          {#if missed}
+            <DropdownMenuItem onSelect={() => run(sub, () => chargeThisMonth(sub))}>
+              <Check class="h-4 w-4" />Ya la pagué el {chargeDate(missed.toISOString())}
+            </DropdownMenuItem>
+          {/if}
           <DropdownMenuItem onSelect={() => onEdit(sub)}><SquarePen class="h-4 w-4" />Editar</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => run(sub, () => setActive(sub, !sub.isActive))}>
             {#if sub.isActive}<Pause class="h-4 w-4" />Pausar{:else}<Play class="h-4 w-4" />Reactivar{/if}

@@ -110,6 +110,7 @@ Periodos, cuatro indicadores con tasa de ahorro, dona de máximo 6 segmentos («
 Resumen de cuatro montos (ver la decisión 2) y tabla en escritorio; en celular, grupos «Por cobrar», «Pagadas» y «Otras».
 
 - **API:** `paidAt`, la fecha del cobro de este mes.
+- «Ya la pagué el 12 dic» (petición de Axel): si la fecha de cobro de este mes ya pasó, al crear, al editar o desde el menú se puede registrar ese gasto con su fecha (`chargeThisMonth`).
 - «Inactiva» ahora se llama «Pausada». Se pausa desde el menú de la fila o desde el formulario.
 
 ### 8. Wishlist
