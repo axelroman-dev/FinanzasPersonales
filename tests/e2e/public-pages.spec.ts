@@ -47,7 +47,7 @@ test.describe("registro", () => {
     const email = `registro-${Date.now()}@${E2E_DOMAIN}`;
     await page.goto("/register/");
     await page.getByLabel("Nombre", { exact: true }).fill("Carla Nueva");
-    await page.getByLabel("Email", { exact: true }).fill(email);
+    await page.getByLabel("Correo", { exact: true }).fill(email);
     await page.getByLabel("Contraseña", { exact: true }).fill("clave-segura-1");
     await page.getByLabel("Confirmar contraseña").fill("clave-segura-2");
     await page.getByRole("button", { name: "Crear cuenta" }).click();
@@ -56,10 +56,10 @@ test.describe("registro", () => {
     await page.getByLabel("Confirmar contraseña").fill("clave-segura-1");
     await page.getByRole("button", { name: "Crear cuenta" }).click();
     // Sin correo configurado la cuenta se crea directo y pasa por la bienvenida
-    await expect(page.getByRole("heading", { name: "Te damos la bienvenida, Carla" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Hola, Carla. Elige tus monedas" })).toBeVisible();
     await expect(page).toHaveURL(/\/welcome\/?$/);
     await page.getByRole("button", { name: "Continuar" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Hola, Carla" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Hola, Carla", exact: true })).toBeVisible();
     // Se deja cerrado, como viene
     await setRegistration(request, false);
   });
@@ -95,16 +95,16 @@ test.describe("contraseñas", () => {
   test("con contraseña temporal hay que cambiarla antes de entrar", async ({ page, user }) => {
     await prisma.user.update({ where: { id: user.id }, data: { mustChangePassword: true } });
     await page.goto("/login/");
-    await page.getByLabel("Email", { exact: true }).fill(user.email);
+    await page.getByLabel("Correo", { exact: true }).fill(user.email);
     await page.getByLabel("Contraseña", { exact: true }).fill(user.password);
     await page.getByRole("button", { name: "Entrar" }).click();
-    await expect(page.getByRole("heading", { name: "Cambia tu contraseña" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Crea tu contraseña" })).toBeVisible();
     await expect(page).toHaveURL(/\/change-password\/?$/);
 
     await page.getByLabel("Contraseña actual").fill(user.password);
     await page.getByLabel("Nueva contraseña", { exact: true }).fill("definitiva-123");
     await page.getByLabel("Confirmar nueva contraseña").fill("definitiva-123");
-    await page.getByRole("button", { name: "Cambiar contraseña" }).click();
+    await page.getByRole("button", { name: "Guardar y continuar" }).click();
     await expect(page.getByRole("heading", { level: 1, name: /^Hola, / })).toBeVisible();
   });
 });

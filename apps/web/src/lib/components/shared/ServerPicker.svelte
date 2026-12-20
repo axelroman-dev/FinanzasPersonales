@@ -55,16 +55,18 @@
 
 {#if !editing && server.url}
   <!-- Discreto bajo el formulario: casi nunca se cambia -->
-  <p class="mt-6 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-    <Server class="h-3 w-3 shrink-0" />
-    <span class="truncate" title={server.url}>{new URL(server.url).host}</span>
-    <span aria-hidden="true">·</span>
-    <button type="button" onclick={startEditing} class="hover:text-foreground hover:underline">
+  <div class="mb-5 flex items-center gap-3 rounded-xl border px-3.5 py-3">
+    <Server class="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
+    <div class="min-w-0 flex-1">
+      <p class="text-xs text-subtle">Servidor</p>
+      <p class="truncate text-[15px]" title={server.url}>{new URL(server.url).host}</p>
+    </div>
+    <button type="button" onclick={startEditing} class="shrink-0 text-sm font-medium text-primary hover:underline">
       Cambiar servidor
     </button>
-  </p>
+  </div>
 {:else}
-  <form {onsubmit} class="mt-6 space-y-3 rounded-md border p-3">
+  <form {onsubmit} class="mb-5 space-y-3 rounded-xl border p-3.5">
     <div class="space-y-2">
       <Label for="server-url">Servidor</Label>
       <Input

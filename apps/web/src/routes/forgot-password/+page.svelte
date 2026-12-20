@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { MailCheck } from "@lucide/svelte";
+  import { ArrowLeft, Check } from "@lucide/svelte";
   import { apiFetch } from "@finanzas/client/api/client";
   import AuthShell from "#lib/components/shared/AuthShell.svelte";
   import Button from "#lib/components/ui/Button.svelte";
@@ -38,43 +38,41 @@
   }
 </script>
 
-<AuthShell subtitle="Recupera tu contraseña">
+{#snippet back()}
+  <a href="/login/" class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+    <ArrowLeft class="h-4 w-4" />Volver a iniciar sesión
+  </a>
+{/snippet}
+
+<AuthShell eyebrow="Recuperar acceso" title="Recupera tu contraseña" description={config.data?.canResetPassword && !sentTo ? "Te enviaremos un enlace para crear una nueva." : undefined}>
   {#if !config.data}
     <!-- Sin datos aún -->
   {:else if !config.data.canResetPassword}
-    <div class="space-y-4 text-center">
-      <p class="text-sm text-muted-foreground">
-        La recuperación por correo no está disponible. Pide a un administrador que te ayude a restablecer tu contraseña.
-      </p>
-      <a href="/login/" class="text-sm text-primary hover:underline">Volver a iniciar sesión</a>
-    </div>
+    <p class="text-[15px] text-muted-foreground">
+      La recuperación por correo no está disponible. Pide a un administrador que te ayude a restablecer tu contraseña.
+    </p>
+    {@render back()}
   {:else if sentTo}
     <!-- El mismo mensaje exista o no la cuenta: no se revela quién está registrado -->
-    <div class="space-y-4 text-center">
-      <MailCheck class="mx-auto h-10 w-10 text-primary" />
-      <p class="text-sm">
+    <div class="flex gap-2.5 rounded-lg border p-3.5 text-sm">
+      <Check class="mt-0.5 h-4 w-4 shrink-0 text-success" />
+      <p>
         Si <span class="font-medium">{sentTo}</span> tiene una cuenta, te enviamos un enlace para crear una contraseña
-        nueva. Vence en 1 hora.
+        nueva. Vence en 1 hora; si no llega, revisa spam.
       </p>
-      <p class="text-xs text-muted-foreground">¿No llega? Revisa tu carpeta de spam.</p>
-      <a href="/login/" class="text-sm text-primary hover:underline">Volver a iniciar sesión</a>
     </div>
+    {@render back()}
   {:else}
     <form {onsubmit} class="space-y-4">
-      <p class="text-sm text-muted-foreground">
-        Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.
-      </p>
       <div class="space-y-2">
-        <Label for="email">Email</Label>
-        <Input id="email" name="email" type="email" required autocomplete="email" placeholder="tu@email.com" />
+        <Label for="email">Correo</Label>
+        <Input id="email" name="email" type="email" required autocomplete="email" placeholder="tu@correo.com" />
       </div>
       {#if error}
-        <div class="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive">{error}</div>
+        <div class="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">{error}</div>
       {/if}
-      <Button type="submit" disabled={pending} class="w-full">{pending ? "Enviando..." : "Enviar enlace"}</Button>
-      <p class="text-center text-sm">
-        <a href="/login/" class="text-primary hover:underline">Volver a iniciar sesión</a>
-      </p>
+      <Button type="submit" size="lg" disabled={pending} class="w-full">{pending ? "Enviando..." : "Enviar enlace"}</Button>
     </form>
+    {@render back()}
   {/if}
 </AuthShell>

@@ -20,8 +20,8 @@ Actualizar esta tabla en cada PR.
 | 7 | Suscripciones | Hecho (#162) |
 | 8 | Wishlist | Hecho (#163) |
 | 9 | Mi perfil | Hecho (#164) |
-| 10 | Panel admin | En revisión |
-| 11 | Páginas sin sesión | Pendiente |
+| 10 | Panel admin | Hecho (#165) |
+| 11 | Páginas sin sesión | En revisión |
 | 12 | Cierre: estados, Android, íconos de la app y limpieza | Pendiente |
 
 ## Decisiones
@@ -136,6 +136,10 @@ Secciones en dos columnas; en celular, filas que abren cada ajuste. Se conservan
 
 ### 11. Páginas sin sesión
 Login, registro, código, recuperar, cambio obligatorio, invitación y bienvenida.
+
+- Un marco común (`AuthShell`): la marca arriba, el título al centro y, en la web, «Autoalojado · servidor» abajo. En la app nativa, el servidor va en una tarjeta arriba del login.
+- El código se ve en 6 casillas, pero es un solo campo: pegar y autocompletar siguen funcionando.
+- No incluido: el medidor de seguridad de la contraseña y las monedas como chips en la bienvenida (usa el mismo formulario de Mi perfil). La regla sigue en 8 caracteres o más.
 
 ### 12. Cierre
 - Estados compartidos: sin conexión, tipo de cambio de otro día, esqueletos.

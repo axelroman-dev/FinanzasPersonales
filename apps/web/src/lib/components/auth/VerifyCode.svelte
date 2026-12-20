@@ -1,22 +1,16 @@
 <script lang="ts">
-  import { MailCheck } from "@lucide/svelte";
   import { apiFetch } from "@finanzas/client/api/client";
   import Button from "#lib/components/ui/Button.svelte";
-  import Input from "#lib/components/ui/Input.svelte";
-  import Label from "#lib/components/ui/Label.svelte";
 
   /** Paso 2 del registro: escribir el código que llegó al correo */
-  let {
-    email,
-    onBack,
-    onVerified,
-  }: { email: string; onBack: () => void; onVerified: () => Promise<void> } = $props();
+  let { email, onVerified }: { email: string; onVerified: () => Promise<void> } = $props();
 
   /** Segundos que hay que esperar para pedir otro código (igual que el servidor) */
   const RESEND_COOLDOWN_S = 60;
 
   let code = $state("");
   let pending = $state(false);
+  let focused = $state(false);
   let error = $state<string | null>(null);
   let notice = $state<string | null>(null);
   let cooldown = $state(RESEND_COOLDOWN_S);
@@ -76,6 +70,8 @@
     // Al completar los 6 dígitos se envía solo
     if (digits.length === 6 && !pending) verify(digits);
   }
+
+  const timer = $derived(`${Math.floor(cooldown / 60)}:${String(cooldown % 60).padStart(2, "0")}`);
 </script>
 
 <form
@@ -85,47 +81,53 @@
   }}
   class="space-y-4"
 >
-  <div class="space-y-2 text-center">
-    <MailCheck class="mx-auto h-10 w-10 text-primary" />
-    <p class="text-sm">
-      Te enviamos un código de 6 dígitos a <span class="font-medium">{email}</span>. Vence en 15 minutos.
-    </p>
-    <p class="text-xs text-muted-foreground">¿No llega? Revisa tu carpeta de spam.</p>
-  </div>
-
-  <div class="space-y-2">
-    <Label for="code">Código</Label>
-    <Input
+  <!-- Un solo campo (pegar y autocompletar funcionan); las casillas son solo lo que se ve -->
+  <div class="relative">
+    <input
       id="code"
+      aria-label="Código"
       value={code}
       {oninput}
+      onfocus={() => (focused = true)}
+      onblur={() => (focused = false)}
       inputmode="numeric"
       autocomplete="one-time-code"
       maxlength={6}
-      placeholder="000000"
       autofocus
-      class="h-12 text-center font-mono text-2xl tracking-[0.5em]"
+      class="peer absolute inset-0 z-10 h-full w-full cursor-text opacity-0"
     />
+    <div class="grid grid-cols-6 gap-2" aria-hidden="true">
+      {#each Array.from({ length: 6 }, (_, i) => i) as i (i)}
+        {@const active = focused && (i === code.length || (code.length === 6 && i === 5))}
+        <div
+          class="flex aspect-square max-h-14 items-center justify-center rounded-lg border bg-card text-2xl font-semibold tabular-nums {active
+            ? 'border-primary ring-1 ring-primary'
+            : 'border-input'}"
+        >
+          {#if code[i]}{code[i]}{:else if active}<span class="h-6 w-px animate-pulse bg-foreground"></span>{/if}
+        </div>
+      {/each}
+    </div>
   </div>
 
   {#if error}
-    <div class="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive">{error}</div>
+    <div class="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">{error}</div>
   {/if}
-  {#if notice}<p class="text-center text-sm text-primary">{notice}</p>{/if}
+  {#if notice}<p class="text-sm text-success">{notice}</p>{/if}
 
-  <Button type="submit" disabled={pending || code.length !== 6} class="w-full">
-    {pending ? "Verificando..." : "Confirmar y crear cuenta"}
+  <Button type="submit" size="lg" disabled={pending || code.length !== 6} class="w-full">
+    {pending ? "Verificando..." : "Verificar y crear cuenta"}
   </Button>
 
-  <div class="flex items-center justify-between text-sm">
-    <button type="button" onclick={onBack} class="text-muted-foreground hover:text-foreground">Cambiar datos</button>
+  <p class="text-sm text-muted-foreground">
+    ¿No llegó? Revisa spam o
     <button
       type="button"
       onclick={resend}
       disabled={cooldown > 0}
-      class="text-primary hover:underline disabled:text-muted-foreground disabled:no-underline"
+      class="font-medium text-primary hover:underline disabled:font-normal disabled:text-subtle disabled:no-underline"
     >
-      {cooldown > 0 ? `Reenviar código (${cooldown}s)` : "Reenviar código"}
+      {cooldown > 0 ? `reenvía en ${timer}` : "reenvía el código"}
     </button>
-  </div>
+  </p>
 </form>

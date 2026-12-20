@@ -34,10 +34,10 @@ export async function createUser(): Promise<TestUser> {
 /** Entra con el formulario de login y espera el dashboard */
 export async function login(page: Page, user: TestUser) {
   await page.goto("/login");
-  await page.getByLabel("Email", { exact: true }).fill(user.email);
+  await page.getByLabel("Correo", { exact: true }).fill(user.email);
   await page.getByLabel("Contraseña", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: `Hola, ${user.name.split(" ")[0]}` })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: `Hola, ${user.name.split(" ")[0]}`, exact: true })).toBeVisible();
 }
 
 /** Navega con la barra lateral, como el usuario */
