@@ -47,6 +47,7 @@
 </script>
 
 <form {onsubmit} class="space-y-4">
+  <div class="grid gap-4 xl:grid-cols-2">
   <div class="space-y-2">
     <Label for="name">Nombre</Label>
     <Input
@@ -72,6 +73,7 @@
         : "El email no se puede modificar"}
     </p>
   </div>
+  </div>
 
   {#if error}
     <div class="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive">{error}</div>
@@ -83,7 +85,7 @@
   {/if}
 
   {#if !isSystem}
-    <Button type="submit" disabled={pending} class="w-full">
+    <Button type="submit" disabled={pending} class="max-sm:w-full">
       {#if pending}<Loader2 class="h-4 w-4 animate-spin" />{/if}
       Guardar cambios
     </Button>

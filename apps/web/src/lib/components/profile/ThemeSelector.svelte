@@ -11,11 +11,11 @@
 
 <fieldset>
   <legend class="sr-only">Tema</legend>
-  <div class="grid max-w-sm grid-cols-3 gap-1 rounded-md bg-secondary p-1">
+  <div class="grid max-w-sm grid-cols-3 gap-1 rounded-lg bg-secondary p-1">
     {#each OPTIONS as option (option.value)}
       <label
         class={cn(
-          "flex h-9 cursor-pointer items-center justify-center rounded-sm text-sm font-medium text-muted-foreground transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+          "flex h-10 cursor-pointer items-center justify-center rounded-sm text-sm font-medium text-muted-foreground transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
           theme.value === option.value && "bg-background text-foreground"
         )}
       >

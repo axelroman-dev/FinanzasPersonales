@@ -9,7 +9,7 @@
   const refreshData = useRefreshData();
 </script>
 
-<div class="divide-y">
+<div class="divide-y rounded-xl border">
   <DangerAction
     title="Limpiar mis datos"
     description="Borra tus cuentas, movimientos, suscripciones y wishlist, y deja las categorías predeterminadas. Tu usuario se conserva."

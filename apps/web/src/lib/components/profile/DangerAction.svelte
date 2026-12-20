@@ -64,16 +64,16 @@
   }
 </script>
 
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 first:pt-0 last:pb-0">
+<div class="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
   <div>
-    <p class="font-medium">{title}</p>
-    <p class="text-sm text-muted-foreground">{description}</p>
+    <p class="text-[15px] font-medium">{title}</p>
+    <p class="text-[13px] text-subtle">{description}</p>
     {#if success}<p class="text-sm text-success mt-1">Listo.</p>{/if}
   </div>
   <Dialog.Root {open} {onOpenChange}>
     <Dialog.Trigger>
       {#snippet child({ props })}
-        <Button {...props} variant="destructive" class="shrink-0">
+        <Button {...props} variant="outline" class="shrink-0 border-destructive/50 text-destructive hover:text-destructive">
           <Icon class="h-4 w-4" />
           {buttonLabel}
         </Button>
