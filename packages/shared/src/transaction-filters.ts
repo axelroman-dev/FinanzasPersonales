@@ -14,6 +14,8 @@ export type TransactionFilters = {
   categoryId?: string;
   /** "true" / "false" */
   msi?: string;
+  /** Palabras de la descripción */
+  q?: string;
 };
 
 /**
@@ -29,6 +31,7 @@ export function parseTransactionFilters(params: Pick<URLSearchParams, "get">): T
     accountId: firstParam(get("accountId")),
     categoryId: firstParam(get("categoryId")),
     msi: firstParam(get("msi")),
+    q: get("q")?.trim() || undefined,
   };
 }
 

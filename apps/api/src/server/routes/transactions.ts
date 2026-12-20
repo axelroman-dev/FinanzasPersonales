@@ -2,8 +2,9 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { Account, AccountType } from "@prisma/client";
 import { prisma } from "@finanzas/api/lib/db";
-import { listTransactions } from "@finanzas/api/lib/queries/transactions";
-import { parseTransactionFilters } from "@finanzas/shared/transaction-filters";
+import { listTransactions, pageTransactions } from "@finanzas/api/lib/queries/transactions";
+import { parseTransactionFilters, type TransactionFilters } from "@finanzas/shared/transaction-filters";
+import { dateParam } from "@finanzas/shared/search-params";
 import { getTransactionFormOptions } from "@finanzas/api/lib/transaction-form-options";
 import { chargeDueSubscriptions } from "@finanzas/api/lib/subscription-charges";
 import { createMsiPurchase } from "@finanzas/api/lib/msi";
@@ -109,23 +110,35 @@ function accountCurrencyRequired(currency: string) {
   return { error: `El monto debe ir en ${currency}, la moneda de la cuenta` };
 }
 
+/** Los filtros de la URL; null si uno viene mal formado, en vez de ignorarlo en silencio */
+function readFilters(params: URLSearchParams): TransactionFilters | null {
+  const filters = parseTransactionFilters(params);
+  const malformed =
+    (params.get("from") && !filters.from) ||
+    (params.get("to") && !filters.to) ||
+    (params.get("type") && !filters.type);
+  return malformed ? null : filters;
+}
+
 export const transactions = new Hono<AppEnv>()
   .use(requireUser)
 
   .get("/", async (c) => {
-    const searchParams = new URL(c.req.url).searchParams;
-    const filters = parseTransactionFilters(searchParams);
-    // Filtro presente pero mal formado: 400 en vez de ignorarlo en silencio
-    if (
-      (searchParams.get("from") && !filters.from) ||
-      (searchParams.get("to") && !filters.to) ||
-      (searchParams.get("type") && !filters.type)
-    ) {
-      return c.json({ error: "Filtros inválidos" }, 400);
-    }
+    const filters = readFilters(new URL(c.req.url).searchParams);
+    if (!filters) return c.json({ error: "Filtros inválidos" }, 400);
     // Registra antes los cobros de suscripciones que ya tocan (como hacía la página)
     await chargeDueSubscriptions(c.var.user.id);
     return c.json(await listTransactions(c.var.user.id, filters));
+  })
+
+  /** La lista por páginas de días completos, con los totales del filtro */
+  .get("/page", async (c) => {
+    const params = new URL(c.req.url).searchParams;
+    const filters = readFilters(params);
+    const before = dateParam(params.get("before") ?? undefined);
+    if (!filters || (params.get("before") && !before)) return c.json({ error: "Filtros inválidos" }, 400);
+    if (!before) await chargeDueSubscriptions(c.var.user.id);
+    return c.json(await pageTransactions(c.var.user, filters, before));
   })
 
   /** Lo que necesita el formulario de movimientos (cuentas, categorías, tasas…) */

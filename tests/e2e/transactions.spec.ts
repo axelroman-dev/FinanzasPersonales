@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { prisma } from "@finanzas/api/lib/db";
 import { accountCard, createAccount, expect, test } from "./fixtures";
 
 test.use({ signedIn: true });
@@ -21,8 +22,11 @@ function transactionRow(page: Page, description: string) {
 }
 
 test.describe("movimientos", () => {
-  test("sin movimientos lo dice", async ({ page }) => {
+  test("sin cuentas manda a crear una; sin movimientos lo dice", async ({ page, user }) => {
     await page.goto("/transactions/");
+    await expect(page.getByRole("link", { name: "Ir a Cuentas" })).toBeVisible();
+    await prisma.account.create({ data: { userId: user.id, name: "Nómina", type: "DEBIT" } });
+    await page.reload();
     await expect(page.getByText("No hay movimientos")).toBeVisible();
   });
 
@@ -35,7 +39,7 @@ test.describe("movimientos", () => {
     // Con una sola cuenta ya viene elegida
     await expect(dialog.getByRole("combobox").filter({ hasText: "Nómina" })).toBeVisible();
     await choose(page, dialog.getByRole("combobox").filter({ hasText: "Sin categoría" }), /Supermercado/);
-    await dialog.getByRole("button", { name: "Crear" }).click();
+    await dialog.getByRole("button", { name: /^Guardar (gasto|ingreso|transferencia)$/ }).click();
     await expect(dialog).toBeHidden();
 
     await expect(transactionRow(page, "Despensa semanal")).toBeVisible();
@@ -49,10 +53,10 @@ test.describe("movimientos", () => {
     await createAccount(page, { name: "Nómina", balance: 1000 });
 
     const dialog = await openNewTransaction(page);
-    await choose(page, dialog.getByRole("combobox").filter({ hasText: "Gasto" }), "Ingreso");
+    await dialog.getByRole("radio", { name: "Ingreso" }).click();
     await dialog.getByLabel("Monto", { exact: true }).fill("5000");
     await dialog.getByLabel("Descripción", { exact: true }).fill("Quincena");
-    await dialog.getByRole("button", { name: "Crear" }).click();
+    await dialog.getByRole("button", { name: /^Guardar (gasto|ingreso|transferencia)$/ }).click();
     await expect(dialog).toBeHidden();
     await expect(transactionRow(page, "Quincena")).toBeVisible();
 
@@ -65,12 +69,12 @@ test.describe("movimientos", () => {
     await createAccount(page, { name: "Ahorro", balance: 0 });
 
     const dialog = await openNewTransaction(page);
-    await choose(page, dialog.getByRole("combobox").filter({ hasText: "Gasto" }), "Transferencia");
+    await dialog.getByRole("radio", { name: "Transferencia" }).click();
     await dialog.getByLabel("Monto", { exact: true }).fill("400");
     await dialog.getByLabel("Descripción", { exact: true }).fill("Apartar");
     await choose(page, dialog.getByRole("combobox").filter({ hasText: "Selecciona cuenta" }).first(), /Nómina/);
     await choose(page, dialog.getByRole("combobox").filter({ hasText: "Selecciona cuenta destino" }), /Ahorro/);
-    await dialog.getByRole("button", { name: "Crear" }).click();
+    await dialog.getByRole("button", { name: /^Guardar (gasto|ingreso|transferencia)$/ }).click();
     await expect(dialog).toBeHidden();
 
     await page.goto("/accounts/");
@@ -83,7 +87,7 @@ test.describe("movimientos", () => {
     let dialog = await openNewTransaction(page);
     await dialog.getByLabel("Monto", { exact: true }).fill("100");
     await dialog.getByLabel("Descripción", { exact: true }).fill("Café");
-    await dialog.getByRole("button", { name: "Crear" }).click();
+    await dialog.getByRole("button", { name: /^Guardar (gasto|ingreso|transferencia)$/ }).click();
     await expect(dialog).toBeHidden();
 
     await page.getByRole("button", { name: "Editar Café" }).filter({ visible: true }).click();
@@ -100,5 +104,88 @@ test.describe("movimientos", () => {
 
     await page.goto("/accounts/");
     await expect(accountCard(page, "Nómina")).toContainText("$1,000.00");
+  });
+
+  test("buscar, cambiar de periodo y cargar más", async ({ page, user }) => {
+    const account = await prisma.account.create({ data: { userId: user.id, name: "Nómina", type: "DEBIT", balance: 0 } });
+    const now = new Date();
+    const day = (months: number, d: number) => new Date(now.getFullYear(), now.getMonth() + months, d, 12);
+    const row = { userId: user.id, accountId: account.id, type: "EXPENSE" as const, amount: 10 };
+    await prisma.transaction.createMany({
+      data: [
+        { ...row, description: "Café del mes", date: day(0, 1) },
+        { ...row, description: "Café pasado", date: day(-1, 5) },
+        ...Array.from({ length: 60 }, (_, i) => ({ ...row, description: `Viejo ${i}`, date: day(-3, 5) })),
+        { ...row, description: "El primero", date: day(-4, 5) },
+      ],
+    });
+
+    // De entrada, el mes en curso; abajo, el anterior
+    await page.goto("/transactions/");
+    await expect(transactionRow(page, "Café del mes")).toBeVisible();
+    await expect(transactionRow(page, "Café pasado")).toHaveCount(0);
+    await page.getByRole("button", { name: /^Ver / }).click();
+    await expect(transactionRow(page, "Café pasado")).toBeVisible();
+
+    await page.getByRole("button", { name: /^Periodo/ }).click();
+    await page.getByRole("button", { name: "Todo", exact: true }).click();
+    await expect(page.getByText("63 movimientos")).toBeVisible();
+    await expect(transactionRow(page, "El primero")).toHaveCount(0);
+    await page.getByRole("button", { name: "Cargar días anteriores" }).click();
+    await expect(transactionRow(page, "El primero")).toBeVisible();
+
+    // Sin acentos también encuentra, y los totales son los de la búsqueda
+    await page.getByRole("textbox", { name: "Buscar por descripción" }).fill("cafe");
+    await expect(page.getByText("2 movimientos")).toBeVisible();
+    await expect(page).toHaveURL(/q=cafe/);
+    await page.getByRole("button", { name: "Limpiar filtros" }).click();
+    await expect(page.getByText("63 movimientos")).toBeVisible();
+  });
+
+  test("una compra a MSI cuenta una vez y se elimina completa", async ({ page, user }) => {
+    await prisma.account.create({ data: { userId: user.id, name: "Visa", type: "CREDIT", balance: 0, creditLimit: 9000 } });
+    const dialog = await openNewTransaction(page);
+    await dialog.getByLabel("Monto", { exact: true }).fill("600");
+    await dialog.getByLabel("Descripción", { exact: true }).fill("Audífonos");
+    await dialog.getByRole("switch", { name: "Compra a meses sin intereses" }).click();
+    await dialog.getByRole("button", { name: "6 meses" }).click();
+    await expect(dialog.getByText("$100.00 al mes")).toBeVisible();
+    await dialog.getByRole("button", { name: "Guardar gasto" }).click();
+    await expect(dialog).toBeHidden();
+
+    await expect(page.getByText("6 MSI · $100.00/mes")).toBeVisible();
+    await expect(page.getByText("Gastos −$600.00")).toBeVisible();
+    await page.getByRole("button", { name: "Eliminar Audífonos (MSI 6x)", exact: true }).click();
+    await page.getByRole("button", { name: "Eliminar", exact: true }).last().click();
+    await expect(page.getByText("No hay movimientos")).toBeVisible();
+  });
+});
+
+test.describe("movimientos en el celular", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("el formulario es una hoja con el botón de guardar a la vista", async ({ page }) => {
+    await createAccount(page, { name: "Nómina", balance: 1000 });
+    const dialog = await openNewTransaction(page);
+    await expect(dialog.getByLabel("Monto", { exact: true })).toBeFocused();
+    await expect(dialog.getByRole("button", { name: "Guardar gasto" })).toBeInViewport({ ratio: 1 });
+    // Con el teclado abierto queda menos pantalla
+    await page.setViewportSize({ width: 390, height: 480 });
+    await expect(dialog.getByRole("button", { name: "Guardar gasto" })).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await dialog.getByLabel("Monto", { exact: true }).fill("80");
+    await dialog.getByLabel("Descripción", { exact: true }).fill("Tacos");
+    await dialog.getByRole("button", { name: "Guardar gasto" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(transactionRow(page, "Tacos")).toBeVisible();
+  });
+
+  test("el buscador queda listo para escribir al abrirlo", async ({ page }) => {
+    await createAccount(page, { name: "Nómina", balance: 1000 });
+    await page.goto("/transactions/");
+    await page.getByRole("button", { name: "Buscar", exact: true }).click();
+    await page.keyboard.type("nada");
+    await expect(page.getByRole("textbox", { name: "Buscar por descripción" })).toHaveValue("nada");
+    await expect(page.getByText("Ningún movimiento coincide")).toBeVisible();
   });
 });

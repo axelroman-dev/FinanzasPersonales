@@ -10,12 +10,13 @@
   import CategoryIcon from "#lib/components/shared/CategoryIcon.svelte";
   import CategorySelect from "#lib/components/shared/CategorySelect.svelte";
   import Button from "#lib/components/ui/Button.svelte";
-  import Checkbox from "#lib/components/ui/Checkbox.svelte";
   import DateTimePicker from "#lib/components/ui/DateTimePicker.svelte";
   import DialogContent from "#lib/components/ui/DialogContent.svelte";
   import Input from "#lib/components/ui/Input.svelte";
   import Label from "#lib/components/ui/Label.svelte";
+  import Segmented from "#lib/components/ui/Segmented.svelte";
   import Select from "#lib/components/ui/Select.svelte";
+  import Switch from "#lib/components/ui/Switch.svelte";
   import { alert, confirm } from "#lib/confirm.svelte.ts";
   import { useRefreshData } from "#lib/queries.ts";
   import AttachmentsField from "./AttachmentsField.svelte";
@@ -143,9 +144,9 @@
   const typeOptions = $derived([
     { value: "EXPENSE", label: "Gasto" },
     { value: "INCOME", label: "Ingreso" },
-    { value: "TRANSFER", label: "Transferencia" },
+    { value: "TRANSFER", label: "Transferencia", short: "Transf." },
     // Sin tarjetas no hay nada que pagar
-    ...(cardAccounts.length > 0 && payFromAccounts.length > 0 ? [{ value: "CARD_PAYMENT", label: "Pago de tarjeta" }] : []),
+    ...(cardAccounts.length > 0 && payFromAccounts.length > 0 ? [{ value: "CARD_PAYMENT", label: "Pago de tarjeta", short: "Pago TDC" }] : []),
   ]);
 
   // Las categorías dependen del tipo: al cambiarlo, la elegida ya no aplica
@@ -259,9 +260,36 @@
   }
 
   const card = $derived(cardAccounts.find((a) => a.id === transferAccountId));
+
+  const SAVE_LABEL: Record<FormType, string> = {
+    EXPENSE: "Guardar gasto",
+    INCOME: "Guardar ingreso",
+    TRANSFER: "Guardar transferencia",
+    CARD_PAYMENT: "Guardar pago",
+  };
+
+  /** "$", "€"…; las que no tienen símbolo corto usan su código */
+  const symbol = $derived(
+    new Intl.NumberFormat("es-MX", {
+      style: "currency",
+      currency: amountCurrency ?? "MXN",
+      currencyDisplay: "narrowSymbol",
+    })
+      .formatToParts(0)
+      .find((p) => p.type === "currency")?.value ?? "$"
+  );
 </script>
 
-<DialogContent class="max-w-lg">
+<DialogContent
+  sheet
+  class="sm:max-w-[560px]"
+  onOpenAutoFocus={(e) => {
+    // Al crear se empieza por el monto, no por el tipo
+    if (mode !== "create") return;
+    e.preventDefault();
+    document.getElementById("amount")?.focus();
+  }}
+>
   <div class="flex flex-col space-y-1.5 text-center sm:text-left">
     <Dialog.Title class="text-lg font-semibold leading-none tracking-tight">
       {mode === "create" ? "Nuevo movimiento" : "Editar movimiento"}
@@ -270,36 +298,42 @@
   </div>
 
   <form {onsubmit} class="space-y-4">
-    <div class="space-y-2">
-      <Label>Tipo</Label>
-      <Select
-        value={type}
-        onValueChange={onTypeChange}
-        options={typeOptions}
-        disabled={lockedCardPayment}
-        aria-label="Tipo"
-      />
-    </div>
+    <Segmented
+      value={type}
+      onChange={onTypeChange}
+      options={typeOptions}
+      disabled={lockedCardPayment}
+      aria-label="Tipo"
+      class="[&>*]:flex-1 [&>*]:px-1"
+    />
 
-    <div class="grid gap-3 sm:grid-cols-2">
-      <div class="space-y-2">
-        <Label for="amount">Monto</Label>
-        <div class="flex gap-2">
-          <Input id="amount" type="number" step="0.01" min="0.01" bind:value={amount} required />
-          {#if canForeign && currencyOptions.length > 1}
-            <Select
-              value={amountCurrency ?? ""}
-              onValueChange={(c) => (currencyChoice = c)}
-              options={currencyOptions}
-              class="w-24 shrink-0"
-              aria-label="Moneda del monto"
-            />
-          {/if}
+    <div class="space-y-2">
+      <Label for="amount">Monto</Label>
+      <div class="flex gap-2">
+        <div class="relative min-w-0 flex-1">
+          <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-xl text-subtle">{symbol}</span>
+          <Input
+            id="amount"
+            type="number"
+            step="0.01"
+            min="0.01"
+            placeholder="0.00"
+            bind:value={amount}
+            required
+            class="h-16 pr-4 text-[1.75rem] font-semibold tracking-[-0.02em] tabular-nums {symbol.length > 1
+              ? 'pl-[4.5rem]'
+              : 'pl-10'}"
+          />
         </div>
-      </div>
-      <div class="space-y-2">
-        <Label for="date">Fecha y hora</Label>
-        <DateTimePicker id="date" value={date} onChange={(v) => (date = v)} />
+        {#if canForeign && currencyOptions.length > 1}
+          <Select
+            value={amountCurrency ?? ""}
+            onValueChange={(c) => (currencyChoice = c)}
+            options={currencyOptions}
+            class="h-16 w-24 shrink-0"
+            aria-label="Moneda del monto"
+          />
+        {/if}
       </div>
     </div>
 
@@ -363,14 +397,20 @@
       />
     </div>
 
-    <div class="space-y-2">
-      <Label>{type === "CARD_PAYMENT" ? "Pagar desde" : type === "TRANSFER" ? "Cuenta origen" : "Cuenta"}</Label>
-      <AccountSelect
-        accounts={type === "CARD_PAYMENT" ? payFromAccounts : accounts}
-        value={accountId}
-        onChange={onAccountChange}
-        disabled={lockedCardPayment}
-      />
+    <div class="grid gap-4 sm:grid-cols-2 sm:gap-3">
+      <div class="min-w-0 space-y-2">
+        <Label>{type === "CARD_PAYMENT" ? "Pagar desde" : type === "TRANSFER" ? "Cuenta origen" : "Cuenta"}</Label>
+        <AccountSelect
+          accounts={type === "CARD_PAYMENT" ? payFromAccounts : accounts}
+          value={accountId}
+          onChange={onAccountChange}
+          disabled={lockedCardPayment}
+        />
+      </div>
+      <div class="min-w-0 space-y-2">
+        <Label for="date">Fecha y hora</Label>
+        <DateTimePicker id="date" value={date} onChange={(v) => (date = v)} />
+      </div>
     </div>
 
     {#if type === "TRANSFER"}
@@ -413,19 +453,37 @@
     {/if}
 
     {#if mode === "create" && canMsi}
-      <div class="rounded-md border border-dashed p-3 space-y-3">
-        <div class="flex items-center space-x-2">
-          <Checkbox id="isMsi" bind:checked={isMsi} />
-          <Label for="isMsi" class="text-sm cursor-pointer">Compra a Meses Sin Intereses (MSI)</Label>
+      <div class="space-y-3 rounded-lg border p-4">
+        <div class="flex items-center justify-between gap-3">
+          <Label for="isMsi" class="cursor-pointer text-[15px] font-normal">Compra a meses sin intereses</Label>
+          <Switch id="isMsi" bind:checked={isMsi} />
         </div>
         {#if isMsi}
-          <div class="space-y-2">
-            <Label for="msiInstallments">Número de mensualidades</Label>
-            <Input id="msiInstallments" type="number" min={2} max={48} bind:value={msiInstallments} />
+          <div class="flex flex-wrap items-center gap-2">
+            {#each [3, 6, 12] as months (months)}
+              <button
+                type="button"
+                aria-pressed={Number(msiInstallments) === months}
+                onclick={() => (msiInstallments = months)}
+                class="h-9 rounded-full border px-3.5 text-[13px] text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:font-semibold aria-pressed:text-primary"
+              >
+                {months} meses
+              </button>
+            {/each}
+            <Input
+              id="msiInstallments"
+              type="number"
+              min={2}
+              max={48}
+              bind:value={msiInstallments}
+              required
+              aria-label="Número de mensualidades"
+              class="h-9 w-16 text-center"
+            />
             {#if amount && msiInstallments && Number(msiInstallments) > 0}
-              <p class="text-xs text-muted-foreground">
-                Se crearán {msiInstallments} mensualidades de ${(Number(amount) / Number(msiInstallments)).toFixed(2)}
-              </p>
+              <span class="ml-auto text-[13px] tabular-nums text-subtle">
+                {formatCurrency(Number(amount) / Number(msiInstallments), sourceCurrency)} al mes
+              </span>
             {/if}
           </div>
         {/if}
@@ -476,7 +534,7 @@
 
     <div
       data-dialog-actions=""
-      class="sticky bottom-0 z-10 -mx-6 flex flex-col-reverse gap-3 border-t bg-background px-6 py-4 sm:flex-row sm:items-center justify-between [&>*:empty]:hidden [&>*]:w-full sm:[&>*]:w-auto"
+      class="sticky bottom-0 z-10 -mx-6 flex flex-col-reverse gap-3 border-t bg-background px-6 py-4 max-sm:pb-[calc(1rem_+_var(--safe-bottom))] sm:flex-row sm:items-center justify-between [&>*:empty]:hidden [&>*]:w-full sm:[&>*]:w-auto"
     >
       {#if mode === "edit"}
         <Button variant="ghost" size="sm" onclick={onDelete} disabled={pending} class="text-destructive hover:text-destructive">
@@ -484,11 +542,11 @@
           Eliminar
         </Button>
       {/if}
-      <div class="flex flex-col-reverse gap-3 sm:ml-auto sm:flex-row [&>*]:w-full sm:[&>*]:w-auto">
+      <div class="flex gap-3 sm:ml-auto">
         <Button variant="outline" onclick={onClose}>Cancelar</Button>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} class="flex-1 sm:flex-none">
           {#if pending}<Loader2 class="h-4 w-4 animate-spin" />{/if}
-          {mode === "create" ? "Crear" : "Guardar"}
+          {mode === "create" ? SAVE_LABEL[type] : "Guardar"}
         </Button>
       </div>
     </div>

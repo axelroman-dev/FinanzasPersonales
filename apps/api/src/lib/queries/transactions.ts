@@ -1,13 +1,20 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@finanzas/api/lib/db";
-import { INTERNAL_CATEGORIES } from "@finanzas/api/lib/internal-categories";
+import type { SessionUser } from "@finanzas/api/lib/auth";
+import { getUserConverter } from "@finanzas/api/lib/exchange-rates";
+import { excludeInstallments } from "@finanzas/api/lib/msi-installments";
+import { INTERNAL_CATEGORIES, excludeInternal } from "@finanzas/api/lib/internal-categories";
 import type { TransactionFilters } from "@finanzas/shared/transaction-filters";
 import { isCardPayment } from "@finanzas/shared/account-types";
+import { ratesInfo } from "@finanzas/shared/converter";
+import { matchesWords } from "@finanzas/shared/text-search";
 
 export type { TransactionFilters };
 
-/** Tope de movimientos por consulta */
+/** Tope de movimientos de la lista sin páginas */
 const LIST_LIMIT = 500;
+/** Movimientos por página, más los que falten para no partir un día */
+const PAGE_SIZE = 50;
 
 /** Movimiento como lo muestra la tabla de Movimientos */
 export type TransactionRowDTO = {
@@ -43,11 +50,8 @@ export type TransactionRowDTO = {
   attachmentCount: number;
 };
 
-/** Los movimientos más recientes del usuario que cumplen los filtros */
-export async function listTransactions(
-  userId: string,
-  filters: TransactionFilters
-): Promise<TransactionRowDTO[]> {
+/** El filtro de Prisma para los movimientos del usuario que cumplen `filters` */
+async function transactionWhere(userId: string, filters: TransactionFilters): Promise<Prisma.TransactionWhereInput> {
   const where: Prisma.TransactionWhereInput = { userId };
   if (filters.from || filters.to) {
     const date: Prisma.DateTimeFilter = {};
@@ -83,6 +87,21 @@ export async function listTransactions(
   if (filters.msi === "true") where.isMsi = true;
   if (filters.msi === "false") where.isMsi = false;
 
+  if (filters.q) {
+    // Se compara aquí y no en SQL para ignorar los acentos ("nomina" encuentra
+    // "Nómina"): ILIKE no los ignora sin la extensión unaccent
+    const rows = await prisma.transaction.findMany({
+      where: { userId },
+      distinct: ["description"],
+      select: { description: true },
+    });
+    where.description = { in: rows.map((r) => r.description).filter((d) => matchesWords(d, filters.q!)) };
+  }
+  return where;
+}
+
+/** Los movimientos que cumplen `where`, del más reciente al más antiguo */
+async function findTransactions(where: Prisma.TransactionWhereInput, take?: number): Promise<TransactionRowDTO[]> {
   const transactions = await prisma.transaction.findMany({
     where,
     include: {
@@ -92,8 +111,9 @@ export async function listTransactions(
       categoryRef: { include: { parent: true } },
       _count: { select: { attachments: true } },
     },
-    orderBy: { date: "desc" },
-    take: LIST_LIMIT,
+    // El id desempata los de la misma hora: el orden no cambia entre páginas
+    orderBy: [{ date: "desc" }, { id: "desc" }],
+    take,
   });
 
   return transactions.map((t) => {
@@ -139,3 +159,74 @@ export async function listTransactions(
     };
   });
 }
+
+/**
+ * Los movimientos más recientes que cumplen los filtros, hasta el tope. La
+ * usan las apps instaladas anteriores a `pageTransactions`.
+ */
+export async function listTransactions(userId: string, filters: TransactionFilters): Promise<TransactionRowDTO[]> {
+  return findTransactions(await transactionWhere(userId, filters), LIST_LIMIT);
+}
+
+/**
+ * Totales de todo el filtro, no solo de la página, en la moneda principal.
+ * `count` cuenta todos; ingresos y gastos no incluyen transferencias, ajustes
+ * ni mensualidades de MSI (la compra ya cuenta completa).
+ */
+async function transactionTotals(user: SessionUser, where: Prisma.TransactionWhereInput) {
+  const [count, sums, accounts, converter] = await Promise.all([
+    prisma.transaction.count({ where }),
+    prisma.transaction.groupBy({
+      by: ["type", "accountId"],
+      where: { AND: [where, { type: { in: ["INCOME", "EXPENSE"] } }, excludeInternal, excludeInstallments] },
+      _sum: { amount: true },
+    }),
+    prisma.account.findMany({ where: { userId: user.id }, select: { id: true, currency: true } }),
+    getUserConverter(user),
+  ]);
+  const currencies = new Map(accounts.map((a) => [a.id, a.currency]));
+  let income = 0;
+  let expense = 0;
+  for (const row of sums) {
+    const amount = converter.toBase(Number(row._sum.amount ?? 0), currencies.get(row.accountId)!);
+    if (row.type === "INCOME") income += amount;
+    else expense += amount;
+  }
+  return { count, income, expense, rates: ratesInfo(converter) };
+}
+
+/**
+ * Una página de movimientos, por días completos: la siguiente son los
+ * anteriores a `nextBefore` ("YYYY-MM-DD", sin incluirlo). Los totales solo
+ * van en la primera.
+ */
+export async function pageTransactions(user: SessionUser, filters: TransactionFilters, before?: string) {
+  const all = await transactionWhere(user.id, filters);
+  const where: Prisma.TransactionWhereInput = before
+    ? { AND: [all, { date: { lt: new Date(`${before}T00:00:00`) } }] }
+    : all;
+
+  // La página llega hasta el principio del día del último movimiento que cabe
+  const last = await prisma.transaction.findFirst({
+    where,
+    orderBy: [{ date: "desc" }, { id: "desc" }],
+    skip: PAGE_SIZE - 1,
+    select: { date: true },
+  });
+  const start = last && new Date(last.date.getFullYear(), last.date.getMonth(), last.date.getDate());
+  const [items, older, totals] = await Promise.all([
+    findTransactions(start ? { AND: [where, { date: { gte: start } }] } : where),
+    start && prisma.transaction.findFirst({ where: { AND: [where, { date: { lt: start } }] }, select: { id: true } }),
+    before ? null : transactionTotals(user, all),
+  ]);
+
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return {
+    items,
+    nextBefore:
+      start && older ? `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}` : null,
+    totals,
+  };
+}
+
+export type TransactionPageDTO = Awaited<ReturnType<typeof pageTransactions>>;

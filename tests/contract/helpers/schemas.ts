@@ -190,6 +190,14 @@ export const transactionDTO = z.object({
   attachmentCount: z.number().int(),
 });
 
+export const transactionPage = z.object({
+  items: z.array(transactionDTO),
+  nextBefore: z.string().nullable(),
+  totals: z
+    .object({ count: z.number().int(), income: z.number(), expense: z.number(), rates: ratesInfo })
+    .nullable(),
+});
+
 export const formOptions = z.object({
   accounts: z.array(
     z.object({

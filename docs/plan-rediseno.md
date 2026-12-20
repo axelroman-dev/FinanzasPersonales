@@ -12,8 +12,8 @@ Actualizar esta tabla en cada PR.
 | # | PR | Estado |
 |---|---|---|
 | 1 | Base: tokens, tema, componentes, menú lateral, barra inferior y «Más» | Hecho (#151) |
-| 2 | Dashboard | En revisión |
-| 3 | Movimientos y «Nuevo movimiento» | Pendiente |
+| 2 | Dashboard | Hecho (#155) |
+| 3 | Movimientos y «Nuevo movimiento» | En revisión |
 | 4 | Cuentas (con Efectivo e Inversión) | Pendiente |
 | 5 | Reportes | Pendiente |
 | 6 | Categorías | Pendiente |
@@ -78,8 +78,9 @@ Tokens y tema (`lib/theme.svelte.ts`, sin destello al cargar), componentes de `u
 - Componentes para las demás secciones: `Amount` (montos) y `lib/money.ts` (signo `−` y centavos).
 
 ### 3. Movimientos
-- **API:** búsqueda por descripción (`q`) y páginas por fecha (hoy hay un tope de 500), con los totales del filtro completo y no solo de lo cargado.
-- **Web:** lista por día, filtros en chips en celular y en barra en escritorio, «Cargar días anteriores», formulario en hoja inferior en celular (revisar que el teclado de Android no tape los campos).
+- **API:** `GET /api/transactions/page`, por días completos (`before`), con búsqueda por descripción sin acentos (`q`) y los totales de todo el filtro. `GET /api/transactions` se queda para las apps instaladas.
+- **Web:** de entrada muestra el mes en curso (`?period=all` es todo). Lista por día con el neto del día; toda la fila abre el formulario. Filtros en chips en celular y en barra en escritorio.
+- Formulario: hoja inferior en celular (`sheet` en `DialogContent`, que se ajusta al teclado), tipos con `Segmented` y MSI de 3, 6, 12 u otro número de meses. La moneda se elige junto al monto, no en un bloque aparte.
 
 ### 4. Cuentas
 - **API y datos:** migración que agrega `CASH` e `INVESTMENT` a `AccountType`; validación, exportar e importar, etiquetas y orden en `packages/shared`.

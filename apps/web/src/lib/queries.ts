@@ -1,4 +1,4 @@
-import { createQuery, keepPreviousData, QueryClient, useQueryClient } from "@tanstack/svelte-query";
+import { createInfiniteQuery, createQuery, keepPreviousData, QueryClient, useQueryClient } from "@tanstack/svelte-query";
 import { apiFetch, apiGet } from "@finanzas/client/api/client";
 import type { AccountDTO } from "@finanzas/api/lib/queries/accounts";
 import type { MeDTO } from "@finanzas/api/lib/queries/me";
@@ -13,7 +13,7 @@ import type { CategoryNode } from "@finanzas/api/lib/categories";
 import type { ConverterSnapshot } from "@finanzas/shared/converter";
 import type { PublicConfigDTO } from "@finanzas/api/lib/queries/public-config";
 import type { UpdateInfo } from "@finanzas/api/lib/update-check";
-import type { TransactionRowDTO } from "@finanzas/api/lib/queries/transactions";
+import type { TransactionPageDTO } from "@finanzas/api/lib/queries/transactions";
 import type { TransactionFilters } from "@finanzas/shared/transaction-filters";
 import type { TransactionFormOptions } from "#lib/components/transactions/types.ts";
 
@@ -191,15 +191,18 @@ export function createTransactionFormOptions() {
   }));
 }
 
-export function createTransactions(filters: () => TransactionFilters) {
-  return createQuery(() => {
+/** Los movimientos por páginas de días completos (`fetchNextPage` trae los anteriores) */
+export function createTransactionPages(filters: () => TransactionFilters) {
+  return createInfiniteQuery(() => {
     const f = filters();
-    const query = new URLSearchParams(
-      Object.entries(f).filter((e): e is [string, string] => Boolean(e[1]))
-    ).toString();
     return {
       queryKey: queryKeys.transactions(f),
-      queryFn: () => apiGet<TransactionRowDTO[]>(`/api/transactions${query ? `?${query}` : ""}`),
+      queryFn: ({ pageParam }: { pageParam: string | null }) => {
+        const entries = Object.entries({ ...f, before: pageParam }).filter((e): e is [string, string] => Boolean(e[1]));
+        return apiGet<TransactionPageDTO>(`/api/transactions/page?${new URLSearchParams(entries).toString()}`);
+      },
+      initialPageParam: null as string | null,
+      getNextPageParam: (last: TransactionPageDTO) => last.nextBefore,
       // Al cambiar un filtro se queda la lista anterior mientras llega la nueva
       placeholderData: keepPreviousData,
     };
