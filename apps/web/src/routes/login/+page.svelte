@@ -11,6 +11,7 @@
   import Checkbox from "#lib/components/ui/Checkbox.svelte";
   import Input from "#lib/components/ui/Input.svelte";
   import Label from "#lib/components/ui/Label.svelte";
+  import PasswordInput from "#lib/components/ui/PasswordInput.svelte";
   import { createPublicConfig } from "#lib/queries.ts";
   import { needsServer } from "#lib/native-server.svelte.ts";
 
@@ -92,10 +93,9 @@
           <a href="/forgot-password/" class="text-[13px] font-medium text-primary hover:underline">¿Olvidaste tu contraseña?</a>
         {/if}
       </div>
-      <Input
+      <PasswordInput
         id="password"
         name="password"
-        type="password"
         required
         autocomplete="current-password"
         placeholder="••••••••"

@@ -22,7 +22,7 @@ Actualizar esta tabla en cada PR.
 | 9 | Mi perfil | Hecho (#164) |
 | 10 | Panel admin | Hecho (#165) |
 | 11 | Páginas sin sesión | Hecho (#166) |
-| 12 | Cierre: estados, Android, íconos de la app y limpieza | En revisión |
+| 12 | Cierre: estados, Android, íconos de la app y limpieza | Hecho (#167) |
 
 ## Decisiones
 

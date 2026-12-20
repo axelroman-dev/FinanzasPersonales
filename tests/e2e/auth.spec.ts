@@ -49,4 +49,15 @@ test.describe("sesión", () => {
     await page.getByRole("button", { name: "Sí, cerrar sesión" }).click();
     await expect(page.getByLabel("Correo", { exact: true })).toHaveValue(user.email);
   });
+
+  test("la contraseña se puede ver al escribirla", async ({ page }) => {
+    await page.goto("/login");
+    const password = page.getByLabel("Contraseña", { exact: true });
+    await password.fill("secreta-123");
+    await expect(password).toHaveAttribute("type", "password");
+    await page.getByRole("button", { name: "Mostrar contraseña" }).click();
+    await expect(password).toHaveAttribute("type", "text");
+    await page.getByRole("button", { name: "Ocultar contraseña" }).click();
+    await expect(password).toHaveAttribute("type", "password");
+  });
 });
