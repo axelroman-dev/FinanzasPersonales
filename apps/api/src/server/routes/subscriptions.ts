@@ -2,9 +2,10 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { prisma } from "@finanzas/api/lib/db";
 import { archivedError } from "@finanzas/api/lib/accounts";
-import { isValidSubscriptionCategory } from "@finanzas/api/lib/subscriptions";
+import { getPaidSubscriptionIds, isValidSubscriptionCategory } from "@finanzas/api/lib/subscriptions";
 import { chargeDueSubscriptions } from "@finanzas/api/lib/subscription-charges";
 import { allowedCurrencies } from "@finanzas/shared/currencies";
+import { pastChargeThisMonth } from "@finanzas/shared/past-charge";
 import { getSubscriptions } from "@finanzas/api/lib/queries/subscriptions";
 import type { AppEnv } from "../env";
 import { requireUser } from "../middleware/session";
@@ -22,6 +23,8 @@ const createSchema = z
     categoryId: z.string().nullable().optional(),
     isActive: z.boolean().optional(),
     accountId: z.string(),
+    // Ya se pagó este mes: registra el gasto en la fecha de cobro que pasó
+    chargeThisMonth: z.boolean().optional(),
   })
   // Las anuales necesitan su mes de cobro
   .refine((d) => d.frequency === "MONTHLY" || d.billingMonth, {
@@ -38,6 +41,7 @@ const updateSchema = z.object({
   categoryId: z.string().nullable().optional(),
   isActive: z.boolean().optional(),
   accountId: z.string().optional(),
+  chargeThisMonth: z.boolean().optional(),
 });
 
 const ACCOUNT_NOT_FOUND = { error: "Cuenta no encontrada" };
@@ -72,6 +76,7 @@ export const subscriptions = new Hono<AppEnv>()
         return c.json(INVALID_CATEGORY, 400);
       }
 
+      const billingMonth = data.frequency === "YEARLY" ? (data.billingMonth ?? null) : null;
       const sub = await prisma.subscription.create({
         data: {
           userId: user.id,
@@ -80,10 +85,12 @@ export const subscriptions = new Hono<AppEnv>()
           currency,
           billingDay: data.billingDay,
           frequency: data.frequency,
-          billingMonth: data.frequency === "YEARLY" ? data.billingMonth : null,
+          billingMonth,
           categoryId,
           isActive: data.isActive ?? true,
           accountId: data.accountId,
+          // Con una fecha pasada, chargeDueSubscriptions la registra
+          nextChargeAt: data.chargeThisMonth ? pastChargeThisMonth({ ...data, billingMonth }) : null,
         },
       });
       // Si el cobro es hoy, se registra ya
@@ -98,7 +105,7 @@ export const subscriptions = new Hono<AppEnv>()
   .patch("/:id", jsonBody(updateSchema), async (c) => {
     const user = c.var.user;
     const id = c.req.param("id");
-    const data = c.req.valid("json");
+    const { chargeThisMonth, ...data } = c.req.valid("json");
     try {
       const existing = await prisma.subscription.findFirst({ where: { id, userId: user.id } });
       if (!existing) return c.json({ error: "No encontrado" }, 404);
@@ -149,16 +156,21 @@ export const subscriptions = new Hono<AppEnv>()
         (data.billingDay !== undefined && data.billingDay !== existing.billingDay) ||
         (data.isActive === true && !existing.isActive);
 
+      const pastCharge =
+        chargeThisMonth && (data.isActive ?? existing.isActive) && !(await getPaidSubscriptionIds(user.id)).has(id)
+          ? pastChargeThisMonth({ frequency, billingMonth, billingDay: data.billingDay ?? existing.billingDay })
+          : null;
+
       const sub = await prisma.subscription.update({
         where: { id },
         data: {
           ...data,
           frequency,
           billingMonth,
-          ...(reschedule && { nextChargeAt: null }),
+          ...((reschedule || pastCharge) && { nextChargeAt: pastCharge }),
         },
       });
-      if (reschedule) await chargeDueSubscriptions(user.id);
+      if (reschedule || pastCharge) await chargeDueSubscriptions(user.id);
       return c.json(sub);
     } catch (error) {
       console.error("Update sub error:", error);

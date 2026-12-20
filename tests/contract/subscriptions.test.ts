@@ -114,6 +114,51 @@ describe("POST /api/subscriptions", () => {
   });
 });
 
+// El día 1 no hay ninguna fecha de este mes que ya haya pasado
+describe.skipIf(new Date().getDate() === 1)("chargeThisMonth: ya se pagó este mes", () => {
+  const yesterday = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - 1, 12);
+  const body = { name: "Ya pagada", amount: 100, billingDay: yesterday.getDate() };
+  const charges = (id: string) => prisma.transaction.findMany({ where: { subscriptionId: id } });
+
+  it("al crearla registra el gasto en su fecha, baja el saldo y no lo repite", async () => {
+    const fresh = await loggedInUser();
+    const acc = await createAccount(fresh.session, { balance: 1000 });
+    const res = await post("/api/subscriptions", { ...body, accountId: acc, chargeThisMonth: true }, { session: fresh.session });
+    expect(res.status).toBe(201);
+    const list = subscriptionsList.parse((await get("/api/subscriptions", { session: fresh.session })).body);
+    expect(list.subscriptions[0]).toMatchObject({ monthStatus: "PAID", paidAt: yesterday.toISOString() });
+    expect(new Date(list.subscriptions[0].nextChargeAt!).getTime()).toBeGreaterThan(Date.now());
+    expect(await charges(res.body.id)).toMatchObject([{ type: "EXPENSE", description: "Ya pagada", date: yesterday }]);
+    const account = await prisma.account.findUniqueOrThrow({ where: { id: acc } });
+    expect(Number(account.balance)).toBe(900);
+  });
+
+  it("en una que ya existe, una sola vez; sin pedirlo no se registra", async () => {
+    const fresh = await loggedInUser();
+    const acc = await createAccount(fresh.session, { balance: 1000 });
+    const { body: sub } = await post("/api/subscriptions", { ...body, accountId: acc }, { session: fresh.session });
+    expect(await charges(sub.id)).toHaveLength(0);
+    for (let i = 0; i < 2; i++) {
+      const res = await patch(`/api/subscriptions/${sub.id}`, { chargeThisMonth: true }, { session: fresh.session });
+      expect(res.status).toBe(200);
+      expect(await charges(sub.id)).toHaveLength(1);
+    }
+  });
+
+  it("en otra moneda se convierte; pausada no se registra", async () => {
+    const usd = await post(
+      "/api/subscriptions",
+      { ...body, amount: 10, currency: "USD", accountId, chargeThisMonth: true },
+      { session: user.session }
+    );
+    const [charge] = await charges(usd.body.id);
+    expect(Number(charge.amount)).toBe(200);
+    const paused = await post("/api/subscriptions", { ...body, accountId, isActive: false }, { session: user.session });
+    await patch(`/api/subscriptions/${paused.body.id}`, { chargeThisMonth: true }, { session: user.session });
+    expect(await charges(paused.body.id)).toHaveLength(0);
+  });
+});
+
 describe("GET /api/subscriptions", () => {
   it("lista con resumen, balance y tasas", async () => {
     const fresh = await loggedInUser();
@@ -140,12 +185,32 @@ describe("GET /api/subscriptions", () => {
       accountCurrency: "MXN",
       accountRate: 1,
       monthStatus: "PENDING",
+      paidAt: null,
     });
     expect(list.subscriptions[0].categoryLabel).toContain(" › ");
     expect(list.subscriptions[0].nextChargeAt).not.toBeNull();
     expect(list.subscriptions[1]).toMatchObject({ isActive: false, nextChargeAt: null, monthStatus: null });
     expect(list.summary.activeTotal).toBe(500);
     expect(list.rates.base).toBe("MXN");
+  });
+
+  it("paidAt es la fecha del cobro de este mes", async () => {
+    const fresh = await loggedInUser();
+    const acc = await createAccount(fresh.session, { balance: 1000 });
+    const sub = await post(
+      "/api/subscriptions",
+      { name: "Pagada", amount: 100, billingDay: otherDay, accountId: acc },
+      { session: fresh.session }
+    );
+    const now = new Date();
+    const date = new Date(now.getFullYear(), now.getMonth(), 1, 12);
+    const { userId } = await prisma.subscription.findUniqueOrThrow({ where: { id: sub.body.id } });
+    await prisma.transaction.create({
+      data: { userId, accountId: acc, subscriptionId: sub.body.id, type: "EXPENSE", amount: 100, date, description: "Pagada" },
+    });
+    const list = subscriptionsList.parse((await get("/api/subscriptions", { session: fresh.session })).body);
+    expect(list.subscriptions[0]).toMatchObject({ monthStatus: "PAID", paidAt: date.toISOString() });
+    expect(list.summary).toMatchObject({ paidTotal: 100, pendingTotal: 0 });
   });
 });
 

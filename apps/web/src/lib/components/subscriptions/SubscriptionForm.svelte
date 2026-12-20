@@ -1,42 +1,44 @@
 <script lang="ts">
   import { Dialog } from "bits-ui";
   import { Loader2, Trash2 } from "@lucide/svelte";
+  import type { SubscriptionDTO } from "@finanzas/api/lib/queries/subscriptions";
   import { apiFetch } from "@finanzas/client/api/client";
+  import { pastChargeThisMonth } from "@finanzas/shared/past-charge";
   import AccountSelect, { type AccountOption } from "#lib/components/shared/AccountSelect.svelte";
   import CategorySelect, { type CategoryOption } from "#lib/components/shared/CategorySelect.svelte";
   import Button from "#lib/components/ui/Button.svelte";
-  import Checkbox from "#lib/components/ui/Checkbox.svelte";
   import DialogContent from "#lib/components/ui/DialogContent.svelte";
   import Input from "#lib/components/ui/Input.svelte";
   import Label from "#lib/components/ui/Label.svelte";
   import Select from "#lib/components/ui/Select.svelte";
-  import { confirm } from "#lib/confirm.svelte.ts";
+  import Switch from "#lib/components/ui/Switch.svelte";
   import { useRefreshData } from "#lib/queries.ts";
-  import type { Frequency, SubFormData } from "./types.ts";
+  import { removeSubscription } from "./actions.ts";
+  import { chargeDate } from "./subscriptions.ts";
+
+  type Frequency = SubscriptionDTO["frequency"];
 
   /** Formulario de una suscripción; se monta cada vez que se abre el diálogo */
   let {
-    mode,
     accounts,
     categories,
     currencies,
     subscription,
     onClose,
-    onSaved,
   }: {
-    mode: "create" | "edit";
     accounts: AccountOption[];
     categories: CategoryOption[];
     /** Monedas del usuario (la principal primero) */
     currencies: string[];
-    subscription?: SubFormData;
+    /** La que se edita; sin ella se crea una */
+    subscription?: SubscriptionDTO;
     onClose: () => void;
-    onSaved: () => void;
   } = $props();
 
   // Los datos no cambian mientras el formulario está abierto
   // svelte-ignore state_referenced_locally
   const sub = subscription;
+  const mode = sub ? "edit" : "create";
   // svelte-ignore state_referenced_locally
   const accountList = accounts;
 
@@ -55,6 +57,13 @@
   let billingMonth = $state(sub?.billingMonth ?? new Date().getMonth() + 1);
   let categoryId = $state(sub?.categoryId ?? "");
   let isActive = $state(sub?.isActive ?? true);
+  // Si el cobro de este mes ya pasó y no está registrado, se puede registrar
+  const pastCharge = $derived(
+    isActive && sub?.monthStatus !== "PAID" && billingDay
+      ? pastChargeThisMonth({ frequency, billingDay, billingMonth })
+      : null
+  );
+  let alreadyPaid = $state(false);
   // Igual que en movimientos: con una sola cuenta se elige sola; con varias
   // hay que seleccionarla
   let accountId = $state(sub?.accountId ?? (accountList.length === 1 ? accountList[0].id : ""));
@@ -63,7 +72,6 @@
   // cobrados a una tarjeta en pesos)
   // svelte-ignore state_referenced_locally
   let currency = $state(sub?.currency ?? accountList.find((a) => a.id === accountId)?.currency ?? currencies[0]);
-  // svelte-ignore state_referenced_locally
   let currencyTouched = mode === "edit";
   const currencyOptions = $derived(
     [...new Set([...currencies, currency, ...(accountCurrency ? [accountCurrency] : [])])].map((c) => ({
@@ -97,6 +105,7 @@
         categoryId: categoryId || null,
         isActive,
         accountId,
+        chargeThisMonth: alreadyPaid && pastCharge !== null,
       };
       const res = await apiFetch(mode === "create" ? "/api/subscriptions" : `/api/subscriptions/${sub!.id}`, {
         method: mode === "create" ? "POST" : "PATCH",
@@ -108,7 +117,7 @@
         error = data.error || "Error al guardar";
         return;
       }
-      onSaved();
+      onClose();
       refreshData();
     } catch {
       error = "Error al guardar";
@@ -119,24 +128,16 @@
 
   async function onDelete() {
     if (!sub) return;
-    const ok = await confirm({
-      title: "¿Eliminar esta suscripción?",
-      description: `"${sub.name}" dejará de contarse en tus pagos recurrentes. Los movimientos ya registrados se conservan.`,
-      confirmLabel: "Eliminar",
-      destructive: true,
-    });
-    if (!ok) return;
     pending = true;
-    const res = await apiFetch(`/api/subscriptions/${sub.id}`, { method: "DELETE" });
+    const removed = await removeSubscription(sub);
     pending = false;
-    if (res.ok) {
-      onSaved();
-      refreshData();
-    }
+    if (!removed) return;
+    onClose();
+    refreshData();
   }
 </script>
 
-<DialogContent>
+<DialogContent sheet>
   <div class="flex flex-col space-y-1.5 text-center sm:text-left">
     <Dialog.Title class="text-lg font-semibold leading-none tracking-tight">
       {mode === "create" ? "Nueva suscripción" : "Editar suscripción"}
@@ -144,7 +145,7 @@
     <Dialog.Description class="sr-only">Datos de la suscripción</Dialog.Description>
   </div>
 
-  <form {onsubmit} class="space-y-4">
+  <form {onsubmit} class="flex min-w-0 flex-col gap-4">
     <div class="space-y-2">
       <Label for="name">Nombre</Label>
       <Input id="name" bind:value={name} placeholder="Ej. Netflix" required />
@@ -166,7 +167,7 @@
       <div class="space-y-2">
         <Label for="amount">{frequency === "YEARLY" ? "Monto anual" : "Monto mensual"}</Label>
         <div class="flex gap-2">
-          <Input id="amount" type="number" step="0.01" min="0.01" bind:value={amount} required />
+          <Input id="amount" type="number" inputmode="decimal" step="0.01" min="0.01" bind:value={amount} required />
           <Select
             value={currency}
             onValueChange={(v) => {
@@ -206,6 +207,16 @@
       ese día, se cobra el último.
     </p>
 
+    {#if pastCharge}
+      <div class="flex min-h-14 items-center justify-between gap-3 rounded-lg border px-4 py-3">
+        <Label for="alreadyPaid" class="cursor-pointer text-[15px] font-normal">
+          Ya la pagué el {chargeDate(pastCharge.toISOString())}
+          <span class="mt-0.5 block text-[13px] text-subtle">Registra ese gasto con su fecha y ajusta el saldo de la cuenta</span>
+        </Label>
+        <Switch id="alreadyPaid" bind:checked={alreadyPaid} />
+      </div>
+    {/if}
+
     <div class="space-y-2">
       <Label>Cuenta donde se cobra</Label>
       <AccountSelect {accounts} value={accountId} onChange={changeAccount} />
@@ -223,9 +234,12 @@
     </div>
 
     {#if mode === "edit"}
-      <div class="flex items-center space-x-2">
-        <Checkbox id="isActive" bind:checked={isActive} />
-        <Label for="isActive" class="text-sm cursor-pointer">Suscripción activa</Label>
+      <div class="flex min-h-14 items-center justify-between gap-3 rounded-lg border px-4 py-3">
+        <Label for="isActive" class="cursor-pointer text-[15px] font-normal">
+          Suscripción activa
+          <span class="mt-0.5 block text-[13px] text-subtle">En pausa no se cobra ni cuenta en tus totales</span>
+        </Label>
+        <Switch id="isActive" bind:checked={isActive} />
       </div>
     {/if}
 
@@ -235,7 +249,7 @@
 
     <div
       data-dialog-actions=""
-      class="sticky bottom-0 z-10 -mx-6 flex flex-col-reverse gap-3 border-t bg-background px-6 py-4 sm:flex-row sm:items-center justify-between [&>*:empty]:hidden [&>*]:w-full sm:[&>*]:w-auto"
+      class="sticky bottom-0 z-10 -mx-6 mt-auto flex flex-col-reverse gap-3 border-t bg-background px-6 py-4 max-sm:-mx-5 max-sm:px-5 max-sm:pb-[calc(1rem_+_var(--safe-bottom))] sm:flex-row sm:items-center justify-between [&>*:empty]:hidden [&>*]:w-full sm:[&>*]:w-auto"
     >
       {#if mode === "edit"}
         <Button variant="ghost" size="sm" onclick={onDelete} disabled={pending} class="text-destructive hover:text-destructive">
@@ -243,9 +257,9 @@
           Eliminar
         </Button>
       {/if}
-      <div class="flex flex-col-reverse gap-3 sm:ml-auto sm:flex-row [&>*]:w-full sm:[&>*]:w-auto">
+      <div class="flex gap-3 sm:ml-auto">
         <Button variant="outline" onclick={onClose}>Cancelar</Button>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} class="flex-1 sm:flex-none">
           {#if pending}<Loader2 class="h-4 w-4 animate-spin" />{/if}
           {mode === "create" ? "Crear" : "Guardar"}
         </Button>
