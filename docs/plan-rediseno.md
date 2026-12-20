@@ -14,8 +14,8 @@ Actualizar esta tabla en cada PR.
 | 1 | Base: tokens, tema, componentes, menú lateral, barra inferior y «Más» | Hecho (#151) |
 | 2 | Dashboard | Hecho (#155) |
 | 3 | Movimientos y «Nuevo movimiento» | Hecho (#158) |
-| 4 | Cuentas (con Efectivo e Inversión) | En revisión |
-| 5 | Reportes | Pendiente |
+| 4 | Cuentas (con Efectivo e Inversión) | Hecho (#159) |
+| 5 | Reportes | En revisión |
 | 6 | Categorías | Pendiente |
 | 7 | Suscripciones | Pendiente |
 | 8 | Wishlist | Pendiente |
@@ -93,6 +93,10 @@ Tokens y tema (`lib/theme.svelte.ts`, sin destello al cargar), componentes de `u
 
 ### 5. Reportes
 Periodos, cuatro indicadores con tasa de ahorro, dona de máximo 6 segmentos («Resto») y tabla con subcategorías desplegables. Se conserva el reporte de ingresos por categoría.
+
+- Sin cambios en la API. Al desplegar una categoría hay un enlace a sus movimientos del periodo.
+- Los porcentajes de las subcategorías son sobre el total, como los de su categoría.
+- La dona no lleva tooltip: al señalar una parte, sus datos salen al centro.
 
 ### 6. Categorías
 - **API y datos:** ocultar categorías (campo nuevo), promedio de 3 meses, variación contra el mes anterior y número de movimientos.
