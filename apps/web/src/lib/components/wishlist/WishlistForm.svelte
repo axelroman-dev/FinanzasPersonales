@@ -1,42 +1,47 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { Dialog } from "bits-ui";
   import { Loader2, Trash2 } from "@lucide/svelte";
+  import type { WishlistItemDTO } from "@finanzas/api/lib/queries/wishlist";
   import { apiFetch } from "@finanzas/client/api/client";
   import { formatCurrency } from "@finanzas/client/utils";
   import { normalizeUrl } from "@finanzas/shared/wishlist";
   import Button from "#lib/components/ui/Button.svelte";
-  import Checkbox from "#lib/components/ui/Checkbox.svelte";
   import DialogContent from "#lib/components/ui/DialogContent.svelte";
   import Input from "#lib/components/ui/Input.svelte";
   import Label from "#lib/components/ui/Label.svelte";
   import Select from "#lib/components/ui/Select.svelte";
-  import { confirm } from "#lib/confirm.svelte.ts";
+  import Switch from "#lib/components/ui/Switch.svelte";
   import { useRefreshData } from "#lib/queries.ts";
-  import type { WishlistFormData } from "./types.ts";
+  import { removeItem } from "./actions.ts";
 
   /** Formulario de un producto de la wishlist; se monta cada vez que se abre el diálogo */
   let {
-    mode,
     currencies,
     item,
+    url: initialUrl,
     onClose,
   }: {
-    mode: "create" | "edit";
     /** Monedas del usuario (la principal primero) */
     currencies: string[];
-    item?: WishlistFormData;
+    /** El que se edita; sin él se agrega uno */
+    item?: WishlistItemDTO;
+    /** Link ya pegado, al agregar */
+    url?: string;
     onClose: () => void;
   } = $props();
 
   // El producto no cambia mientras el formulario está abierto
   // svelte-ignore state_referenced_locally
   const it = item;
+  const mode = it ? "edit" : "create";
 
   const refreshData = useRefreshData();
   let pending = $state(false);
   let error = $state<string | null>(null);
   let name = $state(it?.name ?? "");
-  let url = $state(it?.url ?? "");
+  // svelte-ignore state_referenced_locally
+  let url = $state(it?.url ?? initialUrl ?? "");
   let price = $state<number | null>(it?.price ?? null);
   // svelte-ignore state_referenced_locally
   let currency = $state(it?.currency ?? currencies[0]);
@@ -44,6 +49,13 @@
   let purchased = $state(it?.purchased ?? false);
   const currencyOptions = $derived([...new Set([...currencies, currency])].map((c) => ({ value: c, label: c })));
   const priceChanged = $derived(mode === "edit" && price !== null && price !== it?.price);
+
+  // Con el link ya pegado, sigue el nombre. Después del foco que pone el diálogo
+  onMount(() => {
+    if (!initialUrl) return;
+    const t = setTimeout(() => document.getElementById("wish-name")?.focus());
+    return () => clearTimeout(t);
+  });
 
   async function onsubmit(e: SubmitEvent) {
     e.preventDefault();
@@ -83,24 +95,16 @@
 
   async function onDelete() {
     if (!it) return;
-    const ok = await confirm({
-      title: "¿Eliminar de la wishlist?",
-      description: `"${it.name}" se quitará de tu wishlist.`,
-      confirmLabel: "Eliminar",
-      destructive: true,
-    });
-    if (!ok) return;
     pending = true;
-    const res = await apiFetch(`/api/wishlist/${it.id}`, { method: "DELETE" });
+    const removed = await removeItem(it);
     pending = false;
-    if (res.ok) {
-      onClose();
-      refreshData();
-    }
+    if (!removed) return;
+    onClose();
+    refreshData();
   }
 </script>
 
-<DialogContent>
+<DialogContent sheet>
   <div class="flex flex-col space-y-1.5 text-center sm:text-left">
     <Dialog.Title class="text-lg font-semibold leading-none tracking-tight">
       {mode === "create" ? "Agregar a la wishlist" : "Editar producto"}
@@ -108,7 +112,7 @@
     <Dialog.Description class="sr-only">Datos del producto</Dialog.Description>
   </div>
 
-  <form {onsubmit} class="space-y-4">
+  <form {onsubmit} class="flex min-w-0 flex-col gap-4">
     <div class="space-y-2">
       <Label for="wish-url">Link (opcional)</Label>
       <Input
@@ -129,7 +133,7 @@
       <div class="space-y-2">
         <Label for="wish-price">Precio actual</Label>
         <div class="flex gap-2">
-          <Input id="wish-price" type="number" step="0.01" min="0.01" bind:value={price} required />
+          <Input id="wish-price" type="number" inputmode="decimal" step="0.01" min="0.01" bind:value={price} required />
           <Select
             value={currency}
             onValueChange={(v) => (currency = v)}
@@ -141,7 +145,7 @@
       </div>
       <div class="space-y-2">
         <Label for="wish-target">Precio objetivo (opcional)</Label>
-        <Input id="wish-target" type="number" step="0.01" min="0.01" bind:value={targetPrice} />
+        <Input id="wish-target" type="number" inputmode="decimal" step="0.01" min="0.01" bind:value={targetPrice} />
       </div>
     </div>
 
@@ -152,9 +156,12 @@
     </p>
 
     {#if mode === "edit"}
-      <div class="flex items-center space-x-2">
-        <Checkbox id="wish-purchased" bind:checked={purchased} />
-        <Label for="wish-purchased" class="text-sm cursor-pointer">Ya lo compré (deja de sumar al total)</Label>
+      <div class="flex min-h-14 items-center justify-between gap-3 rounded-lg border px-4 py-3">
+        <Label for="wish-purchased" class="cursor-pointer text-[15px] font-normal">
+          Ya lo compré
+          <span class="mt-0.5 block text-[13px] text-subtle">Pasa a «Comprados» y deja de sumar al total</span>
+        </Label>
+        <Switch id="wish-purchased" bind:checked={purchased} />
       </div>
     {/if}
 
@@ -164,7 +171,7 @@
 
     <div
       data-dialog-actions=""
-      class="sticky bottom-0 z-10 -mx-6 flex flex-col-reverse gap-3 border-t bg-background px-6 py-4 sm:flex-row sm:items-center justify-between [&>*:empty]:hidden [&>*]:w-full sm:[&>*]:w-auto"
+      class="sticky bottom-0 z-10 -mx-6 mt-auto flex flex-col-reverse gap-3 border-t bg-background px-6 py-4 max-sm:-mx-5 max-sm:px-5 max-sm:pb-[calc(1rem_+_var(--safe-bottom))] sm:flex-row sm:items-center justify-between [&>*:empty]:hidden [&>*]:w-full sm:[&>*]:w-auto"
     >
       {#if mode === "edit"}
         <Button variant="ghost" size="sm" onclick={onDelete} disabled={pending} class="text-destructive hover:text-destructive">
@@ -172,9 +179,9 @@
           Eliminar
         </Button>
       {/if}
-      <div class="flex flex-col-reverse gap-3 sm:ml-auto sm:flex-row [&>*]:w-full sm:[&>*]:w-auto">
+      <div class="flex gap-3 sm:ml-auto">
         <Button variant="outline" onclick={onClose}>Cancelar</Button>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} class="flex-1 sm:flex-none">
           {#if pending}<Loader2 class="h-4 w-4 animate-spin" />{/if}
           {mode === "create" ? "Agregar" : "Guardar"}
         </Button>

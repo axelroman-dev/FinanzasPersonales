@@ -320,6 +320,7 @@ export const wishlist = z.object({
       targetPrice: z.number().nullable(),
       priceUpdatedAt: isoDate,
       purchased: z.boolean(),
+      purchasedAt: isoDate.nullable(),
     })
   ),
   summary: z.object({ pendingCount: z.number().int(), total: z.number(), atTargetCount: z.number().int() }),

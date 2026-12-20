@@ -17,8 +17,8 @@ Actualizar esta tabla en cada PR.
 | 4 | Cuentas (con Efectivo e Inversión) | Hecho (#159) |
 | 5 | Reportes | Hecho (#160) |
 | 6 | Categorías | Hecho (#161) |
-| 7 | Suscripciones | En revisión |
-| 8 | Wishlist | Pendiente |
+| 7 | Suscripciones | Hecho (#162) |
+| 8 | Wishlist | En revisión |
 | 9 | Mi perfil | Pendiente |
 | 10 | Panel admin | Pendiente |
 | 11 | Páginas sin sesión | Pendiente |
@@ -115,6 +115,10 @@ Resumen de cuatro montos (ver la decisión 2) y tabla en escritorio; en celular,
 
 ### 8. Wishlist
 Resumen, tabla con objetivo y cambio de precio, «Marcar comprado» y comprados aparte. Los datos ya existen.
+
+- **API:** `purchasedAt` en la lista, para «comprado 2 dic».
+- El campo de link de arriba no lee la tienda ni el precio (el diseño lo sugiere): abre el formulario con el link puesto. Leer precios de tiendas sería una función aparte.
+- Que un precio suba no se pinta de rojo: solo bajar lleva color.
 
 ### 9. Mi perfil
 Secciones en dos columnas; en celular, filas que abren cada ajuste. Se conservan todas las opciones del tipo de cambio.
