@@ -31,14 +31,16 @@ test.describe("perfil", () => {
 
   test("cambiar la contraseña", async ({ page, user }) => {
     await page.goto("/profile/");
-    await page.getByLabel("Contraseña actual", { exact: true }).fill(user.password);
-    await page.getByLabel("Nueva contraseña", { exact: true }).fill("otra-clave-123");
-    await page.getByLabel("Confirmar nueva contraseña").fill("otra-clave-124");
     await page.getByRole("button", { name: "Cambiar contraseña" }).click();
-    await expect(page.getByText("Las contraseñas no coinciden")).toBeVisible();
+    const dialog = page.getByRole("dialog", { name: "Cambiar contraseña" });
+    await dialog.getByLabel("Contraseña actual", { exact: true }).fill(user.password);
+    await dialog.getByLabel("Nueva contraseña", { exact: true }).fill("otra-clave-123");
+    await dialog.getByLabel("Confirmar nueva contraseña").fill("otra-clave-124");
+    await dialog.getByRole("button", { name: "Cambiar contraseña" }).click();
+    await expect(dialog.getByText("Las contraseñas no coinciden")).toBeVisible();
 
-    await page.getByLabel("Confirmar nueva contraseña").fill("otra-clave-123");
-    await page.getByRole("button", { name: "Cambiar contraseña" }).click();
+    await dialog.getByLabel("Confirmar nueva contraseña").fill("otra-clave-123");
+    await dialog.getByRole("button", { name: "Cambiar contraseña" }).click();
     await expect(page.getByRole("heading", { level: 1, name: /^Hola, / })).toBeVisible();
 
     // La nueva sirve para entrar
@@ -90,5 +92,23 @@ test.describe("perfil", () => {
     await dialog.getByLabel(/para confirmar/).fill("ELIMINAR");
     await dialog.getByRole("button", { name: "Eliminar cuenta" }).click();
     await expect(page).toHaveURL(/\/login/);
+  });
+});
+
+test.describe("perfil en el celular", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("cada ajuste se abre en una hoja", async ({ page }) => {
+    await page.goto("/profile/");
+    await page.getByRole("button", { name: /^Nombre/ }).click();
+    const sheet = page.getByRole("dialog", { name: "Datos" });
+    await sheet.getByLabel("Nombre", { exact: true }).fill("Ana Celular");
+    await sheet.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(sheet.getByText("Perfil actualizado correctamente")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: /^Nombre/ })).toContainText("Ana Celular");
+
+    await page.getByRole("button", { name: /^Tipo de cambio/ }).click();
+    await expect(page.getByRole("dialog", { name: "Monedas" }).getByRole("button", { name: "Guardar monedas" })).toBeVisible();
   });
 });

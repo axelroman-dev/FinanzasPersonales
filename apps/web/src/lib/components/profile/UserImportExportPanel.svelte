@@ -177,13 +177,13 @@
 {:else}
   <div class="space-y-4">
     <!-- Los dos botones llenan la tarjeta: apilados en móvil, a la par en escritorio -->
-    <div class="grid gap-3 sm:grid-cols-2">
-      <Button onclick={handleExport} class="w-full">
+    <div class="flex flex-col gap-3 sm:flex-row">
+      <Button variant="outline" onclick={handleExport} class="max-sm:w-full">
         <Download class="h-4 w-4" />
         Exportar mis datos
       </Button>
-      <label class="block cursor-pointer">
-        <span class={cn(buttonVariants({ variant: "outline" }), "w-full")}>
+      <label class="block cursor-pointer max-sm:w-full">
+        <span class={cn(buttonVariants({ variant: "outline" }), "max-sm:w-full")}>
           <Upload class="h-4 w-4" />
           Importar archivo
         </span>

@@ -18,8 +18,8 @@ Actualizar esta tabla en cada PR.
 | 5 | Reportes | Hecho (#160) |
 | 6 | Categorías | Hecho (#161) |
 | 7 | Suscripciones | Hecho (#162) |
-| 8 | Wishlist | En revisión |
-| 9 | Mi perfil | Pendiente |
+| 8 | Wishlist | Hecho (#163) |
+| 9 | Mi perfil | En revisión |
 | 10 | Panel admin | Pendiente |
 | 11 | Páginas sin sesión | Pendiente |
 | 12 | Cierre: estados, Android, íconos de la app y limpieza | Pendiente |
@@ -122,6 +122,9 @@ Resumen, tabla con objetivo y cambio de precio, «Marcar comprado» y comprados 
 
 ### 9. Mi perfil
 Secciones en dos columnas; en celular, filas que abren cada ajuste. Se conservan todas las opciones del tipo de cambio.
+
+- Sin cambios en la API. «Último cambio hace 4 meses» (Seguridad) no se muestra: no se guarda cuándo cambió la contraseña.
+- La contraseña se cambia en una ventana, en celular y escritorio. «Limpiar mis datos» se conserva con su nombre y lo que hace: borra cuentas y movimientos, no solo movimientos como dice el diseño.
 
 ### 10. Panel admin
 - **API y datos:** último acceso (sale de los refresh tokens o de un campo nuevo) y espacio y número de recibos.
