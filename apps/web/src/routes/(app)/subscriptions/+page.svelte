@@ -1,178 +1,142 @@
 <script lang="ts">
-  import { Pencil, Plus, Receipt } from "@lucide/svelte";
-  import { formatCurrency, formatDate, formatShortDate } from "@finanzas/client/utils";
+  import { Dialog } from "bits-ui";
+  import { Check, ChevronLeft, Clock, Plus, Repeat } from "@lucide/svelte";
+  import type { SubscriptionDTO } from "@finanzas/api/lib/queries/subscriptions";
+  import Amount from "#lib/components/shared/Amount.svelte";
   import PageError from "#lib/components/shared/PageError.svelte";
   import PageSkeleton from "#lib/components/shared/PageSkeleton.svelte";
   import RatesNotice from "#lib/components/shared/RatesNotice.svelte";
-  import SubscriptionDialog from "#lib/components/subscriptions/SubscriptionDialog.svelte";
-  import Badge from "#lib/components/ui/Badge.svelte";
+  import SubscriptionForm from "#lib/components/subscriptions/SubscriptionForm.svelte";
+  import SubscriptionList from "#lib/components/subscriptions/SubscriptionList.svelte";
+  import NewTransactionFab from "#lib/components/transactions/NewTransactionFab.svelte";
   import Button from "#lib/components/ui/Button.svelte";
-  import Card from "#lib/components/ui/Card.svelte";
-  import { createAccounts, createCategories, createMe, createSubscriptions } from "#lib/queries.ts";
+  import { createAccounts, createCategories, createMe, createSubscriptions, createTransactionFormOptions } from "#lib/queries.ts";
 
   /** Página de Suscripciones: lee de la API (ver lib/queries/subscriptions de la API) */
   const me = createMe();
   const subs = createSubscriptions();
   const accounts = createAccounts();
   const categories = createCategories();
+  // Solo para registrar movimientos: la página no lo espera
+  const formOptions = createTransactionFormOptions();
 
   const error = $derived(me.error ?? subs.error ?? accounts.error ?? categories.error);
-  // Las suscripciones son gastos: solo categorías de gasto
-  const expenseCategories = $derived((categories.data ?? []).filter((c) => c.kind === "EXPENSE"));
+  let form = $state<{ editing?: SubscriptionDTO } | null>(null);
+  const close = () => (form = null);
 
-  const monthName = new Intl.DateTimeFormat("es-MX", { month: "long" });
-
-  /** "Mensual, día 9" o "Anual, 9 de marzo" */
-  function scheduleLabel(sub: { frequency: "MONTHLY" | "YEARLY"; billingDay: number; billingMonth: number | null }) {
-    if (sub.frequency === "MONTHLY") return `Mensual, día ${sub.billingDay}`;
-    const month = monthName.format(new Date(2000, (sub.billingMonth ?? 1) - 1, 1));
-    return `Anual, ${sub.billingDay} de ${month}`;
-  }
-
-  /** Fecha del próximo cobro; con año si no es este */
-  function nextChargeLabel(nextChargeAt: string) {
-    const next = new Date(nextChargeAt);
-    return next.getFullYear() === new Date().getFullYear() ? formatShortDate(next) : formatDate(next);
-  }
+  const cell = "min-w-0 space-y-1 bg-background p-3.5 lg:p-0";
+  const label = "text-xs text-subtle lg:whitespace-nowrap lg:font-semibold lg:uppercase lg:tracking-[0.03em] xl:tracking-[0.08em]";
+  const value = "break-words text-[17px] font-semibold tracking-[-0.02em] lg:text-xl xl:text-[26px] xl:leading-9";
+  const note = "text-[13px] max-lg:hidden";
 </script>
 
 {#if error}
-  <PageError what="las suscripciones" {error} width="max-w-5xl" />
+  <PageError what="las suscripciones" {error} />
 {:else if !me.data || !subs.data || !accounts.data || !categories.data}
-  <PageSkeleton width="max-w-5xl" />
+  <PageSkeleton />
 {:else}
-  {@const currencies = me.data.currencies}
   {@const { subscriptions, summary, realBalance, rates } = subs.data}
-  {@const accountList = accounts.data}
-  <div class="p-4 sm:p-6 md:p-8 space-y-6 max-w-5xl mx-auto">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 class="page-title">Suscripciones</h1>
-        <p class="text-muted-foreground">Tus cargos recurrentes; se registran solos en su fecha</p>
-      </div>
-      <SubscriptionDialog mode="create" categories={expenseCategories} {currencies} accounts={accountList}>
-        {#snippet trigger(props)}
-          <Button {...props}><Plus class="h-4 w-4" />Nueva suscripción</Button>
-        {/snippet}
-      </SubscriptionDialog>
-    </div>
-
-    <Card>
-      <div class="p-6 space-y-3">
-        <div class="flex justify-between items-baseline">
-          <p class="text-sm font-medium text-muted-foreground uppercase tracking-wider">Total mensual activo</p>
-          <p class="text-3xl font-bold">{formatCurrency(summary.activeTotal, rates.base)}</p>
-        </div>
-        <div class="grid grid-cols-2 gap-3 text-sm">
-          <div>
-            <p class="text-muted-foreground">Pagado este mes</p>
-            <p class="font-semibold text-success tabular-nums">{formatCurrency(summary.paidTotal, rates.base)}</p>
-          </div>
-          <div>
-            <p class="text-muted-foreground">Pendiente este mes</p>
-            <p class="font-semibold text-warning tabular-nums">{formatCurrency(summary.pendingTotal, rates.base)}</p>
-          </div>
-        </div>
-        <div class="pt-3 border-t space-y-1">
-          <div class="flex justify-between items-baseline">
-            <p class="text-sm text-muted-foreground">Después de pagar las pendientes, tu balance quedaría en:</p>
-            <p class="text-xl font-bold {realBalance >= 0 ? 'text-success' : 'text-destructive'}">
-              {formatCurrency(realBalance, rates.base)}
-            </p>
-          </div>
-          <p class="text-xs text-muted-foreground">
-            En su fecha de cobro, cada suscripción activa se registra sola como un gasto en su cuenta. Las anuales suman
-            al total mensual 1/12 de su monto y solo cuentan como pendientes en su mes.
-          </p>
-          <RatesNotice {rates} />
+  {@const currency = rates.base}
+  {@const active = subscriptions.filter((s) => s.isActive)}
+  {@const paid = active.filter((s) => s.monthStatus === "PAID").length}
+  {@const pending = active.filter((s) => s.monthStatus === "PENDING").length}
+  <div class="mx-auto max-w-[1136px] space-y-7 px-5 pb-28 pt-6 lg:space-y-8 lg:px-12 lg:pb-14 lg:pt-10">
+    <header class="flex items-center justify-between gap-4">
+      <div class="flex min-w-0 items-center gap-1">
+        <a
+          href="/more/"
+          aria-label="Volver a Más"
+          class="-ml-2.5 flex h-11 w-9 shrink-0 items-center justify-center text-muted-foreground lg:hidden"
+        >
+          <ChevronLeft class="h-5 w-5" />
+        </a>
+        <div class="min-w-0">
+          <h1 class="page-title">Suscripciones</h1>
+          <p class="mt-1 text-[13px] text-subtle lg:text-sm">Se registran solas en su fecha de cobro.</p>
         </div>
       </div>
-    </Card>
+      {#if subscriptions.length > 0}
+        <Button
+          variant="outline"
+          aria-label="Nueva suscripción"
+          class="shrink-0 max-sm:w-11 max-sm:px-0"
+          onclick={() => (form = {})}
+        >
+          <Plus class="h-4 w-4" /><span class="max-sm:hidden">Nueva suscripción</span>
+        </Button>
+      {/if}
+    </header>
 
     {#if subscriptions.length === 0}
-      <Card class="border-dashed">
-        <div class="flex flex-col items-center justify-center p-12 text-center">
-          <Receipt class="h-12 w-12 text-muted-foreground mb-4" />
-          <h3 class="text-lg font-semibold mb-2">No tienes suscripciones</h3>
-          <p class="text-sm text-muted-foreground mb-4">Agrega tus cargos recurrentes para ver el impacto en tu balance</p>
-          <SubscriptionDialog mode="create" categories={expenseCategories} {currencies} accounts={accountList}>
-            {#snippet trigger(props)}
-              <Button {...props}><Plus class="h-4 w-4" />Agregar primera</Button>
-            {/snippet}
-          </SubscriptionDialog>
+      <div class="flex flex-col items-center gap-2 py-14 text-center">
+        <div class="mb-2 flex h-14 w-14 items-center justify-center rounded-xl bg-secondary text-muted-foreground">
+          <Repeat class="h-6 w-6" strokeWidth={1.6} />
         </div>
-      </Card>
-    {/if}
-
-    <div class="space-y-2">
-      {#each subscriptions as sub (sub.id)}
-        <Card class={!sub.isActive ? "opacity-60" : ""}>
-          <div class="p-4 flex items-center justify-between">
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2">
-                <p class="font-medium truncate">{sub.name}</p>
-                {#if !sub.isActive}
-                  <Badge variant="secondary" class="text-xs">Inactiva</Badge>
-                {:else if sub.monthStatus === "PAID"}
-                  <Badge variant="success" class="text-xs">Cobrada este mes</Badge>
-                {:else if sub.monthStatus !== null}
-                  <Badge variant="warning" class="text-xs">Pendiente</Badge>
-                {/if}
-              </div>
-              <p class="text-xs text-muted-foreground">
-                {sub.accountName} • {scheduleLabel(sub)}{sub.nextChargeAt
-                  ? ` • Próximo cobro: ${nextChargeLabel(sub.nextChargeAt)}`
-                  : ""}{sub.categoryLabel ? ` • ${sub.categoryLabel}` : ""}
-              </p>
-            </div>
-            <div class="flex items-center gap-3">
-              <div class="text-right">
-                <p class="text-lg font-semibold tabular-nums">
-                  {formatCurrency(sub.amount, sub.currency)}<span class="ml-1 text-xs font-normal text-muted-foreground"
-                    >{sub.frequency === "YEARLY" ? "/año" : "/mes"}</span
-                  >
-                </p>
-                <!-- Se cobra convertido a la moneda de la cuenta con la tasa del día -->
-                {#if sub.currency !== sub.accountCurrency}
-                  {#if !sub.accountRate}
-                    <p class="text-xs text-warning">
-                      Sin tipo de cambio {sub.currency}→{sub.accountCurrency}: no se cobrará hasta tenerlo
-                    </p>
-                  {:else}
-                    <p class="text-xs text-muted-foreground tabular-nums">
-                      ≈ {formatCurrency(sub.amount * sub.accountRate, sub.accountCurrency)} hoy
-                    </p>
-                  {/if}
-                {/if}
-              </div>
-              <SubscriptionDialog
-                mode="edit"
-                categories={expenseCategories}
-                {currencies}
-                accounts={accountList}
-                subscription={{
-                  id: sub.id,
-                  name: sub.name,
-                  amount: sub.amount,
-                  currency: sub.currency,
-                  billingDay: sub.billingDay,
-                  frequency: sub.frequency,
-                  billingMonth: sub.billingMonth,
-                  categoryId: sub.categoryId,
-                  isActive: sub.isActive,
-                  accountId: sub.accountId,
-                }}
-              >
-                {#snippet trigger(props)}
-                  <Button {...props} variant="ghost" size="icon" class="h-8 w-8" aria-label={`Editar ${sub.name}`}>
-                    <Pencil class="h-3.5 w-3.5" />
-                  </Button>
-                {/snippet}
-              </SubscriptionDialog>
-            </div>
+        <h2 class="text-lg font-semibold">No tienes suscripciones</h2>
+        <p class="text-[15px] text-muted-foreground">Agrega tus cargos recurrentes para ver cuánto pesan en tu balance.</p>
+        <Button class="mt-3" onclick={() => (form = {})}><Plus class="h-4 w-4" />Agregar primera</Button>
+      </div>
+    {:else}
+      <div class="space-y-3 lg:border-b lg:pb-8">
+        <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border lg:grid-cols-4 lg:gap-6 lg:rounded-none lg:border-0 lg:bg-transparent">
+          <div class={cell}>
+            <dt class={label}>Total activo</dt>
+            <dd>
+              <Amount value={summary.activeTotal} {currency} class="block {value}" />
+              <p class="{note} text-subtle">al mes · {active.length === 1 ? "1 activa" : `${active.length} activas`}</p>
+            </dd>
           </div>
-        </Card>
-      {/each}
-    </div>
+          <div class={cell}>
+            <dt class={label}>Ya pagado</dt>
+            <dd>
+              <Amount value={summary.paidTotal} {currency} class="block {value}" />
+              <p class="{note} {paid > 0 ? 'text-success' : 'text-subtle'}">
+                {#if paid > 0}<Check class="mr-0.5 inline h-3.5 w-3.5 align-[-2px]" aria-hidden="true" />{/if}
+                {paid === 1 ? "1 cobro" : `${paid} cobros`} este mes
+              </p>
+            </dd>
+          </div>
+          <div class={cell}>
+            <dt class={label}>Pendiente</dt>
+            <dd>
+              <Amount value={summary.pendingTotal} {currency} class="block {value}" />
+              <p class="{note} {pending > 0 ? 'text-warning' : 'text-subtle'}">
+                {#if pending > 0}<Clock class="mr-0.5 inline h-3.5 w-3.5 align-[-2px]" aria-hidden="true" />{/if}
+                {pending === 1 ? "1 cobro" : `${pending} cobros`} este mes
+              </p>
+            </dd>
+          </div>
+          <div class={cell}>
+            <dt class={label}>Balance tras pagar</dt>
+            <dd>
+              <Amount value={realBalance} {currency} class="block {value} {realBalance < 0 ? 'text-destructive' : ''}" />
+              <!-- El balance real ya tiene restado lo pendiente -->
+              <p class="{note} text-subtle">tu balance real</p>
+            </dd>
+          </div>
+        </dl>
+        {#if active.some((s) => s.frequency === "YEARLY")}
+          <p class="text-[13px] text-subtle">
+            Las anuales suman 1/12 de su monto al total activo, y solo cuentan como pendientes en su mes.
+          </p>
+        {/if}
+        <RatesNotice {rates} />
+      </div>
+
+      <SubscriptionList {subscriptions} onEdit={(editing) => (form = { editing })} />
+    {/if}
   </div>
+
+  <Dialog.Root bind:open={() => form !== null, (open) => !open && close()}>
+    {#if form}
+      <SubscriptionForm
+        accounts={accounts.data}
+        categories={categories.data}
+        currencies={me.data.currencies}
+        subscription={form.editing}
+        onClose={close}
+      />
+    {/if}
+  </Dialog.Root>
+  {#if formOptions.data && formOptions.data.accounts.length > 0}<NewTransactionFab options={formOptions.data} />{/if}
 {/if}

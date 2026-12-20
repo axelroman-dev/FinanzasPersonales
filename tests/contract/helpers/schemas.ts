@@ -283,6 +283,7 @@ export const subscriptionsList = z.object({
       categoryLabel: z.string().nullable(),
       nextChargeAt: isoDate.nullable(),
       monthStatus: z.enum(["PAID", "PENDING"]).nullable(),
+      paidAt: isoDate.nullable(),
       accountRate: z.number().nullable(),
     })
   ),

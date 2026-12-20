@@ -33,7 +33,7 @@ export function dayAndMonth(date: Date | string): string {
   return new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short" }).format(new Date(date));
 }
 
-function daysText(days: number): string {
+export function daysText(days: number): string {
   return days === 0 ? "hoy" : days === 1 ? "mañana" : `en ${days} días`;
 }
 

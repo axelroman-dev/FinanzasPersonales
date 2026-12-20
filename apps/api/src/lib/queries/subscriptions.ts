@@ -2,7 +2,7 @@ import type { SessionUser } from "@finanzas/api/lib/auth";
 import { prisma } from "@finanzas/api/lib/db";
 import { calculateBalance } from "@finanzas/api/lib/balance";
 import { firstDueOnOrAfter, isDueInMonth } from "@finanzas/api/lib/subscription-schedule";
-import { getPaidSubscriptionIds, summarizeSubscriptions } from "@finanzas/api/lib/subscriptions";
+import { getSubscriptionPayments, summarizeSubscriptions } from "@finanzas/api/lib/subscriptions";
 import { chargeDueSubscriptions } from "@finanzas/api/lib/subscription-charges";
 import { getUserConverter } from "@finanzas/api/lib/exchange-rates";
 import { ratesInfo } from "@finanzas/shared/converter";
@@ -26,6 +26,8 @@ export type SubscriptionDTO = {
   nextChargeAt: string | null;
   /** Estado de este mes; null si no le toca cobro este mes */
   monthStatus: "PAID" | "PENDING" | null;
+  /** Cuándo se cobró este mes; null si no se ha cobrado */
+  paidAt: string | null;
   /** Cuántas monedas de la cuenta vale 1 de la suscripción hoy; null si falta la tasa */
   accountRate: number | null;
 };
@@ -37,7 +39,7 @@ export type SubscriptionDTO = {
 export async function getSubscriptions(user: SessionUser) {
   await chargeDueSubscriptions(user.id);
   const converter = await getUserConverter(user);
-  const [subscriptions, balance, paidIds] = await Promise.all([
+  const [subscriptions, balance, payments] = await Promise.all([
     prisma.subscription.findMany({
       where: { userId: user.id },
       orderBy: [{ isActive: "desc" }, { createdAt: "asc" }],
@@ -47,7 +49,7 @@ export async function getSubscriptions(user: SessionUser) {
       },
     }),
     calculateBalance(user.id, converter),
-    getPaidSubscriptionIds(user.id),
+    getSubscriptionPayments(user.id),
   ]);
 
   const now = new Date();
@@ -56,7 +58,7 @@ export async function getSubscriptions(user: SessionUser) {
       ...s,
       amount: converter.toBase(Number(s.amount), s.currency),
     })),
-    paidIds,
+    new Set(payments.keys()),
     now
   );
 
@@ -79,7 +81,8 @@ export async function getSubscriptions(user: SessionUser) {
     nextChargeAt: s.isActive
       ? (s.nextChargeAt ?? firstDueOnOrAfter(s, now)).toISOString()
       : null,
-    monthStatus: !s.isActive || !isDueInMonth(s, now) ? null : paidIds.has(s.id) ? "PAID" : "PENDING",
+    monthStatus: !s.isActive || !isDueInMonth(s, now) ? null : payments.has(s.id) ? "PAID" : "PENDING",
+    paidAt: payments.get(s.id)?.toISOString() ?? null,
     accountRate: converter.rate(s.currency, s.account.currency),
   }));
 

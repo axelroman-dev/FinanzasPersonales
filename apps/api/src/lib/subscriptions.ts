@@ -61,11 +61,11 @@ export function summarizeSubscriptions(
   return summary;
 }
 
-/** Ids de las suscripciones del usuario con un movimiento ligado en el mes */
-export async function getPaidSubscriptionIds(
+/** Último movimiento del mes ligado a cada suscripción del usuario, por su id */
+export async function getSubscriptionPayments(
   userId: string,
   now: Date = new Date()
-): Promise<Set<string>> {
+): Promise<Map<string, Date>> {
   const { start, end } = monthRange(now);
   const payments = await prisma.transaction.findMany({
     where: {
@@ -73,8 +73,13 @@ export async function getPaidSubscriptionIds(
       subscriptionId: { not: null },
       date: { gte: start, lte: end },
     },
-    select: { subscriptionId: true },
-    distinct: ["subscriptionId"],
+    select: { subscriptionId: true, date: true },
+    orderBy: { date: "asc" },
   });
-  return new Set(payments.map((p) => p.subscriptionId!));
+  return new Map(payments.map((p) => [p.subscriptionId!, p.date]));
+}
+
+/** Ids de las suscripciones del usuario con un movimiento ligado en el mes */
+export async function getPaidSubscriptionIds(userId: string, now: Date = new Date()): Promise<Set<string>> {
+  return new Set((await getSubscriptionPayments(userId, now)).keys());
 }
