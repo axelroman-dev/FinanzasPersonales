@@ -17,9 +17,11 @@
         try {
           theme = localStorage.getItem("finanzas.theme") || "dark";
         } catch (e) {}
-        var android = "__TAURI_INTERNALS__" in window && /android/i.test(navigator.userAgent);
+        // Android sin el puente de las barras del sistema (MainActivity.kt) se queda en oscuro
+        var locked = "__TAURI_INTERNALS__" in window && /android/i.test(navigator.userAgent) && !window.FinanzasAndroid;
         var light = theme === "light" || (theme === "system" && matchMedia("(prefers-color-scheme: light)").matches);
-        if (android || !light) document.documentElement.classList.add("dark");
+        if (locked || !light) document.documentElement.classList.add("dark");
+        else if (window.FinanzasAndroid) window.FinanzasAndroid.setLightBars(true);
         else document.querySelector('meta[name="theme-color"]').content = "#f6f6f4";
       })();
     </script>

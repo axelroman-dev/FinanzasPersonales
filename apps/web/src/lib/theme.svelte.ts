@@ -10,11 +10,14 @@ const STORAGE_KEY = "finanzas.theme";
 /** --background de cada tema: la barra del navegador en el móvil */
 const BAR_COLOR = { dark: "#0e0f11", light: "#f6f6f4" };
 
+/** En la app de Android, el puente para el color de los íconos de las barras (MainActivity.kt) */
+const androidBars = (window as { FinanzasAndroid?: { setLightBars(light: boolean): void } }).FinanzasAndroid;
+
 /**
- * En la app de Android los íconos de las barras del sistema son siempre claros
- * (MainActivity.kt) y no se verían sobre un fondo claro: se queda en oscuro.
+ * Una app de Android sin ese puente no puede oscurecer los íconos de las
+ * barras, que no se verían sobre un fondo claro: se queda en oscuro.
  */
-export const themeLocked = isNative() && /android/i.test(navigator.userAgent);
+export const themeLocked = isNative() && /android/i.test(navigator.userAgent) && !androidBars;
 
 const systemLight = window.matchMedia("(prefers-color-scheme: light)");
 
@@ -32,6 +35,7 @@ export const theme = $state({ value: read() });
 function apply() {
   const light = !themeLocked && (theme.value === "light" || (theme.value === "system" && systemLight.matches));
   document.documentElement.classList.toggle("dark", !light);
+  androidBars?.setLightBars(light);
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute("content", light ? BAR_COLOR.light : BAR_COLOR.dark);

@@ -80,3 +80,16 @@ test.describe("en celular", () => {
     await expect(page.getByRole("button", { name: "Entrar" })).toBeVisible();
   });
 });
+
+test.describe("sin servidor", () => {
+  test("dice que no hay conexión y reintenta", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: /^Hola, / })).toBeVisible();
+    await page.route("**/api/accounts**", (route) => route.abort());
+    await page.goto("/accounts/");
+    await expect(page.getByRole("alert")).toContainText("No pudimos conectar con tu servidor");
+    await page.unroute("**/api/accounts**");
+    await page.getByRole("button", { name: "Reintentar" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Cuentas" })).toBeVisible();
+  });
+});

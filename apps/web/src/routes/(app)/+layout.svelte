@@ -1,14 +1,11 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { goto } from "$app/navigation";
-  import { Loader2 } from "@lucide/svelte";
-  import { NetworkError } from "@finanzas/client/api/client";
-  import { isNative } from "@finanzas/client/platform";
   import { SIDEBAR_COOKIE } from "@finanzas/client/utils";
   import { CHANGE_PASSWORD_PATH, WELCOME_PATH } from "@finanzas/shared/routes";
+  import ErrorBox from "#lib/components/shared/ErrorBox.svelte";
   import Sidebar from "#lib/components/shared/Sidebar.svelte";
   import TabBar from "#lib/components/shared/TabBar.svelte";
-  import Button from "#lib/components/ui/Button.svelte";
   import { createAvailableUpdate, createMe } from "#lib/queries.ts";
   import { needsServer } from "#lib/native-server.svelte.ts";
 
@@ -18,7 +15,6 @@
    */
   let { children }: { children: Snippet } = $props();
 
-  const native = isNative();
   // App nativa sin servidor elegido: primero hay que elegirlo en el login
   const me = createMe(() => !needsServer());
   const update = createAvailableUpdate(() => me.data?.role === "ADMIN");
@@ -46,23 +42,9 @@
 </script>
 
 {#if me.error}
-  <div class="flex min-h-screen items-center justify-center p-4">
-    <div class="max-w-sm space-y-4 text-center">
-      <p class="text-sm text-destructive">{me.error.message}</p>
-      {#if me.error instanceof NetworkError}
-        <p class="text-xs text-muted-foreground">
-          Revisa que el servidor esté encendido y que acepte este origen en CORS_ORIGINS.
-        </p>
-      {/if}
-      <div class="flex justify-center gap-2">
-        {#if native}
-          <Button variant="outline" onclick={() => goto("/login/")}>Cambiar servidor</Button>
-        {/if}
-        <Button onclick={() => me.refetch()} disabled={me.isFetching}>
-          {#if me.isFetching}<Loader2 class="h-4 w-4 animate-spin" />{/if}
-          Reintentar
-        </Button>
-      </div>
+  <div class="flex min-h-screen items-center justify-center p-5">
+    <div class="w-full max-w-md">
+      <ErrorBox what="tu sesión" error={me.error} retrying={me.isFetching} onRetry={() => me.refetch()} />
     </div>
   </div>
 {:else if needsServer() || !me.data || redirectTo}

@@ -21,8 +21,8 @@ Actualizar esta tabla en cada PR.
 | 8 | Wishlist | Hecho (#163) |
 | 9 | Mi perfil | Hecho (#164) |
 | 10 | Panel admin | Hecho (#165) |
-| 11 | Páginas sin sesión | En revisión |
-| 12 | Cierre: estados, Android, íconos de la app y limpieza | Pendiente |
+| 11 | Páginas sin sesión | Hecho (#166) |
+| 12 | Cierre: estados, Android, íconos de la app y limpieza | En revisión |
 
 ## Decisiones
 
@@ -142,10 +142,10 @@ Login, registro, código, recuperar, cambio obligatorio, invitación y bienvenid
 - No incluido: el medidor de seguridad de la contraseña y las monedas como chips en la bienvenida (usa el mismo formulario de Mi perfil). La regla sigue en 8 caracteres o más.
 
 ### 12. Cierre
-- Estados compartidos: sin conexión, tipo de cambio de otro día, esqueletos.
-- **Android:** los íconos de las barras del sistema son siempre claros (`MainActivity.kt`); hay que cambiarlos con el tema. Hasta entonces la app de Android se queda en oscuro.
-- Favicon e íconos de las apps con el acento nuevo.
-- Contraste y teclado revisados en los dos temas.
+- **Error al cargar** (`ErrorBox`, en `PageError` y en el marco de la app): sin conexión dice «No pudimos conectar con tu servidor», con Reintentar y, en la app, Cambiar servidor. El tipo de cambio de otro día ya lo avisa `RatesNotice`, y los esqueletos son `PageSkeleton`.
+- **Android:** `MainActivity.kt` expone `window.FinanzasAndroid.setLightBars()` y `lib/theme.svelte.ts` lo llama al cambiar el tema: los íconos de las barras se oscurecen con el tema claro y el selector de tema aparece también en Android. Una app sin ese puente sigue en oscuro.
+- **Íconos:** la fuente es `apps/desktop/app-icon.svg` (acento del tema claro, `#3b4bd6`). `npm run tauri icon app-icon.json` en `apps/desktop` genera los de escritorio, Android (adaptativo: frente y fondo aparte) e iOS. El favicon y `apple-touch-icon` de la web salen del mismo dibujo.
+- **Contraste:** todos los textos (normal, secundario, tenue, acento, error, éxito y aviso) pasan AA (4.5:1) sobre el fondo, las tarjetas y el gris secundario, en los dos temas. Lo más justo es el texto tenue sobre gris secundario: 4.8 en oscuro, 4.9 en claro.
 
 ## Descartado por ahora
 - **Datos guardados para ver sin conexión** (`EstadosMobile`): guardar saldos en el dispositivo es una función aparte, con su propia decisión de seguridad.
