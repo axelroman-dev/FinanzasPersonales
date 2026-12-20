@@ -24,6 +24,7 @@ import type { TransactionFormOptions } from "#lib/components/transactions/types.
 export const queryKeys = {
   me: ["me"] as const,
   accounts: ["accounts"] as const,
+  archivedAccounts: ["accounts", "archived"] as const,
   rates: ["rates"] as const,
   publicConfig: ["public-config"] as const,
   adminUpdate: ["admin", "update"] as const,
@@ -81,6 +82,13 @@ export function createAvailableUpdate(enabled: () => boolean) {
     queryFn: () => apiGet<UpdateInfo | null>("/api/admin/update"),
     enabled: enabled(),
     staleTime: 60 * 60 * 1000,
+  }));
+}
+
+export function createArchivedAccounts() {
+  return createQuery(() => ({
+    queryKey: queryKeys.archivedAccounts,
+    queryFn: () => apiGet<AccountDTO[]>("/api/accounts?archived=true"),
   }));
 }
 

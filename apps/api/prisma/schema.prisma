@@ -14,8 +14,10 @@ enum Role {
 
 enum AccountType {
   DEBIT
+  CASH
   CREDIT
   SAVINGS
+  INVESTMENT
   VOUCHER
 }
 
@@ -156,6 +158,10 @@ model Account {
   creditLimit Decimal? @db.Decimal(14, 2)
   cutoffDay   Int? // día del mes (1-31)
   paymentDay  Int? // día del mes (1-31)
+
+  /// Archivada: no se lista ni recibe movimientos nuevos, pero conserva los que
+  /// tiene y su saldo sigue en el balance
+  archivedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

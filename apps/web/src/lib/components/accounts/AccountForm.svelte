@@ -1,18 +1,18 @@
 <script lang="ts">
   import { Dialog } from "bits-ui";
-  import { Loader2, Trash2 } from "@lucide/svelte";
+  import { Archive, Loader2 } from "@lucide/svelte";
   import type { AccountDTO } from "@finanzas/api/lib/queries/accounts";
   import { apiFetch } from "@finanzas/client/api/client";
+  import { ACCOUNT_TYPE_LABEL, ACCOUNT_TYPE_ORDER, type AccountType } from "@finanzas/shared/account-types";
   import { currencyLabel } from "@finanzas/shared/currencies";
   import Button from "#lib/components/ui/Button.svelte";
-  import Checkbox from "#lib/components/ui/Checkbox.svelte";
   import DialogContent from "#lib/components/ui/DialogContent.svelte";
   import Input from "#lib/components/ui/Input.svelte";
   import Label from "#lib/components/ui/Label.svelte";
   import Select from "#lib/components/ui/Select.svelte";
+  import Switch from "#lib/components/ui/Switch.svelte";
   import { confirm } from "#lib/confirm.svelte.ts";
-
-  type AccountType = AccountDTO["type"];
+  import { formatMoney } from "#lib/money.ts";
 
   /**
    * Formulario de una cuenta, dentro de su diálogo. Se monta cada vez que el
@@ -53,12 +53,7 @@
       (c) => ({ value: c, label: currencyLabel(c) })
     )
   );
-  const typeOptions = [
-    { value: "DEBIT", label: "Débito" },
-    { value: "CREDIT", label: "Crédito" },
-    { value: "SAVINGS", label: "Ahorro" },
-    { value: "VOUCHER", label: "Vale de despensa" },
-  ];
+  const typeOptions = ACCOUNT_TYPE_ORDER.map((value) => ({ value, label: ACCOUNT_TYPE_LABEL[value] }));
   const isVoucher = $derived(type === "VOUCHER");
 
   async function onsubmit(e: SubmitEvent) {
@@ -72,7 +67,7 @@
         type,
         balance: Number(balance) || 0,
         currency,
-        includeInBalance,
+        includeInBalance: includeInBalance && !isVoucher,
         creditLimit: credit ? Number(creditLimit) || null : null,
         cutoffDay: credit ? Number(cutoffDay) || null : null,
         paymentDay: credit ? Number(paymentDay) || null : null,
@@ -95,53 +90,42 @@
     }
   }
 
-  let usageLines = $state<string[]>([]);
-
-  async function onDelete() {
+  async function onArchive() {
     if (!initial) return;
-    // Cuánto se perdería, para avisarlo antes de confirmar
-    const check = await apiFetch(`/api/accounts/${initial.id}?check=true`, { method: "DELETE" });
-    if (!check.ok) {
-      error = "Error al eliminar";
-      return;
-    }
-    const usage = await check.json();
-    usageLines = [
-      usage.ownTxCount > 0 && `Se borrarán sus ${usage.ownTxCount} movimiento(s).`,
-      usage.transferCount > 0 &&
-        `Sus ${usage.transferCount} transferencia(s) con otras cuentas se conservan en esas cuentas como ingreso o gasto (sus saldos no cambian).`,
-      usage.subCount > 0 && `Se borrarán sus ${usage.subCount} suscripción(es).`,
-    ].filter((l): l is string => !!l);
-
-    // Siempre se confirma escribiendo el nombre: no debe bastar un clic
+    const amount = formatMoney(initial.balance, initial.currency);
+    const counts = initial.balance !== 0 && (initial.type === "CREDIT" || initial.includeInBalance);
     const ok = await confirm({
-      title: `¿Eliminar la cuenta "${initial.name}"?`,
-      description: deleteDetails,
-      confirmLabel: "Eliminar cuenta",
-      destructive: true,
-      confirmText: initial.name,
+      title: `¿Archivar la cuenta "${initial.name}"?`,
+      description: [
+        "Ya no aparecerá en tus cuentas ni al registrar movimientos. Los que tiene se conservan.",
+        counts &&
+          (initial.type === "CREDIT"
+            ? `Su deuda de ${amount} se sigue restando de tu balance real.`
+            : `Su saldo de ${amount} sigue contando en tu balance real.`),
+        "Puedes reactivarla cuando quieras.",
+      ]
+        .filter(Boolean)
+        .join(" "),
+      confirmLabel: "Archivar",
     });
     if (!ok) return;
 
+    error = null;
     pending = true;
-    // force: el usuario ya confirmó lo que se borra
-    const res = await apiFetch(`/api/accounts/${initial.id}?force=true`, { method: "DELETE" });
-    pending = false;
-    if (res.ok) onSaved();
-    else error = "Error al eliminar";
+    try {
+      const res = await apiFetch(`/api/accounts/${initial.id}`, { method: "DELETE" });
+      if (res.ok) return onSaved();
+      const data = await res.json().catch(() => ({}));
+      error = data.error || "Error al archivar";
+    } catch {
+      error = "Error al archivar";
+    } finally {
+      pending = false;
+    }
   }
 </script>
 
-{#snippet deleteDetails()}
-  {#if usageLines.length > 0}
-    <ul class="list-disc space-y-1 pl-4">
-      {#each usageLines as line (line)}<li>{line}</li>{/each}
-    </ul>
-  {/if}
-  <p>Esta acción no se puede deshacer.</p>
-{/snippet}
-
-<DialogContent>
+<DialogContent sheet>
   <div class="flex flex-col space-y-1.5 text-center sm:text-left">
     <Dialog.Title class="text-lg font-semibold leading-none tracking-tight">
       {mode === "create" ? "Nueva cuenta" : "Editar cuenta"}
@@ -151,7 +135,7 @@
     </Dialog.Description>
   </div>
 
-  <form {onsubmit} class="space-y-4">
+  <form {onsubmit} class="flex min-w-0 flex-col gap-4">
     <div class="space-y-2">
       <Label for="name">Nombre</Label>
       <Input id="name" bind:value={name} placeholder="Ej. BBVA Débito" required />
@@ -200,13 +184,20 @@
       </div>
     {/if}
 
-    <div class="flex items-center space-x-2">
-      <Checkbox id="includeInBalance" bind:checked={includeInBalance} disabled={isVoucher} />
-      <Label for="includeInBalance" class="text-sm cursor-pointer">
-        Incluir en el balance
-        {#if isVoucher}<span class="text-muted-foreground ml-1">(los vales no cuentan)</span>{/if}
-      </Label>
-    </div>
+    <!-- La deuda de una tarjeta siempre se resta -->
+    {#if type !== "CREDIT"}
+      <div class="flex min-h-14 items-center justify-between gap-3 rounded-lg border px-4 py-3">
+        <Label for="includeInBalance" class="cursor-pointer text-[15px] font-normal">
+          Incluir en el balance
+          {#if isVoucher}<span class="mt-0.5 block text-[13px] text-subtle">Los vales no cuentan</span>{/if}
+        </Label>
+        <Switch
+          id="includeInBalance"
+          bind:checked={() => includeInBalance && !isVoucher, (v) => (includeInBalance = v)}
+          disabled={isVoucher}
+        />
+      </div>
+    {/if}
 
     {#if error}
       <div class="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive">{error}</div>
@@ -214,25 +205,25 @@
 
     <div
       data-dialog-actions=""
-      class="sticky bottom-0 z-10 -mx-6 flex flex-col-reverse gap-3 border-t bg-background px-6 py-4 sm:flex-row sm:items-center justify-between [&>*:empty]:hidden [&>*]:w-full sm:[&>*]:w-auto"
+      class="sticky bottom-0 z-10 -mx-6 mt-auto flex max-sm:-mx-5 max-sm:px-5 flex-col-reverse gap-3 border-t bg-background px-6 py-4 max-sm:pb-[calc(1rem_+_var(--safe-bottom))] sm:flex-row sm:items-center justify-between [&>*:empty]:hidden [&>*]:w-full sm:[&>*]:w-auto"
     >
       {#if mode === "edit"}
         <Button
           variant="ghost"
           size="sm"
-          onclick={onDelete}
+          onclick={onArchive}
           disabled={pending}
-          class="text-destructive hover:text-destructive"
+          class="text-muted-foreground"
         >
-          <Trash2 class="h-4 w-4" />
-          Eliminar
+          <Archive class="h-4 w-4" />
+          Archivar
         </Button>
       {/if}
-      <div class="flex flex-col-reverse gap-3 sm:ml-auto sm:flex-row [&>*]:w-full sm:[&>*]:w-auto">
+      <div class="flex gap-3 sm:ml-auto">
         <Button variant="outline" onclick={onClose}>Cancelar</Button>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} class="flex-1 sm:flex-none">
           {#if pending}<Loader2 class="h-4 w-4 animate-spin" />{/if}
-          {mode === "create" ? "Crear" : "Guardar"}
+          {mode === "create" ? "Crear cuenta" : "Guardar"}
         </Button>
       </div>
     </div>

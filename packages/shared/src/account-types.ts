@@ -1,12 +1,14 @@
-export type AccountType = "DEBIT" | "CREDIT" | "SAVINGS" | "VOUCHER";
+/** Los tipos de cuenta, en el orden en que se agrupan en listas y selectores */
+export const ACCOUNT_TYPE_ORDER = ["DEBIT", "CASH", "SAVINGS", "INVESTMENT", "CREDIT", "VOUCHER"] as const;
 
-/** Orden en que se agrupan las cuentas en listas y selectores */
-export const ACCOUNT_TYPE_ORDER: AccountType[] = ["DEBIT", "CREDIT", "SAVINGS", "VOUCHER"];
+export type AccountType = (typeof ACCOUNT_TYPE_ORDER)[number];
 
 export const ACCOUNT_TYPE_LABEL: Record<AccountType, string> = {
   DEBIT: "Débito",
-  CREDIT: "Crédito",
+  CASH: "Efectivo",
   SAVINGS: "Ahorro",
+  INVESTMENT: "Inversión",
+  CREDIT: "Crédito",
   VOUCHER: "Vales de despensa",
 };
 

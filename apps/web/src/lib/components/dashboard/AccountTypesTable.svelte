@@ -37,7 +37,7 @@
           {#if extra}<span class="block text-[13px] font-normal text-subtle">{extra}</span>{/if}
         </th>
         <td class="hidden py-3 pr-3 text-subtle sm:table-cell">
-          {t.count}{#if t.currencies.length > 0}{" "}· incl. {t.currencies.join(", ")}{/if}
+          {t.count}{#if t.archived > 0}{" "}· {t.archived} {t.archived === 1 ? "archivada" : "archivadas"}{/if}{#if t.currencies.length > 0}{" "}· incl. {t.currencies.join(", ")}{/if}
         </td>
         <td class="hidden py-3 pr-6 sm:table-cell">
           <div class="h-1 overflow-hidden rounded-full bg-secondary">

@@ -10,6 +10,7 @@ import { getStorage } from "@finanzas/api/lib/storage/storage";
 import { normalizeCategoryIcon } from "@finanzas/shared/category-icon-names";
 import { defaultSubcategoryIcon } from "../../prisma/default-categories";
 import { isSupportedCurrency, type CurrencySettings } from "@finanzas/shared/currencies";
+import type { AccountType } from "@finanzas/shared/account-types";
 import { isRateProvider, parseManualRates } from "@finanzas/shared/rate-providers";
 
 /**
@@ -51,7 +52,7 @@ export type ExportData = {
 export type ExportAccount = {
   id: string;
   name: string;
-  type: "DEBIT" | "CREDIT" | "SAVINGS" | "VOUCHER";
+  type: AccountType;
   balance: number;
   currency: string;
   includeInBalance: boolean;
@@ -59,6 +60,8 @@ export type ExportAccount = {
   cutoffDay: number | null;
   paymentDay: number | null;
   createdAt: string;
+  /** No viene en las exportaciones anteriores */
+  archivedAt?: string | null;
 };
 
 export type ExportTransaction = {
@@ -202,6 +205,7 @@ export async function exportUserData(
         cutoffDay: a.cutoffDay,
         paymentDay: a.paymentDay,
         createdAt: a.createdAt.toISOString(),
+        archivedAt: a.archivedAt?.toISOString() ?? null,
       })),
       transactions: transactions.map((t) => ({
         id: t.id,
@@ -1033,6 +1037,8 @@ async function upsertAccountTx(
   existingByName: Map<string, string>
 ): Promise<string | null> {
   const existingId = existingByName.get(acc.name);
+  // Sin el dato (exportación anterior) se queda como esté
+  const archivedAt = acc.archivedAt === undefined ? undefined : acc.archivedAt && new Date(acc.archivedAt);
 
   if (existingId) {
     if (strategy === "skip") {
@@ -1050,6 +1056,7 @@ async function upsertAccountTx(
           creditLimit: acc.creditLimit,
           cutoffDay: acc.cutoffDay,
           paymentDay: acc.paymentDay,
+          archivedAt,
         },
       });
       result.updated++;
@@ -1070,6 +1077,7 @@ async function upsertAccountTx(
       creditLimit: acc.creditLimit,
       cutoffDay: acc.cutoffDay,
       paymentDay: acc.paymentDay,
+      archivedAt,
     },
   });
   existingByName.set(acc.name, created.id);

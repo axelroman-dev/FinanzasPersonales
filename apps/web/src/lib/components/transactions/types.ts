@@ -17,6 +17,8 @@ export type CategoryNode = {
 /** Opciones que necesita el formulario (GET /api/transactions/form-options) */
 export type TransactionFormOptions = {
   accounts: AccountOption[];
+  /** Para ver sus movimientos; no reciben nuevos */
+  archivedAccounts: AccountOption[];
   creditAccounts: CreditAccount[];
   categories?: CategoryNode[];
   /** Descripciones ya usadas, para sugerirlas al escribir */

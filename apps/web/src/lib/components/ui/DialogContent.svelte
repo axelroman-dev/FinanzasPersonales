@@ -36,7 +36,7 @@
     class={cn(
       "fixed inset-x-0 top-[calc(0.75rem_+_var(--safe-top))] z-50 mx-auto grid max-h-[calc(100dvh_-_1.5rem_-_var(--safe-top)_-_var(--safe-bottom))] w-[calc(100%-1.5rem)] max-w-lg gap-4 overflow-y-auto overscroll-contain rounded-xl border bg-background p-6 duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:top-[8dvh] sm:max-h-[84dvh] sm:w-full has-[[data-dialog-actions]]:pb-0 ![contain:none]",
       sheet &&
-        "max-sm:top-[calc(2rem_+_var(--safe-top))] max-sm:h-[var(--sheet)] max-sm:max-h-none max-sm:w-full max-sm:content-start max-sm:rounded-b-none max-sm:rounded-t-[20px] max-sm:border-x-0 max-sm:border-b-0 max-sm:p-5 max-sm:data-[state=open]:slide-in-from-bottom-10",
+        "max-sm:top-[calc(2rem_+_var(--safe-top))] max-sm:h-[var(--sheet)] max-sm:max-h-none max-sm:w-full max-sm:grid-rows-[auto_1fr] max-sm:rounded-b-none max-sm:rounded-t-[20px] max-sm:border-x-0 max-sm:border-b-0 max-sm:p-5 max-sm:data-[state=open]:slide-in-from-bottom-10",
       className
     )}
     {...rest}

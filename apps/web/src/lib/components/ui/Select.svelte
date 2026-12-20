@@ -41,7 +41,7 @@
       className
     )}
   >
-    <span>{selected?.label ?? placeholder}</span>
+    <span class="text-left">{selected?.label ?? placeholder}</span>
     <ChevronDown class="h-4 w-4 opacity-50" />
   </Select.Trigger>
   <Select.Portal>

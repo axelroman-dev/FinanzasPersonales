@@ -46,7 +46,8 @@
 {:else}
   {@const formOptions = options.data}
   {@const categories = formOptions.categories ?? []}
-  {@const hasAccounts = formOptions.accounts.length > 0}
+  {@const canCreate = formOptions.accounts.length > 0}
+  {@const hasAccounts = canCreate || formOptions.archivedAccounts.length > 0}
   <!-- El movimiento nuevo arranca con los filtros activos (cuenta, tipo, categoría) -->
   {@const defaults = newTransactionDefaults(
     filters,
@@ -56,7 +57,7 @@
   <div class="mx-auto max-w-[1136px] space-y-5 px-5 pb-28 pt-6 lg:space-y-7 lg:px-12 lg:pb-14 lg:pt-10">
     <header class="flex min-h-[var(--control)] items-center justify-between gap-4">
       <h1 class="page-title">Movimientos</h1>
-      {#if hasAccounts}
+      {#if canCreate}
         <TransactionDialog mode="create" options={formOptions} {defaults}>
           {#snippet trigger(props)}
             <Button {...props} class="hidden lg:inline-flex"><Plus class="h-4 w-4" />Nuevo movimiento</Button>
@@ -68,7 +69,7 @@
     {#if !hasAccounts}
       {@render empty("Primero agrega una cuenta", "Tus movimientos salen de una cuenta o entran a ella.")}
     {:else}
-      <TransactionFilters accounts={formOptions.accounts} {categories} {period} />
+      <TransactionFilters accounts={formOptions.accounts} archivedAccounts={formOptions.archivedAccounts} {categories} {period} />
 
       {#if totals && totals.count > 0}
         {@const currency = totals.rates.base}
@@ -110,7 +111,7 @@
       </div>
     {/if}
   </div>
-  {#if hasAccounts}<NewTransactionFab options={formOptions} {defaults} />{/if}
+  {#if canCreate}<NewTransactionFab options={formOptions} {defaults} />{/if}
 {/if}
 
 {#snippet empty(title: string, text: string)}
@@ -120,7 +121,7 @@
     </div>
     <h2 class="text-lg font-semibold">{title}</h2>
     <p class="text-[15px] text-muted-foreground">{text}</p>
-    {#if options.data?.accounts.length === 0}
+    {#if options.data && options.data.accounts.length + options.data.archivedAccounts.length === 0}
       <a href="/accounts/" class={buttonVariants({ class: "mt-3" })}>Ir a Cuentas</a>
     {/if}
   </div>

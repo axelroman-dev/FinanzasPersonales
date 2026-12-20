@@ -70,7 +70,8 @@ export async function createAccount(
   { name, balance, type }: { name: string; balance: number; type?: string }
 ) {
   await page.goto("/accounts/");
-  await page.getByRole("button", { name: "Nueva cuenta" }).click();
+  // Sin cuentas el botón es «Crear primera cuenta»
+  await page.getByRole("button", { name: /^(Nueva cuenta|Crear primera cuenta)$/ }).click();
   const dialog = page.getByRole("dialog", { name: "Nueva cuenta" });
   await dialog.getByLabel("Nombre", { exact: true }).fill(name);
   if (type) {

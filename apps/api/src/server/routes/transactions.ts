@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Account, AccountType } from "@prisma/client";
+import { archivedError } from "@finanzas/api/lib/accounts";
 import { prisma } from "@finanzas/api/lib/db";
 import { listTransactions, pageTransactions } from "@finanzas/api/lib/queries/transactions";
 import { parseTransactionFilters, type TransactionFilters } from "@finanzas/shared/transaction-filters";
@@ -69,17 +70,20 @@ const fail = (error: string, status: 400 | 404): Failure => ({ error, status });
 
 /**
  * Valida la cuenta destino de una transferencia: requerida, distinta de la de
- * origen, del usuario y en la misma moneda. Devuelve su tipo.
+ * origen, del usuario, en la misma moneda y sin archivar (salvo las de
+ * `keep`, que ya eran del movimiento). Devuelve su tipo.
  */
 async function checkTransferAccount(
   userId: string,
   account: Account,
-  transferAccountId: string | null | undefined
+  transferAccountId: string | null | undefined,
+  keep: (string | null)[] = []
 ): Promise<Failure | { type: AccountType }> {
   if (!transferAccountId) return fail("Cuenta destino requerida", 400);
   if (transferAccountId === account.id) return fail("Las cuentas deben ser distintas", 400);
   const transfer = await prisma.account.findFirst({ where: { id: transferAccountId, userId } });
   if (!transfer) return fail("Cuenta destino no encontrada", 404);
+  if (transfer.archivedAt && !keep.includes(transfer.id)) return fail(archivedError(transfer), 400);
   if (transfer.currency !== account.currency) {
     return fail(`No se puede transferir entre cuentas en ${account.currency} y ${transfer.currency}`, 400);
   }
@@ -152,6 +156,7 @@ export const transactions = new Hono<AppEnv>()
         where: { id: data.accountId, userId: user.id },
       });
       if (!account) return c.json({ error: "Cuenta no encontrada" }, 404);
+      if (account.archivedAt) return c.json({ error: archivedError(account) }, 400);
 
       let transferAccountType: AccountType | null = null;
       if (data.type === "TRANSFER") {
@@ -283,10 +288,15 @@ export const transactions = new Hono<AppEnv>()
 
       const account = await prisma.account.findFirst({ where: { id: accountId, userId: user.id } });
       if (!account) return c.json({ error: "Cuenta no encontrada" }, 404);
+      // Lo que ya era de una cuenta archivada se puede corregir
+      const current = [existing.accountId, existing.transferAccountId];
+      if (account.archivedAt && !current.includes(account.id)) {
+        return c.json({ error: archivedError(account) }, 400);
+      }
 
       let transferAccountType: AccountType | null = null;
       if (type === "TRANSFER") {
-        const transfer = await checkTransferAccount(user.id, account, transferAccountId);
+        const transfer = await checkTransferAccount(user.id, account, transferAccountId, current);
         if ("error" in transfer) return c.json({ error: transfer.error }, transfer.status);
         transferAccountType = transfer.type;
       }

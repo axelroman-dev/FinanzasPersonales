@@ -66,7 +66,18 @@ describe("GET /api/dashboard: comparación y tipos de cuenta", () => {
     await createAccount(user.session, { type: "SAVINGS", balance: 100 });
     await createAccount(user.session, { type: "SAVINGS", balance: 10, currency: "USD" });
     const body = dashboard.parse((await get("/api/dashboard", { session: user.session })).body);
-    expect(body.balance.accountTypes).toEqual([{ type: "SAVINGS", count: 2, subtotal: 300, currencies: ["USD"] }]);
+    expect(body.balance.accountTypes).toEqual([{ type: "SAVINGS", count: 2, archived: 0, subtotal: 300, currencies: ["USD"] }]);
+  });
+
+  it("efectivo e inversión cuentan en el balance; sirven para pagar una tarjeta", async () => {
+    const user = await loggedInUser({ categories: false });
+    const cash = await createAccount(user.session, { type: "CASH", balance: 500 });
+    await createAccount(user.session, { type: "INVESTMENT", balance: 1000 });
+    const card = await createAccount(user.session, { type: "CREDIT", balance: 200 });
+    await createTransaction(user.session, { type: "TRANSFER", accountId: cash, transferAccountId: card, amount: 50 });
+    const body = dashboard.parse((await get("/api/dashboard", { session: user.session })).body);
+    expect(body.balance).toMatchObject({ cashAvailable: 1450, creditUsed: 150, realBalance: 1300 });
+    expect(body.balance.accountTypes.map((t) => t.type)).toEqual(["CASH", "INVESTMENT", "CREDIT"]);
   });
 });
 

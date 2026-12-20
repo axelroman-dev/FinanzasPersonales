@@ -21,8 +21,12 @@
    * Filtros de la lista: viven en la URL (?period=&from=&to=&type=&accountId=
    * &categoryId=&q=). En el celular son una fila de chips que se desliza.
    */
-  let { accounts, categories, period }: { accounts: Account[]; categories?: CategoryNode[]; period: Period } =
-    $props();
+  let {
+    accounts,
+    archivedAccounts,
+    categories,
+    period,
+  }: { accounts: Account[]; archivedAccounts: Account[]; categories?: CategoryNode[]; period: Period } = $props();
 
   const params = $derived(page.url.searchParams);
 
@@ -108,9 +112,15 @@
       options: accounts
         .filter((a) => a.type === type)
         .map((a) => ({ value: a.id, label: a.name, keywords: [ACCOUNT_TYPE_LABEL[type]] })),
-    })).filter((g) => g.options.length > 0),
-  ]);
-  const selectedAccount = $derived(accounts.find((a) => a.id === params.get("accountId"))?.name);
+    })),
+    {
+      key: "archived",
+      heading: true,
+      class: "border-t mt-1 pt-1",
+      options: archivedAccounts.map((a) => ({ value: a.id, label: a.name, keywords: ["Archivadas"] })),
+    },
+  ].filter((g) => g.options.length > 0));
+  const selectedAccount = $derived([...accounts, ...archivedAccounts].find((a) => a.id === params.get("accountId"))?.name);
 
   /**
    * Categorías agrupadas por principal. Para filtrar, la principal sí se
@@ -235,7 +245,7 @@
     >
       {#snippet selected()}{selectedAccount ?? "Cuenta"}{/snippet}
       {#snippet heading(group)}
-        <span class="text-[11px] uppercase tracking-wide">{ACCOUNT_TYPE_LABEL[group.key as AccountType]}</span>
+        <span class="text-[11px] uppercase tracking-wide">{ACCOUNT_TYPE_LABEL[group.key as AccountType] ?? "Archivadas"}</span>
       {/snippet}
     </Combobox>
 

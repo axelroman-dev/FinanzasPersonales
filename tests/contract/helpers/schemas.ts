@@ -97,7 +97,7 @@ export const categoryMonthTotals = z.object({
   ),
 });
 
-const accountType = z.enum(["DEBIT", "CREDIT", "SAVINGS", "VOUCHER"]);
+const accountType = z.enum(["DEBIT", "CASH", "CREDIT", "SAVINGS", "INVESTMENT", "VOUCHER"]);
 
 export const accountDTO = z.object({
   id: z.string(),
@@ -110,6 +110,8 @@ export const accountDTO = z.object({
   cutoffDay: z.number().int().nullable(),
   paymentDay: z.number().int().nullable(),
   currencyLocked: z.boolean(),
+  msiPending: z.number(),
+  archivedAt: isoDate.nullable(),
 });
 
 /** Fila de Account tal cual (POST/PATCH) */
@@ -124,6 +126,7 @@ export const accountRow = z.object({
   creditLimit: decimal.nullable(),
   cutoffDay: z.number().int().nullable(),
   paymentDay: z.number().int().nullable(),
+  archivedAt: isoDate.nullable(),
   createdAt: isoDate,
   updatedAt: isoDate,
 });
@@ -200,6 +203,15 @@ export const transactionPage = z.object({
 
 export const formOptions = z.object({
   accounts: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      type: accountType,
+      balance: z.number(),
+      currency: z.string(),
+    })
+  ),
+  archivedAccounts: z.array(
     z.object({
       id: z.string(),
       name: z.string(),
@@ -319,6 +331,7 @@ export const dashboard = z.object({
       z.object({
         type: z.string(),
         count: z.number().int(),
+        archived: z.number().int(),
         subtotal: z.number(),
         currencies: z.array(z.string()),
       })

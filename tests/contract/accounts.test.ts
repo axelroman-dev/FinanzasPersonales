@@ -8,7 +8,7 @@ import {
   prisma,
   type LoggedIn,
 } from "./helpers/fixtures";
-import { accountDTO, accountRow, accountUsage, transactionDTO } from "./helpers/schemas";
+import { accountDTO, accountRow, accountUsage, formOptions, transactionDTO } from "./helpers/schemas";
 
 let user: LoggedIn;
 beforeAll(async () => {
@@ -110,6 +110,23 @@ describe("GET /api/accounts", () => {
     expect(accounts[1].creditLimit).toBe(5000);
   });
 
+  it("msiPending: las mensualidades que aún no llegan", async () => {
+    const fresh = await loggedInUser({ categories: false });
+    const card = await createAccount(fresh.session, { type: "CREDIT", balance: 0 });
+    const parent = await prisma.transaction.create({
+      data: { userId: fresh.id, accountId: card, type: "EXPENSE", amount: 300, description: "Silla", date: new Date(), isMsi: true, msiInstallments: 3 },
+    });
+    const day = 86_400_000;
+    await prisma.transaction.createMany({
+      data: [-day, 30 * day, 60 * day].map((offset) => ({
+        userId: fresh.id, accountId: card, type: "EXPENSE" as const, amount: 100, description: "Silla",
+        date: new Date(Date.now() + offset), isMsi: true, msiParentId: parent.id,
+      })),
+    });
+    const [account] = accountDTO.array().parse((await get("/api/accounts", { session: fresh.session })).body);
+    expect(account.msiPending).toBe(200);
+  });
+
   it("currencyLocked con transferencias", async () => {
     const fresh = await loggedInUser({ categories: false });
     const a = await createAccount(fresh.session, { name: "A", balance: 100 });
@@ -130,6 +147,12 @@ describe("PATCH /api/accounts/:id", () => {
     const txs = await get(`/api/transactions?accountId=${id}`, { session: user.session });
     const adjustment = txs.body.find((t: { isAdjustment: boolean; isInitialBalance: boolean }) => t.isAdjustment && !t.isInitialBalance);
     expect(adjustment).toMatchObject({ type: "EXPENSE", amount: 20 });
+  });
+
+  it("al pasar a vales deja de contar en el balance", async () => {
+    const id = await createAccount(user.session, { balance: 100 });
+    const res = await patch(`/api/accounts/${id}`, { type: "VOUCHER", includeInBalance: true }, { session: user.session });
+    expect(accountRow.parse(res.body)).toMatchObject({ type: "VOUCHER", includeInBalance: false });
   });
 
   it("el mismo balance no crea ajuste", async () => {
@@ -165,62 +188,111 @@ describe("PATCH /api/accounts/:id", () => {
   });
 });
 
-describe("DELETE /api/accounts/:id", () => {
-  it("sin uso se borra directo", async () => {
-    const id = await createAccount(user.session);
-    const res = await del(`/api/accounts/${id}`, { session: user.session });
+describe("nombres repetidos", () => {
+  it("no se puede crear ni renombrar a uno que ya existe, aunque esté archivado", async () => {
+    const { session } = await loggedInUser({ categories: false });
+    const id = await createAccount(session, { name: "Nómina" });
+    const other = await createAccount(session, { name: "Otra" });
+    const create = (name: string) => post("/api/accounts", { name, type: "CASH", balance: 0 }, { session });
+
+    const active = await create(" nomina ");
+    expect(active.status).toBe(409);
+    expect(active.body).toEqual({ error: "Ya tienes una cuenta llamada «Nómina»" });
+    expect((await patch(`/api/accounts/${other}`, { name: "NÓMINA" }, { session })).status).toBe(409);
+    // Cambiarle a la misma las mayúsculas sí se puede
+    expect((await patch(`/api/accounts/${id}`, { name: "NÓMINA" }, { session })).status).toBe(200);
+
+    await del(`/api/accounts/${id}`, { session });
+    const archived = await create("Nómina");
+    expect(archived.status).toBe(409);
+    expect(archived.body.error).toBe("Ya tienes una cuenta archivada llamada «NÓMINA»: reactívala o usa otro nombre");
+  });
+
+  it("otro usuario sí puede usar el mismo", async () => {
+    await createAccount(user.session, { name: "Compartido" });
+    const other = await loggedInUser({ categories: false });
+    await createAccount(other.session, { name: "Compartido" });
+  });
+});
+
+describe("DELETE /api/accounts/:id (archivar)", () => {
+  it("conserva movimientos, transferencias y balance real; se puede reactivar", async () => {
+    const { session } = await loggedInUser({ categories: false });
+    const id = await createAccount(session, { balance: 100 });
+    const other = await createAccount(session, { balance: 0 });
+    const transfer = await createTransaction(session, { type: "TRANSFER", accountId: id, transferAccountId: other, amount: 40 });
+    const realBalance = async () => (await get("/api/dashboard", { session })).body.balance.realBalance;
+    const ids = async (query = "") =>
+      accountDTO.array().parse((await get(`/api/accounts${query}`, { session })).body).map((a) => a.id);
+    expect(await realBalance()).toBe(100);
+
+    // Con force, como la mandan las apps instaladas anteriores
+    const res = await del(`/api/accounts/${id}?force=true`, { session });
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ ok: true, deletedTxs: 0, convertedTransfers: 0, deletedSubs: 0 });
+    expect(await ids()).toEqual([other]);
+    expect(await ids("?archived=true")).toEqual([id]);
+    expect(await realBalance()).toBe(100);
+    expect((await get("/api/transactions", { session })).body).toHaveLength(2);
+
+    const options = formOptions.parse((await get("/api/transactions/form-options", { session })).body);
+    expect(options.accounts.map((a) => a.id)).toEqual([other]);
+    expect(options.archivedAccounts.map((a) => a.id)).toEqual([id]);
+
+    // Lo que ya tenía se puede corregir
+    expect((await patch(`/api/transactions/${transfer}`, { amount: 30 }, { session })).status).toBe(200);
+    expect(await accountBalance(id)).toBe(70);
+
+    expect((await post(`/api/accounts/${id}/restore`, {}, { session })).status).toBe(200);
+    expect(await ids("?archived=true")).toEqual([]);
+    expect(await ids()).toHaveLength(2);
   });
 
-  it("?check=true informa el uso sin borrar", async () => {
-    const id = await createAccount(user.session, { balance: 10 });
-    const res = await del(`/api/accounts/${id}?check=true`, { session: user.session });
-    expect(res.status).toBe(200);
-    expect(accountUsage.parse(res.body)).toEqual({ txCount: 1, ownTxCount: 1, transferCount: 0, subCount: 0 });
-    expect(await prisma.account.findUnique({ where: { id } })).not.toBeNull();
+  it("archivada no recibe movimientos, transferencias ni suscripciones", async () => {
+    const { session } = await loggedInUser({ categories: false });
+    const id = await createAccount(session, { name: "Vieja" });
+    const other = await createAccount(session, { balance: 50 });
+    const expense = await createTransaction(session, { accountId: other, amount: 5 });
+    await del(`/api/accounts/${id}`, { session });
+    const base = { amount: 1, date: "2026-03-10", description: "x" };
+    const results = await Promise.all([
+      post("/api/transactions", { ...base, type: "EXPENSE", accountId: id }, { session }),
+      post("/api/transactions", { ...base, type: "TRANSFER", accountId: other, transferAccountId: id }, { session }),
+      patch(`/api/transactions/${expense}`, { accountId: id }, { session }),
+      post("/api/subscriptions", { name: "s", amount: 1, billingDay: 1, accountId: id }, { session }),
+    ]);
+    for (const res of results) {
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ error: "La cuenta «Vieja» está archivada: reactívala para usarla" });
+    }
   });
 
-  it("en uso → 409; con ?force=true borra y convierte las transferencias", async () => {
-    const id = await createAccount(user.session, { balance: 100 });
-    const other = await createAccount(user.session, { balance: 0 });
-    await createTransaction(user.session, { type: "TRANSFER", accountId: id, transferAccountId: other, amount: 40 });
-
+  it("con suscripciones activas → 409", async () => {
+    const id = await createAccount(user.session);
+    const sub = await post("/api/subscriptions", { name: "Streaming", amount: 100, billingDay: 28, accountId: id }, { session: user.session });
     const blocked = await del(`/api/accounts/${id}`, { session: user.session });
     expect(blocked.status).toBe(409);
-    expect(blocked.body).toMatchObject({
-      error: "Cuenta en uso",
-      txCount: 2,
-      ownTxCount: 1,
-      transferCount: 1,
-      subCount: 0,
-    });
-    expect(blocked.body.message).toBeTypeOf("string");
+    expect(blocked.body.error).toContain("1 suscripción activa");
 
-    const forced = await del(`/api/accounts/${id}?force=true`, { session: user.session });
-    expect(forced.status).toBe(200);
-    expect(forced.body).toEqual({ ok: true, deletedTxs: 1, convertedTransfers: 1, deletedSubs: 0 });
-    // La otra cuenta conserva su mitad y su balance
-    expect(await accountBalance(other)).toBe(40);
-    const left = await get(`/api/transactions?accountId=${other}`, { session: user.session });
-    expect(left.body).toHaveLength(1);
-    expect(left.body[0].type).toBe("INCOME");
+    await patch(`/api/subscriptions/${sub.body.id}`, { isActive: false }, { session: user.session });
+    expect((await del(`/api/accounts/${id}`, { session: user.session })).status).toBe(200);
+    const activate = await patch(`/api/subscriptions/${sub.body.id}`, { isActive: true }, { session: user.session });
+    expect(activate.status).toBe(400);
   });
 
-  it("inexistente → 404", async () => {
-    const res = await del("/api/accounts/no-existe", { session: user.session });
-    expect(res.status).toBe(404);
-    expect(res.body).toEqual({ error: "No encontrado" });
+  it("?check=true informa el uso sin archivar", async () => {
+    const id = await createAccount(user.session, { balance: 10 });
+    const res = await del(`/api/accounts/${id}?check=true`, { session: user.session });
+    expect(accountUsage.parse(res.body)).toEqual({ txCount: 1, ownTxCount: 1, transferCount: 0, subCount: 0 });
+    expect((await prisma.account.findUniqueOrThrow({ where: { id } })).archivedAt).toBeNull();
   });
 
-  it("borra también sus suscripciones", async () => {
-    const id = await createAccount(user.session);
-    await post(
-      "/api/subscriptions",
-      { name: "Streaming", amount: 100, billingDay: 28, accountId: id, isActive: false },
-      { session: user.session }
-    );
-    const res = await del(`/api/accounts/${id}?force=true`, { session: user.session });
-    expect(res.body).toMatchObject({ ok: true, deletedSubs: 1 });
+  it("inexistente o de otro usuario → 404", async () => {
+    const other = await loggedInUser({ categories: false });
+    const id = await createAccount(other.session);
+    for (const path of ["no-existe", id]) {
+      expect((await del(`/api/accounts/${path}`, { session: user.session })).status).toBe(404);
+      expect((await post(`/api/accounts/${path}/restore`, {}, { session: user.session })).status).toBe(404);
+    }
   });
 });
