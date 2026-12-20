@@ -14,6 +14,10 @@
   let error = $state<string | null>(null);
   let notice = $state<string | null>(null);
   let cooldown = $state(RESEND_COOLDOWN_S);
+  let input = $state<HTMLInputElement>();
+
+  // Al llegar a este paso, el código es lo único que falta escribir
+  $effect(() => input?.focus());
 
   $effect(() => {
     if (cooldown <= 0) return;
@@ -93,7 +97,7 @@
       inputmode="numeric"
       autocomplete="one-time-code"
       maxlength={6}
-      autofocus
+      bind:this={input}
       class="peer absolute inset-0 z-10 h-full w-full cursor-text opacity-0"
     />
     <div class="grid grid-cols-6 gap-2" aria-hidden="true">
