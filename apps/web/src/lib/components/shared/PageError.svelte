@@ -1,10 +1,20 @@
 <script lang="ts">
-  import { cn } from "@finanzas/client/utils";
+  import { useQueryClient } from "@tanstack/svelte-query";
+  import ErrorBox from "./ErrorBox.svelte";
 
-  /** `what`: qué no se cargó, p. ej. "las cuentas" */
-  let { what, error, width = "max-w-7xl" }: { what: string; error: Error; width?: string } = $props();
+  /** `what`: qué no se cargó, p. ej. "las cuentas". Reintentar vuelve a pedir lo de la página */
+  let { what, error }: { what: string; error: Error } = $props();
+
+  const queryClient = useQueryClient();
+  let retrying = $state(false);
+
+  async function onRetry() {
+    retrying = true;
+    await queryClient.refetchQueries({ type: "active" });
+    retrying = false;
+  }
 </script>
 
-<div class={cn("p-4 sm:p-6 md:p-8 mx-auto", width)}>
-  <p class="text-sm text-destructive">No se pudieron cargar {what}: {error.message}</p>
+<div class="mx-auto max-w-[1136px] px-5 pb-28 pt-6 lg:px-12 lg:pb-14 lg:pt-10">
+  <div class="max-w-2xl"><ErrorBox {what} {error} {retrying} {onRetry} /></div>
 </div>
