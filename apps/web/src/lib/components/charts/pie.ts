@@ -1,8 +1,7 @@
 /**
- * Geometría de la dona, copiada de recharts 2 (Pie y Sector) para que se vea
- * igual que en apps/web: ángulos en grados, 0 a la derecha y en sentido
- * antihorario, y un giro completo se queda en 359.999° para que el arco SVG
- * no degenere.
+ * Geometría de la dona (de Pie y Sector de recharts 2): ángulos en grados, 0
+ * a la derecha y en sentido antihorario, y un giro completo se queda en
+ * 359.999° para que el arco SVG no degenere.
  */
 const RADIAN = Math.PI / 180;
 
