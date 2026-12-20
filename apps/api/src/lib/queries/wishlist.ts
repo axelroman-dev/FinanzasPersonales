@@ -14,6 +14,8 @@ export type WishlistItemDTO = {
   targetPrice: number | null;
   priceUpdatedAt: string;
   purchased: boolean;
+  /** Cuándo se marcó comprado */
+  purchasedAt: string | null;
 };
 
 /** Productos (los más nuevos primero) y el total de lo pendiente en la moneda principal */
@@ -32,6 +34,7 @@ export async function getWishlist(user: SessionUser) {
     targetPrice: r.targetPrice === null ? null : Number(r.targetPrice),
     priceUpdatedAt: r.priceUpdatedAt.toISOString(),
     purchased: r.purchasedAt !== null,
+    purchasedAt: r.purchasedAt?.toISOString() ?? null,
   }));
 
   const converter = await getConverter(user.id, user, [

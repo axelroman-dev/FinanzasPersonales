@@ -58,6 +58,8 @@ describe("GET /api/wishlist", () => {
     const list = wishlist.parse(res.body);
     expect(list.items.map((i) => i.name)).toEqual(["Comprado", "En dólares", "Primero"]);
     expect(list.items[0].purchased).toBe(true);
+    expect(list.items[0].purchasedAt).not.toBeNull();
+    expect(list.items[1].purchasedAt).toBeNull();
     expect(list.summary).toEqual({ pendingCount: 2, total: 300, atTargetCount: 1 });
     expect(list.rates.base).toBe("MXN");
   });
