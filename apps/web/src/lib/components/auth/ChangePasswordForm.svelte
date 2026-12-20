@@ -115,8 +115,8 @@
     <div class="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive">{error}</div>
   {/if}
 
-  <Button type="submit" disabled={pending} class="w-full sm:w-auto">
+  <Button type="submit" size={isMandatory ? "lg" : "default"} disabled={pending} class="w-full {isMandatory ? '' : 'sm:w-auto'}">
     {#if pending}<Loader2 class="h-4 w-4 animate-spin" />{/if}
-    Cambiar contraseña
+    {isMandatory ? "Guardar y continuar" : "Cambiar contraseña"}
   </Button>
 </form>

@@ -64,23 +64,24 @@
   }
 </script>
 
-<AuthShell subtitle="Inicia sesión">
+<AuthShell title="Inicia sesión" description="Tu balance real te espera.">
+  {#if native}<ServerPicker />{/if}
   {#if page.url.searchParams.get("reset") === "1"}
-    <div class="mb-4 rounded-md border border-primary/30 bg-primary/10 p-3 text-sm text-primary">
+    <div class="mb-5 rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-success">
       Tu contraseña se actualizó. Inicia sesión con la nueva.
     </div>
   {/if}
   {#if ready}
   <form {onsubmit} class="space-y-4">
     <div class="space-y-2">
-      <Label for="email">Email</Label>
+      <Label for="email">Correo</Label>
       <Input
         id="email"
         name="email"
         type="email"
         required
         autocomplete="email"
-        placeholder="tu@email.com"
+        placeholder="tu@correo.com"
         bind:value={email}
       />
     </div>
@@ -88,7 +89,7 @@
       <div class="flex items-baseline justify-between gap-2">
         <Label for="password">Contraseña</Label>
         {#if config.data?.canResetPassword}
-          <a href="/forgot-password/" class="text-xs text-primary hover:underline">¿Olvidaste tu contraseña?</a>
+          <a href="/forgot-password/" class="text-[13px] font-medium text-primary hover:underline">¿Olvidaste tu contraseña?</a>
         {/if}
       </div>
       <Input
@@ -105,25 +106,24 @@
 
     <div class="flex items-center gap-2">
       <Checkbox id="remember" name="remember" bind:checked={remember} />
-      <Label for="remember" class="text-sm font-normal">Recordar mi correo</Label>
+      <Label for="remember" class="text-sm font-normal text-muted-foreground">Recordar mi correo</Label>
     </div>
 
     {#if formError}
-      <div class="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive">
+      <div class="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
         {formError}
       </div>
     {/if}
 
-    <Button type="submit" disabled={pending} class="w-full">
+    <Button type="submit" size="lg" disabled={pending} class="w-full">
       {pending ? "Entrando..." : "Entrar"}
     </Button>
 
     {#if config.data?.allowRegistration}
       <p class="text-center text-sm text-muted-foreground">
-        ¿No tienes cuenta? <a href="/register/" class="text-primary hover:underline">Regístrate</a>
+        ¿No tienes cuenta? <a href="/register/" class="font-medium text-primary hover:underline">Regístrate</a>
       </p>
     {/if}
   </form>
   {/if}
-  {#if native}<ServerPicker />{/if}
 </AuthShell>

@@ -57,12 +57,12 @@
 {#if invite.isPending}
   <div class="min-h-screen" aria-busy="true"></div>
 {:else}
-  <AuthShell subtitle={invite.data ? "Crea tu contraseña" : "Invitación"}>
+  <AuthShell eyebrow="Invitación" title={invite.data ? "Crea tu contraseña" : "Invitación vencida"}>
     {#if invite.data}
       <form {onsubmit} class="space-y-4">
         <!-- Para que el gestor de contraseñas la guarde con el usuario correcto -->
         <input type="email" name="username" value={invite.data.email} autocomplete="username" readonly hidden />
-        <p class="text-sm text-muted-foreground">
+        <p class="-mt-3 text-[15px] text-muted-foreground">
           Hola, <span class="font-medium text-foreground">{invite.data.name.split(" ")[0]}</span>. Crea tu contraseña
           para entrar con <span class="font-medium text-foreground">{invite.data.email}</span>.
         </p>
@@ -83,16 +83,16 @@
           <Input id="confirm" name="confirm" type="password" required minlength={8} autocomplete="new-password" />
         </div>
         {#if error}
-          <div class="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive">
+          <div class="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
             {error}
           </div>
         {/if}
-        <Button type="submit" disabled={pending} class="w-full">
+        <Button type="submit" size="lg" disabled={pending} class="w-full">
           {pending ? "Guardando..." : "Crear contraseña y entrar"}
         </Button>
       </form>
     {:else}
-      <p class="text-center text-sm text-muted-foreground">
+      <p class="text-[15px] text-muted-foreground">
         Esta invitación no es válida o ya venció (duran 7 días y solo se pueden usar una vez). Pide al administrador que
         te la reenvíe.
       </p>

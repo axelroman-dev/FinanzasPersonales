@@ -5,7 +5,7 @@ test.describe("sesión", () => {
     await page.goto("/accounts/");
     await expect(page).toHaveURL(/\/login\/?\?callbackUrl=%2Faccounts/);
 
-    await page.getByLabel("Email", { exact: true }).fill(user.email);
+    await page.getByLabel("Correo", { exact: true }).fill(user.email);
     await page.getByLabel("Contraseña", { exact: true }).fill(user.password);
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Cuentas" })).toBeVisible();
@@ -13,7 +13,7 @@ test.describe("sesión", () => {
 
   test("con la contraseña equivocada muestra el error y no entra", async ({ page, user }) => {
     await page.goto("/login");
-    await page.getByLabel("Email", { exact: true }).fill(user.email);
+    await page.getByLabel("Correo", { exact: true }).fill(user.email);
     await page.getByLabel("Contraseña", { exact: true }).fill("no-es-la-contraseña");
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page.getByText("Credenciales inválidas")).toBeVisible();
@@ -39,7 +39,7 @@ test.describe("sesión", () => {
 
   test("recordar el correo lo deja puesto la próxima vez", async ({ page, user }) => {
     await page.goto("/login");
-    await page.getByLabel("Email", { exact: true }).fill(user.email);
+    await page.getByLabel("Correo", { exact: true }).fill(user.email);
     await page.getByLabel("Contraseña", { exact: true }).fill(user.password);
     await page.getByLabel("Recordar mi correo", { exact: true }).check();
     await page.getByRole("button", { name: "Entrar" }).click();
@@ -47,6 +47,6 @@ test.describe("sesión", () => {
 
     await page.getByRole("button", { name: "Cerrar sesión" }).click();
     await page.getByRole("button", { name: "Sí, cerrar sesión" }).click();
-    await expect(page.getByLabel("Email", { exact: true })).toHaveValue(user.email);
+    await expect(page.getByLabel("Correo", { exact: true })).toHaveValue(user.email);
   });
 });

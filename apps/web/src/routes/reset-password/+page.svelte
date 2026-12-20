@@ -48,14 +48,14 @@
   }
 </script>
 
-<AuthShell subtitle="Crea una contraseña nueva">
+<AuthShell eyebrow="Recuperar acceso" title={link.data || link.isPending ? "Crea una contraseña nueva" : "Enlace vencido"}>
   {#if link.isPending}
     <!-- Revisando el enlace -->
   {:else if link.data}
     <form {onsubmit} class="space-y-4">
       <!-- Para que el gestor de contraseñas la guarde con el usuario correcto -->
       <input type="email" name="username" value={link.data.email} autocomplete="username" readonly hidden />
-      <p class="text-sm text-muted-foreground">
+      <p class="-mt-3 text-[15px] text-muted-foreground">
         Cuenta: <span class="font-medium text-foreground">{link.data.email}</span>
       </p>
       <div class="space-y-2">
@@ -75,16 +75,16 @@
         <Input id="confirm" name="confirm" type="password" required minlength={8} autocomplete="new-password" />
       </div>
       {#if error}
-        <div class="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive">{error}</div>
+        <div class="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">{error}</div>
       {/if}
-      <Button type="submit" disabled={pending} class="w-full">{pending ? "Guardando..." : "Guardar contraseña"}</Button>
+      <Button type="submit" size="lg" disabled={pending} class="w-full">{pending ? "Guardando..." : "Guardar contraseña"}</Button>
     </form>
   {:else}
-    <div class="space-y-4 text-center">
-      <p class="text-sm text-muted-foreground">
+    <div class="space-y-4">
+      <p class="text-[15px] text-muted-foreground">
         Este enlace no es válido o ya venció. Los enlaces duran 1 hora y solo se pueden usar una vez.
       </p>
-      <a href="/forgot-password/" class="text-sm text-primary hover:underline">Pedir un enlace nuevo</a>
+      <a href="/forgot-password/" class="text-sm font-medium text-primary hover:underline">Pedir un enlace nuevo</a>
     </div>
   {/if}
 </AuthShell>

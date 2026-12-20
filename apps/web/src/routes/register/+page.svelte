@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Wallet } from "@lucide/svelte";
   import { goto } from "$app/navigation";
   import { useQueryClient } from "@tanstack/svelte-query";
   import { apiFetch } from "@finanzas/client/api/client";
   import { signInWithPassword } from "@finanzas/client/session";
+  import AuthShell from "#lib/components/shared/AuthShell.svelte";
   import VerifyCode from "#lib/components/auth/VerifyCode.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Input from "#lib/components/ui/Input.svelte";
@@ -78,112 +78,89 @@
 {#if !config.data}
   <div class="min-h-screen" aria-busy="true"></div>
 {:else if !config.data.allowRegistration}
-  <div class="min-h-screen flex items-center justify-center bg-background p-4">
-    <div class="w-full max-w-sm text-center">
-      <div class="mx-auto h-12 w-12 rounded-lg bg-muted flex items-center justify-center mb-4">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="h-6 w-6 text-muted-foreground"
-        >
-          <circle cx="12" cy="12" r="10" />
-          <line x1="12" y1="8" x2="12" y2="12" />
-          <line x1="12" y1="16" x2="12.01" y2="16" />
-        </svg>
-      </div>
-      <h1 class="text-2xl font-bold mb-2">Registro deshabilitado</h1>
-      <p class="text-sm text-muted-foreground">
-        El registro de nuevos usuarios está deshabilitado por el administrador. Si necesitas una cuenta, contacta al
-        administrador.
-      </p>
-    </div>
-  </div>
+  <AuthShell
+    title="Registro deshabilitado"
+    description="El administrador cerró el registro de usuarios nuevos. Si necesitas una cuenta, pídele que te invite."
+  >
+    <a href="/login/" class="text-sm font-medium text-primary hover:underline">Ir a iniciar sesión</a>
+  </AuthShell>
+{:else if step === "code"}
+  <AuthShell eyebrow="Registro · paso 2 de 2" title="Revisa tu correo">
+    {#snippet description()}
+      Escribe el código de 6 dígitos que enviamos a <span class="font-medium text-foreground">{fields.email}</span>.
+      Vence en 15 minutos.
+    {/snippet}
+    <VerifyCode email={fields.email} onVerified={() => login(fields)} />
+    <button
+      type="button"
+      class="mt-5 text-sm text-muted-foreground hover:text-foreground"
+      onclick={() => {
+        formError = null;
+        step = "form";
+      }}>Cambiar mis datos</button
+    >
+  </AuthShell>
 {:else}
-  <div class="min-h-screen flex items-center justify-center bg-background p-4">
-    <div class="w-full max-w-sm">
-      <div class="mb-8 text-center">
-        <div
-          class="mx-auto h-12 w-12 rounded-lg bg-primary flex items-center justify-center text-primary-foreground mb-4"
-        >
-          <!-- El logo de la app, como en el login -->
-          <Wallet class="h-6 w-6" />
-        </div>
-        <h1 class="text-2xl font-bold">Crear cuenta</h1>
-        <p class="text-sm text-muted-foreground mt-1">Únete para gestionar tus finanzas</p>
+  <AuthShell
+    eyebrow={config.data.canResetPassword ? "Registro · paso 1 de 2" : "Registro"}
+    title="Crea tu cuenta"
+    description="Solo tus datos de acceso. Las monedas las eliges al entrar."
+  >
+    <form {onsubmit} class="space-y-4">
+      <div class="space-y-2">
+        <Label for="name">Nombre</Label>
+        <Input id="name" name="name" required autocomplete="name" placeholder="Tu nombre" value={fields.name} />
+      </div>
+      <div class="space-y-2">
+        <Label for="email">Correo</Label>
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          required
+          autocomplete="email"
+          placeholder="tu@correo.com"
+          value={fields.email}
+        />
+      </div>
+      <div class="space-y-2">
+        <Label for="password">Contraseña</Label>
+        <Input
+          id="password"
+          name="password"
+          type="password"
+          required
+          autocomplete="new-password"
+          placeholder="Mínimo 8 caracteres"
+          value={fields.password}
+        />
+      </div>
+      <div class="space-y-2">
+        <Label for="confirm">Confirmar contraseña</Label>
+        <Input
+          id="confirm"
+          name="confirm"
+          type="password"
+          required
+          autocomplete="new-password"
+          placeholder="••••••••"
+          value={fields.password}
+        />
       </div>
 
-      {#if step === "code"}
-        <VerifyCode
-          email={fields.email}
-          onBack={() => {
-            formError = null;
-            step = "form";
-          }}
-          onVerified={() => login(fields)}
-        />
-      {:else}
-        <form {onsubmit} class="space-y-4">
-          <div class="space-y-2">
-            <Label for="name">Nombre</Label>
-            <Input id="name" name="name" required autocomplete="name" placeholder="Tu nombre" value={fields.name} />
-          </div>
-          <div class="space-y-2">
-            <Label for="email">Email</Label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              required
-              autocomplete="email"
-              placeholder="tu@email.com"
-              value={fields.email}
-            />
-          </div>
-          <div class="space-y-2">
-            <Label for="password">Contraseña</Label>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              required
-              autocomplete="new-password"
-              placeholder="Mínimo 8 caracteres"
-              value={fields.password}
-            />
-          </div>
-          <div class="space-y-2">
-            <Label for="confirm">Confirmar contraseña</Label>
-            <Input
-              id="confirm"
-              name="confirm"
-              type="password"
-              required
-              autocomplete="new-password"
-              placeholder="••••••••"
-              value={fields.password}
-            />
-          </div>
-
-          {#if formError}
-            <div class="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive">
-              {formError}
-            </div>
-          {/if}
-
-          <Button type="submit" disabled={pending} class="w-full">
-            {pending ? "Creando cuenta..." : "Crear cuenta"}
-          </Button>
-
-          <p class="text-center text-sm text-muted-foreground">
-            ¿Ya tienes cuenta? <a href="/login/" class="text-primary hover:underline">Inicia sesión</a>
-          </p>
-        </form>
+      {#if formError}
+        <div class="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
+          {formError}
+        </div>
       {/if}
-    </div>
-  </div>
+
+      <Button type="submit" size="lg" disabled={pending} class="w-full">
+        {pending ? "Creando cuenta..." : "Crear cuenta"}
+      </Button>
+
+      <p class="text-center text-sm text-muted-foreground">
+        ¿Ya tienes cuenta? <a href="/login/" class="font-medium text-primary hover:underline">Inicia sesión</a>
+      </p>
+    </form>
+  </AuthShell>
 {/if}
