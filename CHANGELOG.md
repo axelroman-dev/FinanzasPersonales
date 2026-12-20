@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.30.0](https://github.com/axelroman-dev/FinanzasPersonales/compare/v0.29.0...v0.30.0) (2026-12-20)
+
+
+### Nuevas funciones
+
+* **web:** cerrar sesión se mueve a Mi perfil ([#172](https://github.com/axelroman-dev/FinanzasPersonales/issues/172)) ([2099eef](https://github.com/axelroman-dev/FinanzasPersonales/commit/2099eef1340658d38619d2147da0fbb8e002ffe8))
+* **web:** fechas que se escriben en la computadora y selector del sistema en pantallas táctiles ([#170](https://github.com/axelroman-dev/FinanzasPersonales/issues/170)) ([ad45607](https://github.com/axelroman-dev/FinanzasPersonales/commit/ad45607a92243188c955fffd9fb04db12228b746))
+
 ## [0.29.0](https://github.com/axelroman-dev/FinanzasPersonales/compare/v0.28.0...v0.29.0) (2026-12-20)
 
 
