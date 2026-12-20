@@ -51,7 +51,7 @@ test.describe("dashboard", () => {
     const dialog = page.getByRole("dialog", { name: "Nuevo movimiento" });
     await dialog.getByLabel("Monto", { exact: true }).fill("250");
     await dialog.getByLabel("Descripción", { exact: true }).fill("Despensa");
-    await dialog.getByRole("button", { name: "Crear" }).click();
+    await dialog.getByRole("button", { name: "Guardar gasto" }).click();
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("region", { name: "Balance real" })).toContainText("$750.00");
     await expect(page.getByRole("region", { name: /Lo que va de/ })).toContainText("−$250.00");

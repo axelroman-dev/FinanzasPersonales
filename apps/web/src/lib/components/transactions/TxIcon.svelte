@@ -12,9 +12,9 @@
 </script>
 
 {#if tx.categoryName && !tx.isAdjustment && (tx.type !== "TRANSFER" || tx.isCardPayment)}
-  <CategoryIcon icon={tx.categoryIcon} color={tx.categoryColor} class={className} />
+  <CategoryIcon icon={tx.categoryIcon} color={tx.categoryColor} size="lg" class={cn("rounded-lg lg:h-9 lg:w-9", className)} />
 {:else}
-  <div class={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary", className)}>
-    <visuals.Icon class={`h-4 w-4 ${visuals.color}`} />
+  <div class={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary lg:h-9 lg:w-9", className)}>
+    <visuals.Icon class={`h-[18px] w-[18px] ${visuals.color}`} />
   </div>
 {/if}

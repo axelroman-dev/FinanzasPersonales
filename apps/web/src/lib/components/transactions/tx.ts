@@ -21,13 +21,11 @@ export function groupByDay(transactions: Tx[]) {
   return days;
 }
 
-/** "Hoy", "Ayer" o "Viernes 13 nov" (con año si no es el actual) */
+/** "Hoy · sábado 19 dic", "Ayer · …" o "Viernes 13 nov" (con año si no es el actual) */
 export function dayLabel(date: Date): string {
   const now = new Date();
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
-  if (dayKey(date) === dayKey(now)) return "Hoy";
-  if (dayKey(date) === dayKey(yesterday)) return "Ayer";
   // Por separado: con año, Intl mete una coma tras el día de la semana
   const weekday = new Intl.DateTimeFormat("es-MX", { weekday: "long" }).format(date);
   const rest = new Intl.DateTimeFormat("es-MX", {
@@ -35,24 +33,29 @@ export function dayLabel(date: Date): string {
     month: "short",
     ...(date.getFullYear() !== now.getFullYear() && { year: "numeric" }),
   }).format(date);
+  if (dayKey(date) === dayKey(now)) return `Hoy · ${weekday} ${rest}`;
+  if (dayKey(date) === dayKey(yesterday)) return `Ayer · ${weekday} ${rest}`;
   return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${rest}`;
 }
 
 /**
- * Gastos e ingresos del día por moneda. No cuenta transferencias, pagos de
- * tarjeta ni ajustes; de una compra a MSI cuenta la compra, no sus
+ * Ingresos menos gastos del día, por moneda. No cuenta transferencias, pagos
+ * de tarjeta ni ajustes; de una compra a MSI cuenta la compra, no sus
  * mensualidades (si no, se contaría dos veces).
  */
-export function dayTotals(items: Tx[]) {
-  const totals = new Map<string, { expense: number; income: number }>();
+export function dayNet(items: Tx[]): { currency: string; net: number }[] {
+  const totals = new Map<string, number>();
   for (const tx of items) {
     if (tx.isAdjustment || tx.type === "TRANSFER" || tx.msiParentId) continue;
-    const t = totals.get(tx.currency) ?? { expense: 0, income: 0 };
-    if (tx.type === "EXPENSE") t.expense += tx.amount;
-    else t.income += tx.amount;
-    totals.set(tx.currency, t);
+    totals.set(tx.currency, (totals.get(tx.currency) ?? 0) + (tx.type === "INCOME" ? tx.amount : -tx.amount));
   }
-  return [...totals].map(([currency, t]) => ({ currency, ...t }));
+  return [...totals].map(([currency, net]) => ({ currency, net }));
+}
+
+/** "Comida › Súper", o qué es el movimiento si no lleva categoría del usuario */
+export function categoryText(tx: Tx): string {
+  if (tx.type === "TRANSFER") return tx.isCardPayment ? "Pago de tarjeta" : "Transferencia";
+  return tx.categoryName ?? tx.category ?? "Sin categoría";
 }
 
 export function txVisuals(tx: Tx) {
@@ -70,17 +73,11 @@ export function txVisuals(tx: Tx) {
     : tx.type === "INCOME"
       ? "text-success"
       : tx.type === "EXPENSE"
-        ? "text-foreground"
+        ? // La mensualidad no suma: la compra ya se contó completa
+          tx.msiParentId
+          ? "text-muted-foreground"
+          : "text-foreground"
         : "text-muted-foreground";
-  const sign = tx.type === "INCOME" ? "+" : tx.type === "EXPENSE" ? "−" : "";
-  const label = tx.isAdjustment
-    ? "Ajuste"
-    : tx.type === "INCOME"
-      ? "Ingreso"
-      : tx.type === "EXPENSE"
-        ? "Gasto"
-        : tx.isCardPayment
-          ? "Pago de tarjeta"
-          : "Transferencia";
-  return { Icon, color, sign, label };
+  const sign = tx.type === "INCOME" ? "+" : tx.type === "EXPENSE" ? "−" : "⇄ ";
+  return { Icon, color, sign };
 }

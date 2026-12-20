@@ -5,11 +5,12 @@ import {
   createAccount,
   createTransaction,
   loggedInUser,
+  prisma,
   subcategory,
   today,
   type LoggedIn,
 } from "./helpers/fixtures";
-import { formOptions, transactionDTO, transactionRow } from "./helpers/schemas";
+import { formOptions, transactionDTO, transactionPage, transactionRow } from "./helpers/schemas";
 
 let user: LoggedIn;
 let expenseCat: string;
@@ -281,6 +282,64 @@ describe("GET /api/transactions", () => {
   it("un filtro mal formado → 400", async () => {
     for (const query of ["from=ayer", "to=2026-13-45", "type=OTRO"]) {
       const res = await get(`/api/transactions?${query}`, { session: user.session });
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ error: "Filtros inválidos" });
+    }
+  });
+});
+
+describe("GET /api/transactions/page", () => {
+  const page = async (options: Parameters<typeof get>[1], query: string) => {
+    const res = await get(`/api/transactions/page?${query}`, options);
+    expect(res.status).toBe(200);
+    return transactionPage.parse(res.body);
+  };
+
+  it("por días completos, con los totales de todo el filtro en la primera", async () => {
+    const fresh = await loggedInUser({ categories: false });
+    const accountId = await createAccount(fresh.session, { balance: 0 });
+    await prisma.transaction.createMany({
+      data: [10, 9, 8].flatMap((day) =>
+        Array.from({ length: 30 }, (_, i) => ({
+          userId: fresh.id, accountId, type: "EXPENSE" as const, amount: 1, description: `${day}-${i}`, date: new Date(2026, 2, day, 12),
+        }))
+      ),
+    });
+    const first = await page({ session: fresh.session }, "");
+    // Caben 50: el día del último entra completo
+    expect(first.items).toHaveLength(60);
+    expect(first.nextBefore).toBe("2026-03-09");
+    expect(first.totals).toMatchObject({ count: 90, income: 0, expense: 90 });
+    const second = await page({ session: fresh.session }, `before=${first.nextBefore}`);
+    expect(second.items).toHaveLength(30);
+    expect(second).toMatchObject({ nextBefore: null, totals: null });
+    expect(new Set([...first.items, ...second.items].map((t) => t.id)).size).toBe(90);
+  });
+
+  it("busca sin acentos; los totales convierten y cuentan una vez los MSI", async () => {
+    const fresh = await loggedInUser({ secondaryCurrencies: ["USD"], manualRates: { USD: 20 } });
+    const accountId = await createAccount(fresh.session, { balance: 500 });
+    const usd = await createAccount(fresh.session, { balance: 0, currency: "USD" });
+    const card = await createAccount(fresh.session, { type: "CREDIT", balance: 0 });
+    await createTransaction(fresh.session, { accountId, type: "INCOME", amount: 1000, description: "Nómina quincena" });
+    await createTransaction(fresh.session, { accountId: usd, amount: 2, description: "Libro" });
+    await post(
+      "/api/transactions",
+      { type: "EXPENSE", amount: 300, date: today(), description: "Silla", accountId: card, isMsi: true, msiInstallments: 3 },
+      { session: fresh.session }
+    );
+    const all = await page({ session: fresh.session }, "");
+    // Nómina, libro, la compra con sus 3 mensualidades y el balance inicial
+    expect(all.totals).toMatchObject({ count: 7, income: 1000, expense: 340 });
+    const found = await page({ session: fresh.session }, "q=QUINCENA+nomina");
+    expect(found.items.map((t) => t.description)).toEqual(["Nómina quincena"]);
+    expect(found.totals).toMatchObject({ count: 1, income: 1000, expense: 0 });
+    expect((await page({ session: fresh.session }, `accountId=${card}`)).totals).toMatchObject({ count: 4, expense: 300 });
+  });
+
+  it("una fecha mal formada → 400", async () => {
+    for (const query of ["before=ayer", "from=ayer"]) {
+      const res = await get(`/api/transactions/page?${query}`, { session: user.session });
       expect(res.status).toBe(400);
       expect(res.body).toEqual({ error: "Filtros inválidos" });
     }

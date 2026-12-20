@@ -1,40 +1,36 @@
 <script lang="ts">
-  import { cn } from "@finanzas/client/utils";
-  import Badge from "#lib/components/ui/Badge.svelte";
+  import { cn, formatCurrency } from "@finanzas/client/utils";
   import AttachmentsViewer from "./AttachmentsViewer.svelte";
   import type { Tx } from "./tx.ts";
 
-  /** Categoría, MSI, suscripción y recibos del movimiento */
+  /** MSI, suscripción y recibos del movimiento */
   let { tx, class: className }: { tx: Tx; class?: string } = $props();
+  const pill = "inline-flex h-[22px] items-center whitespace-nowrap rounded-full px-2 text-xs";
 </script>
 
-{#if tx.categoryName || tx.category || tx.isMsi || tx.subscriptionName || tx.attachmentCount > 0}
-  <div class={cn("flex items-center gap-1 flex-wrap", className)}>
-    {#if tx.categoryName}
-      <span
-        class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs"
-        style:background-color={tx.categoryColor ? `${tx.categoryColor}20` : undefined}
-        style:color={tx.categoryColor ?? undefined}
-        style:border-color={tx.categoryColor ? `${tx.categoryColor}50` : undefined}
-      >
-        <span class="h-1.5 w-1.5 rounded-full" style:background-color={tx.categoryColor ?? "#71717a"}></span>
-        {tx.categoryName}
+{#if tx.isMsi || tx.subscriptionName || tx.attachmentCount > 0}
+  <div class={cn("flex flex-wrap items-center gap-1.5", className)}>
+    {#if tx.msiParentId}
+      <span class="{pill} border text-subtle" title="La compra ya se contó completa: la mensualidad no suma a los gastos">
+        <!-- "Mensualidad 1/6": el nombre de la fila puede salir cortado -->
+        {tx.description.match(/Mensualidad \d+\/\d+$/)?.[0] ?? "Mensualidad"}
+      </span>
+    {:else if tx.isMsi && tx.msiInstallments}
+      <span class="{pill} bg-primary-soft text-primary">
+        {tx.msiInstallments} MSI · {formatCurrency(tx.amount / tx.msiInstallments, tx.currency)}/mes
       </span>
     {/if}
-    {#if tx.category && !tx.categoryName}
-      <Badge variant="secondary" class="text-xs">{tx.category}</Badge>
-    {/if}
-    {#if tx.isMsi}
-      <Badge variant={tx.msiParentId ? "outline" : "warning"} class="text-xs">MSI {tx.msiInstallments}x</Badge>
-    {/if}
     {#if tx.subscriptionName}
-      <Badge variant="secondary" class="text-xs" title={tx.subscriptionName}>
+      <span class="{pill} border text-subtle" title={tx.subscriptionName}>
         <!-- El cobro se registra con el nombre como descripción; solo se repite si el usuario la cambió -->
         Suscripción{tx.description !== tx.subscriptionName ? ` · ${tx.subscriptionName}` : ""}
-      </Badge>
+      </span>
     {/if}
     {#if tx.attachmentCount > 0}
-      <AttachmentsViewer transactionId={tx.id} description={tx.description} count={tx.attachmentCount} />
+      <!-- Encima del botón que cubre la fila -->
+      <span class="relative z-10">
+        <AttachmentsViewer transactionId={tx.id} description={tx.description} count={tx.attachmentCount} />
+      </span>
     {/if}
   </div>
 {/if}
