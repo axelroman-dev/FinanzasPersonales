@@ -35,14 +35,14 @@
 </script>
 
 <form {onsubmit} class="space-y-3">
-  <div class="flex flex-col gap-3 sm:flex-row">
+  <div class="flex max-w-2xl flex-col gap-3 sm:flex-row">
     <Input type="email" required bind:value={to} placeholder="correo@ejemplo.com" aria-label="Enviar la prueba a" />
-    <Button type="submit" disabled={pending} class="shrink-0">
+    <Button type="submit" variant="outline" disabled={pending} class="shrink-0">
       {#if pending}<Loader2 class="h-4 w-4 animate-spin" />{:else}<Send class="h-4 w-4" />{/if}
       Enviar correo de prueba
     </Button>
   </div>
   {#if result}
-    <p class="text-sm {result.ok ? 'text-primary' : 'text-destructive'}">{result.text}</p>
+    <p class="text-sm {result.ok ? 'text-success' : 'text-destructive'}">{result.text}</p>
   {/if}
 </form>

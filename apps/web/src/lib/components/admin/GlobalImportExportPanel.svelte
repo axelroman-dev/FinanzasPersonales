@@ -206,10 +206,10 @@
   </div>
 {:else}
   <div class="space-y-4">
-    <div class="grid gap-3 sm:grid-cols-2">
-      <Button onclick={handleExport} class="w-full"><Download class="h-4 w-4" />Exportar todo (sistema)</Button>
-      <label class="block cursor-pointer">
-        <span class={cn(buttonVariants({ variant: "outline" }), "w-full")}>
+    <div class="flex flex-col gap-3 sm:flex-row">
+      <Button variant="outline" onclick={handleExport} class="max-sm:w-full"><Download class="h-4 w-4" />Exportar todo (sistema)</Button>
+      <label class="block cursor-pointer max-sm:w-full">
+        <span class={cn(buttonVariants({ variant: "outline" }), "max-sm:w-full")}>
           <Upload class="h-4 w-4" />
           Importar archivo global
         </span>
@@ -227,7 +227,7 @@
 
     {@render errorBox()}
 
-    <div class="rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground space-y-1">
+    <div class="max-w-2xl space-y-1 rounded-md border p-3 text-xs text-muted-foreground">
       <p class="flex items-center gap-1 font-medium">
         <AlertTriangle class="h-3 w-3" />
         Importante

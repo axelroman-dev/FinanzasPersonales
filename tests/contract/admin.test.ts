@@ -21,6 +21,8 @@ describe("GET /api/admin/*", () => {
     const stats = adminStats.parse(res.body);
     expect(stats.users).toBeGreaterThanOrEqual(2);
     expect(stats.activeUsers).toBeLessThanOrEqual(stats.users);
+    expect(stats.invitedUsers).toBeLessThanOrEqual(stats.users);
+    expect(stats.attachments.bytes).toBeGreaterThanOrEqual(0);
   });
 
   it("users: todos, los más nuevos primero, con quién es quién", async () => {
@@ -32,6 +34,9 @@ describe("GET /api/admin/*", () => {
     expect(body.users[0].id).toBe(invited.id);
     expect(body.users[0]).toMatchObject({ invitePending: true, isSystem: false, isSelf: false });
     expect(body.users.find((u) => u.id === admin.id)).toMatchObject({ isSelf: true, role: "ADMIN" });
+    // Con sesión, el último acceso; el invitado nunca ha entrado
+    expect(body.users.find((u) => u.id === admin.id)?.lastAccessAt).not.toBeNull();
+    expect(body.users.find((u) => u.id === invited.id)).toMatchObject({ lastAccessAt: null });
     expect(body.users.find((u) => u.email === "admin@finanzas.local")).toMatchObject({ isSystem: true });
   });
 

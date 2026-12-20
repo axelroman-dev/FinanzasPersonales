@@ -19,8 +19,8 @@ Actualizar esta tabla en cada PR.
 | 6 | Categorías | Hecho (#161) |
 | 7 | Suscripciones | Hecho (#162) |
 | 8 | Wishlist | Hecho (#163) |
-| 9 | Mi perfil | En revisión |
-| 10 | Panel admin | Pendiente |
+| 9 | Mi perfil | Hecho (#164) |
+| 10 | Panel admin | En revisión |
 | 11 | Páginas sin sesión | Pendiente |
 | 12 | Cierre: estados, Android, íconos de la app y limpieza | Pendiente |
 
@@ -129,6 +129,10 @@ Secciones en dos columnas; en celular, filas que abren cada ajuste. Se conservan
 ### 10. Panel admin
 - **API y datos:** último acceso (sale de los refresh tokens o de un campo nuevo) y espacio y número de recibos.
 - **Web:** una sola página con usuarios y ajustes. `/admin/users/` y `/admin/settings/` redirigen a ella.
+
+- El último acceso es el refresh token más nuevo de cada usuario: sin migración. Se renueva cada 15 minutos con la app abierta.
+- Las acciones de cada usuario siguen en su menú (activar, rol, correo, eliminar), no como botones sueltos. Crear un usuario sigue en una ventana: pide nombre, y con contraseña temporal también la contraseña.
+- El correo no muestra «último envío»: no se guarda.
 
 ### 11. Páginas sin sesión
 Login, registro, código, recuperar, cambio obligatorio, invitación y bienvenida.

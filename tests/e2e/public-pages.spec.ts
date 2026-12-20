@@ -35,11 +35,11 @@ test.describe("registro", () => {
     await setRegistration(request, false);
     await prisma.user.update({ where: { id: user.id }, data: { role: "ADMIN" } });
     await login(page, user);
-    await page.goto("/admin/settings/");
-    await expect(page.getByText("El registro está cerrado.", { exact: false })).toBeVisible();
+    await page.goto("/admin/");
+    await expect(page.getByText("Está cerrado: solo entran", { exact: false })).toBeVisible();
     await page.getByRole("switch").click();
     await expect(page.getByText("Cualquier visitante puede crear una cuenta")).toBeVisible();
-    await expect(page.getByText(/Última actualización: .* por /)).toBeVisible();
+    await expect(page.getByText(/Cambiado el .* por /)).toBeVisible();
   });
 
   test("abierto: crear una cuenta, la bienvenida y entrar", async ({ page, request }) => {

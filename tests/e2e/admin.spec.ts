@@ -6,7 +6,7 @@ test.describe("administración", () => {
     await login(page, user);
     await page.goto("/admin/");
     await expect(page.getByRole("heading", { level: 1, name: /^Hola, / })).toBeVisible();
-    await expect(page.getByText("Panel de administración")).toBeHidden();
+    await expect(page.getByRole("heading", { name: "Panel admin" })).toBeHidden();
   });
 
   test.describe("como admin", () => {
@@ -15,17 +15,26 @@ test.describe("administración", () => {
       await login(page, user);
     });
 
-    test("muestra los conteos del sistema", async ({ page }) => {
+    test("muestra los conteos del sistema y el último acceso", async ({ page, user }) => {
       await page.goto("/admin/");
-      await expect(page.getByRole("heading", { level: 1, name: "Administración" })).toBeVisible();
-      for (const label of ["Usuarios totales", "Usuarios activos", "Cuentas", "Transacciones", "Suscripciones"]) {
-        await expect(page.getByRole("main").getByText(label, { exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "Panel admin" })).toBeVisible();
+      for (const label of ["Usuarios", "Cuentas", "Movimientos", "Recibos"]) {
+        await expect(page.getByRole("main").locator("dt", { hasText: new RegExp(`^${label}$`) })).toBeVisible();
+      }
+      await expect(page.getByRole("row", { name: user.email })).toContainText("Ahora");
+    });
+
+    test("las rutas viejas llevan al panel", async ({ page }) => {
+      for (const path of ["/admin/users/", "/admin/settings/"]) {
+        await page.goto(path);
+        await expect(page).toHaveURL(/\/admin\/$/);
+        await expect(page.getByRole("heading", { level: 1, name: "Panel admin" })).toBeVisible();
       }
     });
 
     test("crear un usuario con contraseña temporal y administrarlo", async ({ page }) => {
       const email = `nuevo-${Date.now()}@${E2E_DOMAIN}`;
-      await page.goto("/admin/users/");
+      await page.goto("/admin/");
       await page.getByRole("button", { name: "Nuevo usuario" }).click();
       const dialog = page.getByRole("dialog", { name: "Crear nuevo usuario" });
       await dialog.getByLabel("Nombre", { exact: true }).fill("Beto Nuevo");
@@ -34,13 +43,13 @@ test.describe("administración", () => {
       await dialog.getByRole("button", { name: "Crear usuario" }).click();
       await expect(dialog).toBeHidden();
 
-      const row = page.getByRole("row").filter({ hasText: email });
+      const row = page.getByRole("row", { name: email });
       await expect(row).toContainText("Contraseña temporal");
       await expect(row).toContainText("Activo");
 
       await row.getByRole("button").click();
       await page.getByRole("menuitem", { name: "Desactivar" }).click();
-      await expect(row).toContainText("Inactivo");
+      await expect(row).toContainText("Desactivado");
 
       await row.getByRole("button").click();
       await page.getByRole("menuitem", { name: "Hacer admin" }).click();
@@ -56,22 +65,22 @@ test.describe("administración", () => {
     });
 
     test("no puede desactivarse ni eliminarse a sí mismo", async ({ page, user }) => {
-      await page.goto("/admin/users/");
-      const row = page.getByRole("row").filter({ hasText: user.email });
+      await page.goto("/admin/");
+      const row = page.getByRole("row", { name: user.email });
       await row.getByRole("button").click();
       await expect(page.getByRole("menuitem", { name: "Desactivar" })).toBeDisabled();
       await expect(page.getByRole("menuitem", { name: "Eliminar" })).toBeDisabled();
     });
 
     test("ajustes: el estado del correo", async ({ page }) => {
-      await page.goto("/admin/settings/");
-      await expect(page.getByText("Desactivado", { exact: true })).toBeVisible();
+      await page.goto("/admin/");
+      await expect(page.getByText("Desactivado.", { exact: true })).toBeVisible();
       await expect(page.getByText("Permitir nuevos registros")).toBeVisible();
     });
 
     test("el export global se puede revisar antes de importar", async ({ page }) => {
       await createUser();
-      await page.goto("/admin/settings/");
+      await page.goto("/admin/");
       const download = page.waitForEvent("download");
       await page.getByRole("button", { name: "Exportar todo (sistema)" }).click();
       const file = await (await download).path();

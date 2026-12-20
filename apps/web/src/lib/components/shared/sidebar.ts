@@ -4,10 +4,8 @@ import {
   Heart,
   LayoutGrid,
   Repeat,
-  Settings,
   Shield,
   Tag,
-  UserPlus,
   Wallet,
 } from "@lucide/svelte";
 
@@ -28,9 +26,7 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export const ADMIN_ITEMS: NavItem[] = [
-  { href: "/admin", label: "Panel admin", icon: Shield, exact: true },
-  { href: "/admin/users", label: "Usuarios", icon: UserPlus },
-  { href: "/admin/settings", label: "Configuración", icon: Settings },
+  { href: "/admin", label: "Panel admin", icon: Shield },
 ];
 
 /** Las rutas llevan la barra final (trailingSlash: "always") */
